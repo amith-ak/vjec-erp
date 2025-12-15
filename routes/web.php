@@ -29,6 +29,8 @@ use App\Http\Controllers\Admin\EmployeeLeaveApproverController;
 use App\Http\Controllers\Admin\EmployeeSettingsController;
 use App\Http\Controllers\StatusUpdateController;
 use App\Http\Controllers\Admin\HolidayController;
+use App\Http\Controllers\Admin\InterviewController;
+use App\Http\Controllers\Admin\JobController;
 use App\Http\Controllers\Admin\LeaveApproverController;
 use App\Http\Controllers\Admin\LeaveSetController;
 use App\Http\Controllers\Admin\LeaveSetTitleController;
@@ -312,7 +314,24 @@ Route::middleware(['web'])->group(function ()
             Route::post('principal/store', [SettingsController::class, 'storePrincipal'])->name('principal.store');
 
             Route::get('device-settings', [SettingsController::class, 'viewDevice'])->name('device.info');
-            
+            Route::resource('job', JobController::class);
+            Route::get('job/{id}/toggle', [JobController::class, 'toggle'])->name('job.toggle');
+            Route::get('job/{jobId}/candidates', [JobController::class, 'show'])->name('job.show');
+            Route::get('/job/{id}/schedule', [JobController::class, 'schedule'])->name('job.schedule');
+            Route::post('/job/{id}/schedule', [JobController::class, 'storeSchedule'])->name('job.schedule.store');
+            Route::post('/job/update-status', [JobController::class, 'updateStatus'])->name('job.updateStatus');
+            Route::post('/candidates/update-status', [JobController::class, 'updateStatus'])->name('candidates.update-status');
+            Route::get('/job/{id}/candidate-schedule', [JobController::class, 'candidateSchedule'])->name('job.candidateSchedule');
+            Route::get('/job/{id}/candidate-schedule/export', [JobController::class, 'candidateScheduleExport'])->name('job.candidateSchedule.export');
+            Route::get('job/{id}/send-email-reminder', [JobController::class, 'sendEmailReminder'])->name('job.candidate.sendEmailReminder');
+
+            Route::get('/interview/{job}', [InterviewController::class, 'index'])->name('interview.index');
+            Route::post('/interview/store', [InterviewController::class, 'store'])->name('interview.store');
+            Route::delete('/interview/{id}/destroy', [InterviewController::class, 'destroy'])->name('interview.destroy');
+            Route::get('/interview/{jobId}/result', [InterviewController::class, 'result'])->name('interview.result');
+            Route::post('/send-offer/{candidateId}', [InterviewController::class, 'sendOffer'])->name('send.offer');
+            Route::get('/interview-results/export', [InterviewController::class, 'exportToExcel'])->name('interview.results.export');
+            Route::post('/view-offer/{candidateId}', [InterviewController::class, 'viewTheOfferLetter'])->name('view.offer');
 
             
          });
