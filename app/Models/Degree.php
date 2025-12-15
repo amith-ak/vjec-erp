@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Degree extends Model
+{
+    use HasFactory;
+    protected $fillable = [
+        'title',
+        'qualification_id',
+        'duration',
+        'status', // Add any other fields you need to allow mass assignment
+    ];
+    public function viewQualification()
+    {
+        return $this->belongsTo('App\Models\Qualification','qualification_id','id');
+    }
+}

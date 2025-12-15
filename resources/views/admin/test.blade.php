@@ -1,0 +1,332 @@
+@extends('layouts.admin.app')
+@section('content')
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="py-3 mb-4"><span class="text-muted fw-light">VJEC /</span> Employee / Create</h4>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Create Employee</h5>
+        </div>
+        <div class="card-body">
+            <form action="{{ route('employees.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                @if ($errors->any())
+                    <div class="alert alert-warning" role="alert">
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label for="firstName" class="form-label">First Name<span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="firstName" name="firstName" value="{{old('firstName')}}" required>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label for="middleName" class="form-label">Middle Name<span class="text-danger"></span></label>
+                        <input type="text" class="form-control" id="middleName" name="middleName" value="{{old('middleName')}}" >
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="lastName" name="lastName" value="{{old('lastName')}}" required>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label for="phone" class="form-label">Phone Number<span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="phone" name="phone" value="{{old('phone')}}" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="email" name="email" value="{{old('email')}}" required>
+                    </div>
+                  
+                    <div class="col-sm-6 mb-3">
+                        <label for="designation" class="form-label">Designations </label>
+                        <select class="form-control select2 js-example-basic-single " name="designation_id" id="designation_id">
+                        <option value="0" >Select one</option>
+                        
+                        @foreach($designations as $designation)
+                        <option value="{{$designation->id}}" @if(old('designation_id') == $designation->id) selected @endif>{{$designation->title}}</option>
+                        @endforeach
+                        </select>  
+                            @if ($errors->has('designation_id'))
+                            <span class="help-block">
+                                <small style="color: red;">{{ $errors->first('designation_id') }}</small>
+                            </span>
+                        @endif
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label for="dob" class="form-label">Date of birth<span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="dob" name="dob" value="{{old('dob')}}" required>
+                    </div>
+                </div>
+                  
+                </div>
+                <div class="row">
+                   <div class="col-sm-6 mb-3">
+                        <label for="department" class="form-label">Department </label>
+                        <select class="form-control select2 js-example-basic-single " name="department_id" id="department_id" >
+                        <option value="0" >Select one</option>
+                        
+                        @foreach($departments as $department)
+                        <option value="{{$department->id}}" @if(old('department_id') == $department->id) selected @endif>{{$department->title}}</option>
+                        @endforeach
+                        </select>  
+                            @if ($errors->has('department_id'))
+                            <span class="help-block">
+                                <small style="color: red;">{{ $errors->first('department_id') }}</small>
+                            </span>
+                        @endif
+                   </div>
+                    <div class="col-sm-6 mb-3">                        
+                        <label for="alliedBranch">Allied branch if:</label>
+                        <select id="alliedBranch" name="alliedBranchId" disabled class="form-control select2 js-example-basic-single ">
+                            <option value="" selected disabled>Select Allied Branch</option>
+                        </select>
+                            @if ($errors->has('alliedBranchId'))
+                            <span class="help-block">
+                                <small style="color: red;">{{ $errors->first('alliedBranchId') }}</small>
+                            </span>
+                        @endif
+                    </div>
+                   
+                </div>
+                <div class="row">
+                   <div class="col-sm-6 mb-3">
+                        <label for="code" class="form-label">Designations </label>
+                        <select class="form-control select2 js-example-basic-single " name="designation_id" id="designation_id">
+                        <option value="0" >Select one</option>
+                        
+                        @foreach($designations as $designation)
+                        <option value="{{$designation->id}}" @if(old('designation_id') == $designation->id) selected @endif>{{$designation->title}}</option>
+                        @endforeach
+                        </select>  
+                            @if ($errors->has('designation_id'))
+                            <span class="help-block">
+                                <small style="color: red;">{{ $errors->first('designation_id') }}</small>
+                            </span>
+                        @endif
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label for="dob" class="form-label">Date of birth<span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="dob" name="dob" value="{{old('dob')}}" required>
+                    </div>
+                </div>
+               
+                <div class="row">
+                    <div class="col-sm-6 mb-3 form-group">
+                        <label class="form-label" for="gender">Gender</label>
+                            <select
+                                id="form-repeater-1-1" class="select2 form-select"
+                                data-style="btn-transparent"
+                                data-icon-base="ti"
+                                data-tick-icon="ti-check text-white"
+                                name="gender"
+                                > 
+                                <option value="" @if(old('gender') == "") selected @endif>Select one</option>
+                                <option value="female" @if(old('gender') == "female") selected @endif >Female</option>
+                                <option value="male" @if(old('gender') == "male") selected @endif>Male</option>
+                                <option value="other" @if(old('gender') == "other") selected @endif>Other</option>
+                            
+                            </select>
+                        
+
+                    </div>
+                    <div class="col-sm-6">
+                            <label class="form-label" for="religion">Religion</label>
+                            <input
+                                type="text"
+                                name="religion"
+                                id="religion"
+                                class="form-control"
+                                    value="{{old('religion')}}"                    
+                                aria-label="" /> 
+                    </div>
+                </div>
+                <div class="row">
+                   
+                    <div class="col-sm-6">
+                        <label class="form-label" for="caste">Caste</label>
+                        <input
+                            type="text"
+                            name="caste"
+                            id="caste"
+                            class="form-control"
+                            value="{{old('caste')}}"
+                        
+                            aria-label="" />
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="parish">Parish & Diocese (If Christian)</label>
+                        <input
+                            type="text"
+                            name="parish"
+                            id="parish"
+                            class="form-control"
+                            value="{{old('parish')}}"
+                        
+                            aria-label="" />
+                    </div>
+                </div>
+                <div class="row">
+                                  
+                    <div class="col-sm-6">
+                        <label class="form-label" for="nationality">Nationality</label>
+                        <select
+                            id="form-repeater-1-1" class="select2 form-select"
+                            data-style="btn-transparent"
+                            data-icon-base="ti"
+                            data-tick-icon="ti-check text-white"
+                            name="nationality"
+                            >                                               
+                            
+                            
+                            <option value="" @if(old('nationality') == "") selected @endif>Select one</option>
+                            <option value="Indian" @if(old('nationality') == "Indian") selected @endif>Indian</option>
+                                <option value="Other" @if(old('nationality') == "Other") selected @endif>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="addressline1">Address Line1</label>
+                        <input
+                            type="text"
+                            name="addressline1"
+                            id="addressline1"
+                            class="form-control"
+                            value="{{old('addressline1')}}" 
+                        
+                            aria-label="" />
+                    </div>
+                </div>
+                <div class="row">    
+                   
+                    <div class="col-sm-6">
+                        <label class="form-label" for="addressline2">Address Line2</label>
+                        <input
+                            type="text"
+                            name="addressline2"
+                            id="addressline2"
+                            class="form-control"
+                                value="{{old('addressline2')}}" 
+                        
+                            aria-label="" />
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="city">City</label>
+                        <input
+                            type="text"
+                            name="city"
+                            id="city"
+                            class="form-control"
+                                value="{{old('city')}}" 
+                        
+                            aria-label="" />
+                    </div>
+                </div>
+                <div class="row">    
+                   
+                                        
+                    <div class="col-sm-6">
+                        <label class="form-label" for="state">State</label>
+                        <select
+                            id="form-repeater-1-1" class="select2 form-select"
+                            data-style="btn-transparent"
+                            data-icon-base="ti"
+                            data-tick-icon="ti-check text-white"
+                            name="state"
+                            >                                               
+                            
+                            
+                            <option value="" @if(old('state') == "") selected @endif>Select one</option>
+                            @foreach($states as $state)                          
+                                <option value="{{$state->id}}" @if(old('state') == $state->id) selected @endif >{{$state->title}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="zipcode">Zipcode</label>
+                        <input type="text" name="zipcode" id="zipcode" class="form-control"
+                            value="{{old('zipcode')}}"                         
+                            aria-label="" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label for="code" class="form-label">Employee type </label>
+                        <select class="form-control select2 js-example-basic-single " name="employeeType_id" id="employeeType_id">
+                        <option value="0" >Select one</option>
+                        
+                        @foreach($employeeTypes as $employeeType)
+                        <option value="{{$employeeType->id}}" @if(old('employeeType_id') == $employeeType->id) selected @endif>{{$employeeType->title}}</option>
+                        @endforeach
+                        </select>  
+                            @if ($errors->has('employeeType_id'))
+                            <span class="help-block">
+                                <small style="color: red;">{{ $errors->first('employeeType_id') }}</small>
+                            </span>
+                        @endif
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label for="code" class="form-label">Employment status </label>
+                        <select class="form-control select2 js-example-basic-single " name="empStatus_id" id="empStatus_id">
+                        <option value="0" >Select one</option>
+                        
+                        @foreach($employmentStatus as $empStatus)
+                        <option value="{{$empStatus->id}}" @if(old('empStatus_id') == $empStatus->id) selected @endif>{{$empStatus->title}}</option>
+                        @endforeach
+                        </select>  
+                            @if ($errors->has('empStatus_id'))
+                            <span class="help-block">
+                                <small style="color: red;">{{ $errors->first('empStatus_id') }}</small>
+                            </span>
+                        @endif
+                    </div>
+                </div>
+                  
+                <button type="submit" class="btn btn-primary">SAVE </button>
+              
+            </form>
+        </div>
+    </div>
+</div>
+@endsection
+@section('custom-scripts')
+<script>
+      $(document).ready(function () {
+            // When the department_id dropdown changes
+            $('#department_id').on('change', function () {
+                var departmentId = $(this).val();
+
+                // Check if a category was selected
+                if (departmentId) {
+                    // Make an AJAX request to the server to get subcategories
+                    $.ajax({
+                        url: '/admin/get-allied/' + departmentId, // URL for getting subcategories
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function (data) {
+                          
+                            $('#alliedBranch').prop('disabled', false);                          
+                            $('#alliedBranch').empty();                           
+                            $('#alliedBranch').append('<option value="" disabled selected>Select Subcategory</option>');
+                           
+                            $.each(data, function (key, subcategory) {
+                                $('#alliedBranch').append('<option value="' + subcategory.id + '">' + subcategory.title + '</option>');
+                            });
+                        }
+                    });
+                } else {
+                    // If no category is selected, disable the subcategory dropdown
+                    $('#alliedBranch').prop('disabled', true);
+                    $('#alliedBranch').empty();
+                    $('#alliedBranch').append('<option value="" disabled selected>Select Subcategory</option>');
+                }
+            });
+        });
+</script>
+@endsection

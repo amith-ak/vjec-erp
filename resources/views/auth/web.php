@@ -1,0 +1,307 @@
+<?php
+
+use App\Http\Controllers\Admin\AlliedBranchController;
+use App\Http\Controllers\Admin\BranchController;
+use App\Http\Controllers\Admin\CandidateController;
+use App\Http\Controllers\Admin\CountryController;
+use App\Http\Controllers\Admin\DegreeController;
+use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\DesignationController;
+use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\EmployeeExperienceController;
+use App\Http\Controllers\Admin\EmployeePublicationController;
+use App\Http\Controllers\Admin\EmployeeQualificationController;
+use App\Http\Controllers\Admin\EmployeeTypeController;
+use App\Http\Controllers\Admin\EmployeQualificationController;
+use App\Http\Controllers\Admin\GradeController;
+use App\Http\Controllers\Admin\ImageController;
+use App\Http\Controllers\Admin\PayscaleController;
+use App\Http\Controllers\Admin\StateController;
+use App\Http\Controllers\Admin\PolicyTypesController;
+use App\Http\Controllers\Admin\PoliciesController;
+use App\Http\Controllers\Admin\QualificationController;
+use App\Http\Controllers\Admin\LeaveTypeController;
+use App\Http\Controllers\Admin\AssignLeaveController;
+use App\Http\Controllers\Admin\EmployeeBankController;
+use App\Http\Controllers\Admin\EmployeeLeaveApproverController;
+use App\Http\Controllers\Admin\EmployeeSettingsController;
+use App\Http\Controllers\StatusUpdateController;
+use App\Http\Controllers\Admin\HolidayController;
+use App\Http\Controllers\Admin\LeaveApproverController;
+use App\Http\Controllers\Admin\LeaveSetController;
+use App\Http\Controllers\Admin\LeaveSetTitleController;
+use App\Http\Controllers\Admin\ModuleController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\WorkSessionController;
+use App\Http\Controllers\Public\VacancyController;
+use App\Models\Candidate;
+use App\Models\EmployeeLeaveApprover;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "web" middleware group. Make something great!
+|
+*/
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Auth::routes();
+
+Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/logout', [\App\Http\Controllers\Auth\LoginController::class,'logout']);
+Route::get('/applyOnline', [App\Http\Controllers\CandidateController::class, 'step1'])->name('apply.step1');
+Route::post('/applyOnline/step1/submit', [App\Http\Controllers\CandidateController::class, 'step1Store'])->name('step1.submit');
+Route::get('/applyOnline/step2/{id}', [App\Http\Controllers\CandidateController::class, 'getStep2'])->name('apply.step2');
+Route::post('/applyOnline/step2', [App\Http\Controllers\CandidateController::class, 'step2Store'])->name('step2.store');
+Route::get('/applyOnline/step3/{id}', [App\Http\Controllers\CandidateController::class, 'getStep3'])->name('apply.step3');
+Route::post('/applyOnline/step3', [App\Http\Controllers\CandidateController::class, 'step3Store'])->name('experience.store');
+Route::get('/applyOnline/step4/{id}', [App\Http\Controllers\CandidateController::class, 'getStep4'])->name('apply.step4');
+Route::post('/applyOnline/step4', [App\Http\Controllers\CandidateController::class, 'step4Store'])->name('submit.publications');
+Route::get('/applyOnline/success/{id}', [App\Http\Controllers\CandidateController::class, 'successMessage'])->name('apply.success');
+
+// vacancy view page for public
+Route::get('vacancies', [VacancyController::class, 'index'])->name('vacancies.index');
+Route::get('vacancies/{id}', [VacancyController::class, 'step1'])->name('vacancies.step1');
+
+
+
+
+Route::middleware(['web'])->group(function ()
+{
+    Route::middleware(['auth','admin'])->group(
+        function ()
+            {
+                Route::prefix('admin')->group(function () {
+                    Route::post('/{model}/status/{id}', [StatusUpdateController::class, 'update'])->name('employees.updateStatus');
+                   
+                    Route::get('/', [App\Http\Controllers\Admin\HomeController::class, 'index']);
+                    
+                    Route::get('/configurations', [App\Http\Controllers\Admin\HomeController::class, 'configuration']);
+                  /****************************roles & permissions **************************** */           
+                    Route::get('/roles/gridView',[App\Http\Controllers\Admin\RoleController::class, 'gridView'])->name('roles.grid');
+                  
+                    Route::resource('/roles', RoleController::class);
+                    Route::get('/roles/toggle/{id}',[App\Http\Controllers\Admin\RoleController::class, 'toggle'])->name('roles.toggle');                     
+                    Route::get('/roles/employees/view/{id}',[App\Http\Controllers\Admin\RoleController::class, 'viewEmployees'])->name('employees.view');                     
+                   
+                    Route::get('/role/permissions/{id}',[App\Http\Controllers\Admin\RoleController::class, 'addPermissions'])->name('roles.permissions');  
+                    Route::post('/role/permissions/assign',[App\Http\Controllers\Admin\RoleController::class, 'rolePermissions'])->name('role-permissions.assign');  
+                    Route::get('/role/permissions/get/{id}',[App\Http\Controllers\Admin\RoleController::class, 'getrolePermissions'])->name('role-permissions.get');  
+                    Route::post('/role/permissions/update/{id}',[App\Http\Controllers\Admin\RoleController::class, 'updaterolePermissions'])->name('role-permissions.update');  
+                  
+                    
+                    Route::resource('/modules', ModuleController::class);
+                   
+                    /****************************Qualifications creation**************************** */           
+                    Route::resource('/qualifications',QualificationController::class);
+                    /****************************Degree creation**************************** */           
+                    Route::resource('/degree',DegreeController::class);
+
+                     /****************************Employee types creation**************************** */           
+                    Route::resource('/employeeTypes',EmployeeTypeController::class);
+
+                     /****************************Branches creation**************************** */ 
+
+                    Route::resource('/branches',BranchController::class); 
+                    Route::get('/branches/toggle/{id}',[App\Http\Controllers\Admin\BranchController::class, 'toggle'])->name('branches.toggle');  
+                    Route::resource('/allied-branches',AlliedBranchController::class);   
+                    
+                    
+                     /****************************Designation creation**************************** */
+
+                    Route::resource('/designation',DesignationController::class);                    
+                    Route::get('/designations/toggle/{id}',[App\Http\Controllers\Admin\DesignationController::class, 'toggle'])->name('designations.toggle');    
+                   
+                    /****************************Department creation**************************** */ 
+
+                    Route::resource('/department',DepartmentController::class);
+                    Route::get('/department/toggle/{id}',[App\Http\Controllers\Admin\DepartmentController::class, 'toggle'])->name('department.toggle');    
+                    Route::get('/department/head/{id}',[App\Http\Controllers\Admin\DepartmentController::class, 'assignHead'])->name('department.head');    
+                    Route::post('/department/head/store/{id}',[App\Http\Controllers\Admin\DepartmentController::class, 'storeAssignedHead'])->name('assignedHead.store');    
+                    Route::get('/department/view/head/{id}',[App\Http\Controllers\Admin\DepartmentController::class, 'viewDetails'])->name('department.viewHead'); 
+                    Route::post('/department/details/store/{id}',[App\Http\Controllers\Admin\DepartmentController::class, 'storeDetails'])->name('department.details');
+                    Route::get('/department/employees/{id}',[App\Http\Controllers\Admin\DepartmentController::class, 'viewEmployees'])->name('department.employees'); 
+                   
+                    
+                    /****************************Country creation**************************** */ 
+
+                    Route::resource('/country',CountryController::class);
+                    Route::get('/country/toggle/{id}',[App\Http\Controllers\Admin\CountryController::class, 'toggle'])->name('country.toggle');    
+                   
+                    /****************************State creation**************************** */ 
+
+                    Route::resource('/state',StateController::class);
+                    Route::get('/state/toggle/{id}',[App\Http\Controllers\Admin\StateController::class, 'toggle'])->name('state.toggle'); 
+
+                     /****************************Employment creation**************************** */ 
+
+                    Route::get('/employment-status',[App\Http\Controllers\Admin\EmploymentController::class, 'index'])->name('employment-status.index');    
+                    Route::get('/employment-status/create',[App\Http\Controllers\Admin\EmploymentController::class, 'create'])->name('employment-status.create');    
+                    Route::get('/employment-status/edit/{id}',[App\Http\Controllers\Admin\EmploymentController::class, 'edit'])->name('employment.edit');    
+                    Route::post('/employment-status/store',[App\Http\Controllers\Admin\EmploymentController::class, 'store'])->name('employment-status.store');
+                    Route::post('/employment-status/update/{id}',[App\Http\Controllers\Admin\EmploymentController::class, 'update'])->name('employment-status.update'); 
+                    Route::get('/employment-status/toggle',[App\Http\Controllers\Admin\EmploymentController::class, 'toggle'])->name('employment.toggle'); 
+
+                     /****************************Grade creation**************************** */
+
+                     Route::resource('/grades',GradeController::class);                      
+                     Route::get('/grades/toggle',[App\Http\Controllers\Admin\GradeController::class, 'toggle'])->name('grades.toggle'); 
+                 
+                      /****************************Grade creation**************************** */
+
+                      Route::resource('/grades',GradeController::class);                      
+                      Route::get('/grades/toggle',[App\Http\Controllers\Admin\GradeController::class, 'toggle'])->name('grades.toggle'); 
+                     /****************************Payscale creation**************************** */
+                     Route::resource('/payscales',PayscaleController::class);                      
+                     Route::get('/payscales/toggle',[App\Http\Controllers\Admin\PayscaleController::class, 'toggle'])->name('payscales.toggle'); 
+                    
+                    /****************************Employee creation**************************** */
+                    Route::resource('/employees',EmployeeController::class);
+                    Route::get('/get-allied/{id}',[App\Http\Controllers\Admin\EmployeeController::class, 'getAllied'])->name('program.allied'); 
+                    Route::get('/employees/toggle/{id}',[App\Http\Controllers\Admin\EmployeeController::class, 'getAllied'])->name('employees.toggle'); 
+                    Route::get('/employee/personal/{id}',[App\Http\Controllers\Admin\EmployeeController::class, 'getPersonal'])->name('employee.personal'); 
+                    Route::post('/employee/personal/{id}',[App\Http\Controllers\Admin\EmployeeController::class, 'storePersonal'])->name('employeePersonal.store'); 
+                    Route::get('/employee/familyUpdate/{id}',[App\Http\Controllers\Admin\EmployeeController::class, 'getMember'])->name('employee.familyUpdate'); 
+                    Route::post('/employee/familyUpdate/{id}',[App\Http\Controllers\Admin\EmployeeController::class, 'updateMember'])->name('employeePersonal.update'); 
+                   
+                    /**********************Qualifications******************* */
+                              
+                    Route::get('/employee/qualifications/create/{id}',[App\Http\Controllers\Admin\EmployeeQualificationController::class, 'create'])->name('qualifications.create');
+                    Route::get('/get-degrees/{qualification_id}', [EmployeeQualificationController::class, 'getDegrees'])->name('getDegrees');                    
+                    Route::post('/employee/qualifications/store/{id}', [EmployeeQualificationController::class, 'store'])->name('employeeQualification.store');                     
+                    Route::get('/employee/qualification/edit/{id}', [EmployeeQualificationController::class, 'editDegree']);
+                    
+                    Route::post('/employee/qualifications/update/{id}', [EmployeeQualificationController::class, 'update'])->name('employeeQualification.update');                     
+                     
+                    /**********************experiences******************* */
+                    Route::post('/reorder-records', [EmployeeExperienceController::class, 'reorder'])->name('records.reorder');
+                    Route::post('/employee/experience/store', [EmployeeExperienceController::class, 'store'])->name('employeeExperience.store');                     
+                   
+                    Route::get('/employee/experiences/create/{id}',[EmployeeExperienceController::class, 'create'])->name('qualifications.create');                   
+                    /**********************publications******************* */                    
+                    Route::get('/employee/publications/create/{id}',[EmployeePublicationController::class, 'create'])->name('employeePublications.create');                    
+                    Route::post('/employee/publications/store',[EmployeePublicationController::class, 'store'])->name('employeePublications.store');
+                    Route::get('/employee/publication/edit/{id}',[EmployeePublicationController::class, 'edit'])->name('employeePublications.edit');                    
+                    /************************** Settings ************************************ */
+                    
+                    Route::get('/employee/settings/{id}',[EmployeeSettingsController::class, 'index']);                       
+                    Route::get('/employee/leave-set/edit/{id}',[EmployeeSettingsController::class, 'editLeaveSet'])->name('employee-leaveset.edit');
+                    Route::post('/employee/leave-set/store/{id}',[EmployeeSettingsController::class, 'storeLeaveSet'])->name('employee-leaveset.store');  
+                    Route::post('/employee/roles/assign/{id}',[App\Http\Controllers\Admin\EmployeeSettingsController::class, 'assignRoles'])->name('role.assign'); 
+                 
+                                   
+                  
+                    /******************************Candidates handling*************************** */
+                    Route::get('/candidates',[App\Http\Controllers\Admin\CandidateController::class, 'index'])->name('candidates.index');
+                    Route::get('/candidate/create',[App\Http\Controllers\Admin\CandidateController::class, 'create'])->name('candidates.create');
+                    Route::post('/candidate/store',[App\Http\Controllers\Admin\CandidateController::class, 'store'])->name('candidates.store');
+                    Route::get('/candidate/store',[App\Http\Controllers\Admin\CandidateController::class, 'toggle'])->name('candidate.toggle');
+                    Route::get('/candidate/store',[App\Http\Controllers\Admin\CandidateController::class, 'edit'])->name('candidates.edit');
+
+
+                    /**************************** Policy-Types **************************** */  
+                    Route::resource('policy-types', PolicyTypesController::class);
+                    Route::get('policy-types/{id}/toggle', [PolicyTypesController::class, 'toggle'])->name('policy-types.toggle');
+
+                       /**************************** Policies **************************** */  
+
+                    Route::resource('policies', PoliciesController::class);
+                    Route::get('policies/{id}/toggle', [PoliciesController::class, 'toggle'])->name('policies.toggle');
+                    /*****************Image uploading****************** */
+                    Route::get('employees/crop-image/{id}',[App\Http\Controllers\Admin\EmployeeController::class, 'viewImage']); 
+                    Route::post('employees/crop-image-upload-ajax', [App\Http\Controllers\Admin\EmployeeController::class, 'cropImageUploadAjax']); 
+
+                    /****************************LeaveType **************************** */  
+
+                    Route::resource('leave-types', LeaveTypeController::class);
+                    Route::get('leave-types/{id}/toggle', [LeaveTypeController::class, 'toggle'])->name('leave-types.toggle');
+
+
+                    /****************************Assign Leave **************************** */
+
+                    Route::resource('assign-leave', AssignLeaveController::class);
+                    Route::get('assign-leave/{id}/toggle', [AssignLeaveController::class, 'toggle'])->name('assign-leave.toggle');
+                
+                    /**************************** Leave Set Title**************************** */
+
+                    Route::resource('leave-set-title', LeaveSetTitleController::class);                    
+                    Route::get('leave-set-title/{id}/toggle', [AssignLeaveController::class, 'toggle'])->name('leave-set-title.toggle');
+                    
+                    /**************************** Bank Details**************************** */                    
+                    Route::get('employee/bankDetails/add/{id}',[EmployeeBankController::class,'getBankDetails'] );                    
+                    Route::get('leave-set-title/{id}/toggle', [EmployeeBankController::class, 'toggle'])->name('leave-set-title.toggle');
+                    Route::post('employee/bankDetails/store/{id}',[EmployeeBankController::class,'storeBankDetails'] )->name('bankDetails.store');                    
+                  
+                    /**************************** Leave Set **************************** */
+
+                    Route::get('leave-set',[LeaveSetController::class,'index'] )->name('leave-set.index');
+                    Route::get('leave-set/create',[LeaveSetController::class,'create'])->name('leave-set.create');
+                    Route::post('leave-set/store',[LeaveSetController::class,'store'])->name('leave-set.store');
+                    Route::get('leave-set/edit/{id}',[LeaveSetController::class,'edit'])->name('leave-set.edit');
+                    Route::get('leave-set-title/{id}/toggle', [LeaveSetController::class, 'toggle'])->name('leave-set.toggle');
+                    Route::get('leave-set/show/{id}',[LeaveSetController::class,'edit'])->name('leave-set.show');
+                    Route::get('leave-set/shift-assign/{id}',[LeaveSetTitleController::class,'assignShift'])->name('assign-shift');
+                    Route::post('leave-set/assignedShift',[LeaveSetTitleController::class,'storeassignShift'])->name('assignedShift.store');
+                    
+                    /**************************** Leave Approvers **************************** */
+                   Route::get('leave-approvers/',[LeaveApproverController::class,'create'] )->name('leaveApprover.create'); 
+                   Route::post('leave-approvers/store',[LeaveApproverController::class,'store'] )->name('leaveApprovers.store'); 
+                   
+                   Route::get('leave-approvers/remove/{id}',[LeaveApproverController::class,'remove'] )->name('leaveApprover.remove'); 
+                   
+                   Route::post('leave-approvers/assign/{id}',[EmployeeLeaveApproverController::class,'store'] ); 
+
+                  /**************************** Holiday **************************** */
+
+                  Route::resource('holiday', HolidayController::class);
+                  Route::get('holiday/{id}/toggle', [HolidayController::class, 'toggle'])->name('holiday.toggle');
+                  Route::get('holiday-set', [HolidayController::class, 'viewHolidaySet'])->name('holiday-set.index');
+                  Route::get('holiday-set/create', [HolidayController::class, 'createHolidaySet'])->name('holiday-set.create'); 
+                  Route::post('holiday-set/store', [HolidayController::class, 'storeHolidaySet'])->name('holiday-set.store');
+                  Route::get('holiday-set/edit/{id}', [HolidayController::class, 'editHolidaySet'])->name('holiday-set.edit');                  
+                  Route::get('holiday-set/show/{id}', [HolidayController::class, 'viewHolidaySet'])->name('holiday-set.show');
+                   /**************************** Work Sessions **************************** */
+                   Route::resource('work-sessions', WorkSessionController::class);
+                   Route::get('work-sessions/show/{id}', [WorkSessionController::class, 'viewworkSessions'])->name('work-sessions.show');
+
+
+                   /**************************** settings **************************** */
+
+                   Route::get('global-settings', [SettingsController::class, 'viewSettings'])->name('settings.show');
+                   Route::get('principal/assign', [SettingsController::class, 'assignPrincipal'])->name('principal.assign');                   
+                   Route::post('principal/store', [SettingsController::class, 'storePrincipal'])->name('principal.store');
+                  
+            });
+            }
+        );  
+    Route::middleware(['auth','employee'])->group(function ()
+    {
+        Route::prefix('employee')->group(function () {
+            
+            Route::get('/', [App\Http\Controllers\Employee\HomeController::class, 'index']);
+              
+            Route::get('/my-profile', [App\Http\Controllers\Employee\ProfileController::class, 'myProfile'])->name('my-profile');            
+            Route::get('/crop-image', [App\Http\Controllers\Employee\ProfileController::class, 'getImage']);
+            Route::post('crop-image-upload-ajax', [App\Http\Controllers\Employee\ProfileController::class, 'cropImageUploadAjax']); 
+            Route::post('profile/update', [App\Http\Controllers\Employee\ProfileController::class, 'updateProfile'])->name('profile.update'); 
+            Route::get('/leave-management', [App\Http\Controllers\Employee\ProfileController::class, 'myLeave']);
+            Route::get('/holidays', [App\Http\Controllers\Employee\HomeController::class, 'viewHolidays']);            
+            Route::POST('/check-holiday', [App\Http\Controllers\Employee\HomeController::class, 'checkHoliday'])->name('check-holiday');
+            Route::get('/get-holidays', [App\Http\Controllers\Employee\HomeController::class, 'getHolidays'])->name('get-holidays');           
+            Route::post('/leave/apply', [App\Http\Controllers\Employee\LeaveController::class, 'storeLeave'])->name('leave.apply');         
+            Route::post('/calculateLeaveCount', [App\Http\Controllers\Employee\LeaveController::class, 'calculateLeaveCount'])->name('calculateLeaveCount'); 
+            Route::get('/apply-leave', [App\Http\Controllers\Employee\LeaveController::class, 'applyLeave']);
+           
+        });
+    });
+});
+
