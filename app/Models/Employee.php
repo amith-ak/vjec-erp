@@ -61,6 +61,18 @@ class Employee extends Model
     {
         return $this->hasMany('App\Models\Appointment','employee_id','id');
     }
-    
+     public function workSessions()
+    {
+        return $this->belongsToMany(WorkSession::class, 'employee_work_session');
+    }
+    public function fingerprints()
+    {
+        return $this->hasMany(Fingerprint::class);
+    }
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
+
     
 }

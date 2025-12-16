@@ -24,11 +24,14 @@ use App\Http\Controllers\Admin\QualificationController;
 use App\Http\Controllers\Admin\LeaveTypeController;
 use App\Http\Controllers\Admin\AssignLeaveController;
 use App\Http\Controllers\Admin\BatchController;
+use App\Http\Controllers\Admin\EmployeeAttendanceSummaryController;
 use App\Http\Controllers\Admin\EmployeeBankController;
 use App\Http\Controllers\Admin\EmployeeLeaveApproverController;
 use App\Http\Controllers\Admin\EmployeeSettingsController;
+use App\Http\Controllers\Admin\EmployeeWorkShiftController;
 use App\Http\Controllers\StatusUpdateController;
 use App\Http\Controllers\Admin\HolidayController;
+use App\Http\Controllers\Admin\HolidayGenerationController;
 use App\Http\Controllers\Admin\InterviewController;
 use App\Http\Controllers\Admin\JobController;
 use App\Http\Controllers\Admin\LeaveApproverController;
@@ -40,9 +43,15 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\WorkSessionController;
 use App\Http\Controllers\AdmissionController;
 use App\Http\Controllers\Employee\StudentController;
+use App\Http\Controllers\Employee\EmployeeAttendanceController;
 use App\Http\Controllers\Public\VacancyController;
 use App\Models\Candidate;
 use App\Models\EmployeeLeaveApprover;
+use App\Http\Controllers\BiometricPushController;
+use App\Http\Controllers\ESSLController;
+use App\Http\Controllers\Admin\SalaryAttendanceController;
+use App\Http\Controllers\Employee\AdmissionManagementController;
+use App\Http\Controllers\Employee\AttendanceController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -72,9 +81,14 @@ Route::get('/applyOnline/step4/{id}', [App\Http\Controllers\CandidateController:
 Route::post('/applyOnline/step4', [App\Http\Controllers\CandidateController::class, 'step4Store'])->name('submit.publications');
 Route::get('/applyOnline/success/{id}', [App\Http\Controllers\CandidateController::class, 'successMessage'])->name('apply.success');
 
+// // vacancy view page for public
+// Route::get('vacancies', [VacancyController::class, 'index'])->name('vacancies.index');
+// Route::get('vacancies/{id}', [VacancyController::class, 'step1'])->name('vacancies.step1');
 // vacancy view page for public
 Route::get('vacancies', [VacancyController::class, 'index'])->name('vacancies.index');
 Route::get('vacancies/{id}', [VacancyController::class, 'step1'])->name('vacancies.step1');
+Route::get('/offer/{token}/accept', [InterviewController::class, 'acceptOffer'])->name('offer.accept');
+Route::get('/offer/{token}/reject', [InterviewController::class, 'rejectOffer'])->name('offer.reject');
 
 //student application management
 Route::get('admission/enquiry', [AdmissionController::class, 'step1'])->name('application.step1');
@@ -82,6 +96,8 @@ Route::post('admission/enquiry', [AdmissionController::class, 'storeStep1'])->na
 Route::get('admission/step1/success/{id}', [AdmissionController::class, 'step1Success'])->name('step1.success');
 
 
+Route::match(['GET', 'POST'], '/iclock/cdata', [ESSLController::class, 'handlePush']);
+Route::any('/iclock/cdata', [BiometricPushController::class, 'handle']);
 
 
 
@@ -314,6 +330,28 @@ Route::middleware(['web'])->group(function ()
             Route::post('principal/store', [SettingsController::class, 'storePrincipal'])->name('principal.store');
 
             Route::get('device-settings', [SettingsController::class, 'viewDevice'])->name('device.info');
+             //Generate sunday and saturday
+            Route::get('/generate-holidays', [HolidayGenerationController::class, 'index'])->name('admin.holidays.generate.index');
+            Route::post('/generate-holidays', [HolidayGenerationController::class, 'store'])->name('admin.holidays.generate.store');
+            Route::get('/holiday-calendar', [HolidayController::class, 'calendar'])->name('holiday.calendar');
+            Route::get('/holiday-events', [HolidayController::class, 'getCalendarEvents'])->name('holiday.events');
+            Route::get('/workshift/assign', [EmployeeWorkShiftController::class, 'assignForm'])->name('admin.workshift.assign');
+            Route::post('/workshift/assign', [EmployeeWorkShiftController::class, 'assignStore'])->name('admin.workshift.assign.store');
+
+            Route::get('/attendance/process-summary', [EmployeeAttendanceSummaryController::class, 'processSummary'])->name('admin.attendance.processSummary');
+            Route::get('/attendance', [EmployeeAttendanceSummaryController::class, 'adminIndex'])->name('admin.attendance.index');
+
+            Route::get('fingerprint-punch', [\App\Http\Controllers\Admin\FingerprintPunchController::class, 'index'])->name('admin.fingerprint.punch.index');
+            Route::post('fingerprint-punch', [\App\Http\Controllers\Admin\FingerprintPunchController::class, 'store'])->name('admin.fingerprint.punch.store');
+
+            // Route::get('/admin/attendance/process-summary', [\App\Http\Controllers\Admin\AttendanceProcessController::class, 'run'])->name('admin.attendance.processSummary');
+            Route::get('/employee-attendance-summary', [\App\Http\Controllers\Admin\EmployeeAttendanceSummaryController::class, 'adminIndex'])->name('admin.employee-attendance-summary.index');
+            Route::get('/attendance/export', [EmployeeAttendanceSummaryController::class, 'exportExcel'])->name('admin.attendance.export');
+            Route::get('/salary-attendance', [SalaryAttendanceController::class, 'index'])->name('admin.salary-attendance.index');
+            Route::get('/salary-attendance/export', [SalaryAttendanceController::class, 'export'])->name('admin.salary-attendance.export');
+            Route::get('/admin/employees/by-department/{id}', [EmployeeAttendanceSummaryController::class, 'getEmployeesByDepartment']);
+
+            /**************************** Jobs & Interviews  **************************** */
             Route::resource('job', JobController::class);
             Route::get('job/{id}/toggle', [JobController::class, 'toggle'])->name('job.toggle');
             Route::get('job/{jobId}/candidates', [JobController::class, 'show'])->name('job.show');
@@ -390,16 +428,88 @@ Route::middleware(['web'])->group(function ()
             
                 //long leave approval
             
-            Route::get('/longLeave/view/{id}', [App\Http\Controllers\Employee\LongLeaveController::class, 'viewLongLeave'])->name('long-leave.single');  
-            Route::post('/longLeave/approval/{id}', [App\Http\Controllers\Employee\LongLeaveController::class, 'changeStatus'])->name('longLeave.toggle');          
-            Route::post('/longLeave/approval/approver2/{id}', [App\Http\Controllers\Employee\LongLeaveController::class, 'changeStatusByApprover2'])->name('longLeave-toggle.approver2');          
-            Route::post('/longLeave/approval/approver3/{id}', [App\Http\Controllers\Employee\LongLeaveController::class, 'changeStatusByApprover3'])->name('longLeave-toggle.approver3');               
-            Route::post('/longLeave/rejection/approver3/{id}', [App\Http\Controllers\Employee\LongLeaveController::class, 'rejectionByApprover3'])->name('longLeave-Request.reject'); 
-                    
-            // students management
+                Route::get('/longLeave/view/{id}', [App\Http\Controllers\Employee\LongLeaveController::class, 'viewLongLeave'])->name('long-leave.single');  
+                Route::post('/longLeave/approval/{id}', [App\Http\Controllers\Employee\LongLeaveController::class, 'changeStatus'])->name('longLeave.toggle');          
+                Route::post('/longLeave/approval/approver2/{id}', [App\Http\Controllers\Employee\LongLeaveController::class, 'changeStatusByApprover2'])->name('longLeave-toggle.approver2');          
+                Route::post('/longLeave/approval/approver3/{id}', [App\Http\Controllers\Employee\LongLeaveController::class, 'changeStatusByApprover3'])->name('longLeave-toggle.approver3');               
+                Route::post('/longLeave/rejection/approver3/{id}', [App\Http\Controllers\Employee\LongLeaveController::class, 'rejectionByApprover3'])->name('longLeave-Request.reject'); 
+                        
+                // students management
+
+                
+                Route::resource('students', StudentController::class);
+                Route::get('/attendance', [EmployeeAttendanceController::class, 'index'])->name('employee-attendance.page');
+
+                // Save a punch (in or out)
+                Route::post('/attendance/punch', [EmployeeAttendanceController::class, 'punch'])->name('employee-attendance.punch');
+                // Route::get('/attendance/summary', [EmployeeAttendanceController::class, 'summary'])->name('employee-attendance.summary');
 
             
-            Route::resource('students', StudentController::class);
+                // Fingerprint assignment
+                Route::get('/fingerprint', [App\Http\Controllers\Employee\FingerprintController::class, 'create'])->name('employee.fingerprint.create');
+                Route::post('/fingerprint', [App\Http\Controllers\Employee\FingerprintController::class, 'store'])->name('employee.fingerprint.store');
+
+                Route::get('/attendance/summary', [AttendanceController::class, 'index'])->name('employee.attendance.summary');
+                Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+                Route::post('/fingerprint/punch', [EmployeeAttendanceController::class, 'fingerprintPunch']);
+             //Admission Management
+
+            Route::get('/admission-management', [App\Http\Controllers\Employee\AdmissionManagementController::class, 'index'])->name('employee.admission-management.index');
+            Route::get('/admissions', [AdmissionManagementController::class, 'index'])->name('admissions.index');
+            Route::get('/admission-management/{id}', [AdmissionManagementController::class, 'show'])->name('admission-management.show');
+            Route::get('/admission-management/{id}/print', [AdmissionManagementController::class, 'print'])->name('admission-management.print');
+            // Show admit form
+            Route::get('/admission-management/{id}/admit', [AdmissionManagementController::class, 'admit'])->name('admission-management.admit');
+             // Store admission data
+            Route::post('/admission-management/{id}/admit', [AdmissionManagementController::class, 'storeAdmission'])->name('admission-management.store');
+            // Show the change quota form
+            Route::get('/admission-management/{id}/change-quota', [AdmissionManagementController::class, 'showChangeQuotaForm'])->name('admission-management.change-quota');
+            // Handle the form submission
+            Route::post('/admission-management/{id}/change-quota', [AdmissionManagementController::class, 'updateQuota'])->name('employee.admission-management.change-quota.update');
+            Route::post('/admission-management/{id}/cancel', [AdmissionManagementController::class, 'cancel'])->name('admission-management.cancel');
+
+                //stock management
+            Route::get('/stock', [App\Http\Controllers\Employee\StockController::class, 'index'])->name('admin.stock.index');
+            Route::resource('/stock/asset-types', App\Http\Controllers\Employee\AssetTypeController::class);
+            Route::resource('/stock/categories', App\Http\Controllers\Employee\CategoryController::class);
+            Route::resource('/stock/subcategories', App\Http\Controllers\Employee\SubcategoryController::class);
+            Route::resource('/stock/racks', App\Http\Controllers\Employee\RackController::class);
+            Route::resource('/stock/bins', App\Http\Controllers\Employee\BinController::class);
+            Route::resource('/stock/measurements', App\Http\Controllers\Employee\MeasurementController::class);
+            Route::resource('/stock/tax-titles', App\Http\Controllers\Employee\TaxTitleController::class);
+            Route::resource('/stock/buildings', App\Http\Controllers\Employee\BuildingController::class);
+            Route::resource('/stock/locations', App\Http\Controllers\Employee\LocationController::class);
+            Route::resource('/stock/labs', App\Http\Controllers\Employee\LabController::class);
+            Route::resource('/stock/suppliers', App\Http\Controllers\Employee\SupplierController::class);
+            Route::resource('/stock/purchases', App\Http\Controllers\Employee\PurchaseController::class);
+            Route::post('/stock/purchases/{purchase}/items/assign', [App\Http\Controllers\Employee\PurchaseController::class, 'assignItem'])->name('purchases.items.assign');
+            Route::delete('/stock/purchases/{purchase}/items/{item}/remove', [App\Http\Controllers\Employee\PurchaseController::class, 'removeItem'])->name('purchases.items.remove');
+            Route::post('/stock/items/store-ajax', [PurchaseController::class, 'storeItemAjax'])->name('items.store.ajax');
+            Route::resource('/stock/assignments', App\Http\Controllers\Employee\ItemAssignmentController::class);
+            
+            // Material Request & Purchase Request
+            Route::resource('material-requests', App\Http\Controllers\Employee\MaterialRequestController::class);
+            Route::resource('purchase-requests', App\Http\Controllers\Employee\PurchaseRequestController::class);
+
+            Route::get('approvals', [App\Http\Controllers\Employee\ApprovalController::class,'index'])->name('approvals.index');
+            Route::post('approvals/{id}/approve', [App\Http\Controllers\Employee\ApprovalController::class,'approve'])->name('approvals.approve');
+            Route::post('approvals/{id}/reject', [App\Http\Controllers\Employee\ApprovalController::class,'reject'])->name('approvals.reject');
+
+            // APIs for dependent dropdowns
+            Route::get('api/subcategories/{category}', [App\Http\Controllers\Employee\ApiController::class,'getSubcategories']);
+            Route::get('api/items/{subcategory}', [App\Http\Controllers\Employee\ApiController::class,'getItems']);
+            // Approvals
+            Route::get('/approvals', [App\Http\Controllers\Employee\ApprovalController::class, 'index'])->name('approvals.index');
+            Route::post('/approvals/{id}/approve', [App\Http\Controllers\Employee\ApprovalController::class, 'approve'])->name('approvals.approve');
+            Route::post('/approvals/{id}/reject', [App\Http\Controllers\Employee\ApprovalController::class, 'reject'])->name('approvals.reject');
+
+            // AJAX API for dependent dropdowns
+            Route::get('/api/subcategories/{categoryId}', [App\Http\Controllers\Employee\ApiController::class, 'getSubcategories']);
+            Route::get('/api/items/{subcategoryId}', [App\Http\Controllers\Employee\ApiController::class, 'getItems']);
+            Route::get('/api/stock-count/{itemId}', [App\Http\Controllers\Employee\ApiController::class, 'getStockCount']);
+
+            
+
                         
                 
             

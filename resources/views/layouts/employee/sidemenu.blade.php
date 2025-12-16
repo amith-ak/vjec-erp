@@ -71,6 +71,18 @@
             </li>
            
             @endif
+             <li class="menu-item">
+              <a href="{{url('employee/attendance')}}" class="menu-link">
+                <i class="fa fa-users"></i>
+                &nbsp;<div data-i18n="Attendance">Attendance</div>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a href="{{url('employee/attendance/summary')}}" class="menu-link">
+                <i class="fa fa-users"></i>
+                &nbsp;<div data-i18n="Attendance Summary">Attendance Summary</div>
+              </a>
+            </li>
             <li class="menu-item">
               <a href="{{url('employee/compensatory-leave')}}" class="menu-link">
                 <i class="fa fa-users"></i>
@@ -118,18 +130,51 @@
               </a>
             </li>
             @endif
-            <!-- <li class="menu-item">
-              <a href="{{url('admin/candidates')}}" class="menu-link">
+            
+           
+              <?php
+              if(App\Models\Module::where('slug','stock_management')->exists())
+              {
+                $admissionModule = App\Models\Module::where('slug','stock_management')->first();
+              }
+           
+
+            ?>
+             @if($moduleIds && in_array($studentModule->id , $moduleIds))
+            <li class="menu-item">
+              <a href="{{url('employee/stock')}}" class="menu-link">
                 <i class="fa fa-users"></i>
-                &nbsp;<div data-i18n="Candidate">Candidates</div>
+                &nbsp;<div data-i18n="Stock Management">Stock Management</div>
               </a>
             </li>
-            <li class="menu-item">
-              <a href="{{url('admin/employees')}}" class="menu-link">
-                <i class="fa fa-users"></i>
-                &nbsp;<div data-i18n="Employee">Employees</div>
-              </a>
-            </li> -->
+            @endif
+          
+              @php
+                $systemServiceModule = App\Models\Module::where('slug','system_service_head')->first();
+            @endphp
+
+            @if($systemServiceModule && $moduleIds && in_array($systemServiceModule->id, $moduleIds))
+                <li class="menu-item">
+                    <a href="{{ url('employee/service-head/system') }}" class="menu-link">
+                        <i class="fa fa-users"></i>
+                        &nbsp;<div data-i18n="System Service">System Service</div>
+                    </a>
+                </li>
+            @endif
+
+            @php
+                $electricalServiceModule = App\Models\Module::where('slug','electrical_service_head')->first();
+            @endphp
+
+            @if($electricalServiceModule && $moduleIds && in_array($electricalServiceModule->id, $moduleIds))
+                <li class="menu-item">
+                    <a href="{{ url('employee/service-head/electrical') }}" class="menu-link">
+                        <i class="fa fa-bolt"></i>
+                        &nbsp;<div data-i18n="Electrical Service">Electrical Service</div>
+                    </a>
+                </li>
+            @endif
+
 
           
 

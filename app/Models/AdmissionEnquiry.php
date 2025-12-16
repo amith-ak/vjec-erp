@@ -41,5 +41,19 @@ class AdmissionEnquiry extends Model
     {
         return $this->hasOne('App\Models\ApplicantEducation','admission_enquiry_id','id');
     }
+     public function admission()
+    {
+        return $this->hasOne(Admission::class, 'admission_enquiry_id');
+    }
+     public function applicantEducation()
+    {
+         return $this->hasOne(\App\Models\ApplicantEducation::class, 'admission_enquiry_id', 'id');
+    }
+     public function entranceDetail()
+    {
+        return $this->hasOne(\App\Models\EntranceDetail::class, 'admission_enquiry_id', 'id');
+    }
+   
    
 }
+ 
