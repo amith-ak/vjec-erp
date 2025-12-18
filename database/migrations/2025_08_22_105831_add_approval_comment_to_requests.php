@@ -1,0 +1,33 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up()
+    {
+        Schema::table('material_requests', function (Blueprint $table) {
+            $table->text('approval_comment')->nullable();
+        });
+
+        Schema::table('purchase_requests', function (Blueprint $table) {
+            $table->text('approval_comment')->nullable();
+        });
+    }
+
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('requests', function (Blueprint $table) {
+            //
+        });
+    }
+};

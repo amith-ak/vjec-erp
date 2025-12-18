@@ -15,7 +15,7 @@ class Admission extends Model
     protected $table = 'admissions';
 
     protected $fillable = [
-        'admission_enquiree_id',
+        'admission_enquiry_id',
         'admission_number',
         'admission_category',
         'branch',

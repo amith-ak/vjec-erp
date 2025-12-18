@@ -9,6 +9,6 @@ class ApplicantCertificate extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'id','admission_enquiry_id','title','certificate'
+        'id','admission_enquiry_id','title','certificate','is_original'
     ];
 }

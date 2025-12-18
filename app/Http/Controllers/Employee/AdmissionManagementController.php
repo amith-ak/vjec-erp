@@ -204,10 +204,12 @@ class AdmissionManagementController extends Controller
             'branch'             => 'required|string',
             'admission_number'   => 'required|string|unique:admissions,admission_number',
         ]);
+         $enquiry = AdmissionEnquiry::findOrFail($id);
+       
 
-        DB::transaction(function () use ($request, $id) {
+        DB::transaction(function () use ($request, $enquiry) {
             Admission::create([
-                'admission_enquiry_id' =>    $id,
+                'admission_enquiry_id' =>    $enquiry->id,
                 'admission_number'     =>    $request->admission_number,
                 'admission_category'   =>    $request->admission_category,
                 'branch'               =>    $request->branch,
@@ -215,7 +217,7 @@ class AdmissionManagementController extends Controller
             ]);
 
             // Update admission status
-            $student = AdmissionEnquiry::findOrFail($id);
+            $student = AdmissionEnquiry::findOrFail($enquiry->id);
             $student->admissionStatus = 'admitted';
             $student->save();
 
@@ -223,7 +225,7 @@ class AdmissionManagementController extends Controller
             if ($request->has('certificate_original')) {
                 foreach ($request->certificate_original as $certTitle=> $value) {
                     $existing = ApplicantCertificate::firstOrNew([
-                        'admission_enquiry_id' => $id,
+                        'admission_enquiry_id' => $enquiry->id,
                         'title' => $certTitle
                     ]);
 
@@ -267,8 +269,8 @@ class AdmissionManagementController extends Controller
             'admission_category' => 'required|string'
         ]);
 
-        $admission = Admission::where('admission_enquiree_id', $enquiryId)->firstOrFail();
-        $admission->admission_category = $request->admission_category;
+        $admission                      = Admission::where('admission_enquiry_id', $enquiryId)->firstOrFail();
+        $admission->admission_category  = $request->admission_category;
         $admission->save();
 
         return redirect()->route('employee.admission-management.index')

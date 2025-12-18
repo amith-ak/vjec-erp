@@ -24,7 +24,7 @@
             </div>
 
             {{-- Change Quota Form --}}
-            <form action="{{ route('employee.admission-management.change-quota.update', $admission->admission_enquiree_id) }}" method="POST">
+            <form action="{{ route('employee.admission-management.change-quota.update', $admission->admission_enquiry_id) }}" method="POST">
                 @csrf
 
                 <div class="mb-3">

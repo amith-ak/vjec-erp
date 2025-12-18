@@ -32,6 +32,11 @@ return new class extends Migration
             $table->foreign('branchId')
                 ->references('id')->on('branches')
                 ->onDelete('cascade');
+                $table->unsignedBigInteger('cancellation_reason_id')->nullable();
+            $table->foreign('cancellation_reason_id')
+                ->references('id')->on('cancellation_reasons')
+                ->onDelete('cascade');
+                
             $table->timestamps();
         });
     }
