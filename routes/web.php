@@ -484,7 +484,7 @@ Route::middleware(['web'])->group(function ()
             Route::resource('/stock/purchases', App\Http\Controllers\Employee\PurchaseController::class);
             Route::post('/stock/purchases/{purchase}/items/assign', [App\Http\Controllers\Employee\PurchaseController::class, 'assignItem'])->name('purchases.items.assign');
             Route::delete('/stock/purchases/{purchase}/items/{item}/remove', [App\Http\Controllers\Employee\PurchaseController::class, 'removeItem'])->name('purchases.items.remove');
-            Route::post('/stock/items/store-ajax', [PurchaseController::class, 'storeItemAjax'])->name('items.store.ajax');
+            Route::post('/stock/items/store-ajax', [App\Http\Controllers\Employee\PurchaseController::class, 'storeItemAjax'])->name('items.store.ajax');
             Route::resource('/stock/assignments', App\Http\Controllers\Employee\ItemAssignmentController::class);
             
             // Material Request & Purchase Request
