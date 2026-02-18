@@ -1,30 +1,9 @@
 @extends('layouts.employee.app')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-<!-- <h4 class="py-3 mb-4"><span >VJEC /</span> {{$employee->prefix}}{{$employee->firstName}}@if($employee->middleName)&nbsp;{{$employee->middleName}} @endif @if($employee->lastName)&nbsp;{{$employee->lastName}} @endif / Profile</h4> -->
+<h4 class="py-3 mb-4"><span >VJEC /</span> {{$employee->prefix}}{{$employee->firstName}}@if($employee->middleName)&nbsp;{{$employee->middleName}} @endif @if($employee->lastName)&nbsp;{{$employee->lastName}} @endif / Profile</h4>
  
            
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a href="{{ route('employee.dashboard') }}">
-                    <i class="fa-solid fa-house-crack"></i> VJEC 
-                </a>
-            </li>
-
-            <li class="breadcrumb-item">
-                <a href="">{{$employee->prefix}}{{$employee->firstName}}@if($employee->middleName)&nbsp;{{$employee->middleName}} @endif @if($employee->lastName)&nbsp;{{$employee->lastName}} @endif</a>
-            </li>
-
-            <li class="breadcrumb-item active" aria-current="page">Profile</li>
-
-            <li class="ms-auto">
-                <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
-                    <i class="fa-solid fa-backward"></i> Back
-                </a>
-            </li>
-        </ol>
-    </nav>
 
               <div class="row">
               

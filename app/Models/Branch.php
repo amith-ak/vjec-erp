@@ -9,10 +9,6 @@ class Branch extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'id', 'title', 'establishedDate','code','status','degree_id'
+        'id', 'title', 'establishedDate','code','status'
     ];
-        public function degree()
-    {
-        return $this->belongsTo(Degree::class, 'degree_id');
-    }
 }

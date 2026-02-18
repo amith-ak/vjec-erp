@@ -4,7 +4,7 @@
 <div class="container-fluid py-4">
     <h4>Add New Purchase</h4>
 
-    <form action="{{ url('purchases.store') }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('purchases.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <div class="row mb-4">
@@ -44,54 +44,47 @@
         <h5 class="mt-4">Select Items</h5>
 
         <div class="row mb-4">
-
-            <div id="items-wrapper">
-                <div class="row item-row mb-2">
-                    <div class="col-md-5">
-                        <label>Item</label>
-                        <select name="items[0][item_id]" class="form-select" required>
-                            <option value="">Select Item</option>
-                            @foreach($items as $item)
-                            <option value="{{ $item->id }}">{{ $item->item_name }} ({{ $item->item_code }})</option>
-                            @endforeach
-                        </select>
+            
+                <div id="items-wrapper">
+                    <div class="row item-row mb-2">
+                        <div class="col-md-5">
+                            <label>Item</label>
+                            <select name="items[0][item_id]" class="form-select" required>
+                                <option value="">Select Item</option>
+                                @foreach($items as $item)
+                                    <option value="{{ $item->id }}">{{ $item->item_name }} ({{ $item->item_code }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Quantity</label>
+                            <input type="number" name="items[0][quantity]" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Rate</label>
+                            <input type="number" name="items[0][rate]" class="form-control" required>
+                        </div>
+                       
                     </div>
-                    <div class="col-md-3">
-                        <label>Quantity</label>
-                        <input type="number" name="items[0][quantity]" class="form-control" required>
-                    </div>
-                    <div class="col-md-3">
-                        <label>Rate</label>
-                        <input type="number" name="items[0][rate]" class="form-control" required>
-                    </div>
-
                 </div>
+
+            
             </div>
-
-
         </div>
 
-    <div class="col-12">
-        <button type="submit" class="btn btn-primary">
-            Save Purchase
-        </button>
-
-        <a href="{{ route('purchases.index') }}" class="btn btn-secondary">
-            Back
-        </a>
-    </div>
-</div>
-
-</form>
+        <div class="text-end">
+            <button type="submit" class="btn btn-primary">Save Purchase</button>
+        </div>
+    </form>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-let itemIndex = 1;
+    let itemIndex = 1;
 
-$('#add-item').on('click', function() {
-    const newRow = `
+    $('#add-item').on('click', function () {
+        const newRow = `
             <div class="row item-row mb-2">
                 <div class="col-md-5">
                     <select name="items[${itemIndex}][item_id]" class="form-select" required>
@@ -111,12 +104,13 @@ $('#add-item').on('click', function() {
                     <button type="button" class="btn btn-danger btn-sm remove-item">&times;</button>
                 </div>
             </div>`;
-    $('#items-wrapper').append(newRow);
-    itemIndex++;
-});
+        $('#items-wrapper').append(newRow);
+        itemIndex++;
+    });
 
-$(document).on('click', '.remove-item', function() {
-    $(this).closest('.item-row').remove();
-});
+    $(document).on('click', '.remove-item', function () {
+        $(this).closest('.item-row').remove();
+    });
 </script>
 @endpush
+

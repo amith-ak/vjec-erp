@@ -8,43 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class BatchBranch extends Model
 {
     use HasFactory;
-
-    protected $table = 'batch_branches';
-
-    protected $fillable = [
-        'academic_batch_id',
-        'branch_id',
-        'division',
-        'startYear',
-        'endYear',
-        'sanctionedCount',
-        'status',
-    ];
-
-    protected $casts = [
-        'startYear' => 'integer',
-        'endYear' => 'integer',
-        'sanctionedCount' => 'integer',
-        'status' => 'integer',
-    ];
-
-    /* ========================
-     | Relationships
-     ======================== */
-
-    public function academicBatch()
-    {
-        return $this->belongsTo(AcademicBatch::class);
-    }
-
-    public function branch()
-    {
-        return $this->belongsTo(Branch::class);
-    }
     public function viewBranch()
     {
         return $this->belongsTo(Branch::class, 'branch_id');
     }
-
-  
+    public function viewBatch()
+    {
+        return $this->belongsTo(Batch::class, 'batch_id');
+    }
 }

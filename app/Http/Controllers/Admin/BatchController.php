@@ -3,17 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AcademicBatch;
+use App\Models\Batch;
 use App\Models\BatchBranch;
 use App\Models\Branch;
 use App\Models\Department;
 use App\Models\Employee;
-use App\Models\Scheme;
 use App\Models\Tutor;
 use Illuminate\Http\Request;
 use Laravel\Ui\Presets\React;
 use RealRashid\SweetAlert\Facades\Alert;
-
+use Yajra\DataTables\Facades\DataTables;
 
 class BatchController extends Controller
 {
@@ -21,10 +20,36 @@ class BatchController extends Controller
      * Display a listing of the resource.
      */
     public function index(Request $request)
-    {
-        $batches = AcademicBatch::all();
-
-        return view('admin.batch.all', compact('batches'));
+    {           
+        if ($request->ajax()) {
+            $batches = Batch::all();
+       
+            return DataTables::of($batches)
+                    ->addIndexColumn()
+                    ->addColumn('status', function($row) {
+                        // Add conditional classes based on the status value
+                        if ($row->status == 1) {
+                            return '<a href="#"><span class="badge bg-success">Active</span></a>'; // Green for active
+                        } else {
+                            return '<a href="#"><span class="badge bg-danger">Inactive</span></a>'; // Red for inactive
+                        }
+                    })
+                   
+                    ->addColumn('action', function ($row) {
+                        $btn = '<a href="'.route('batches.edit', $row->id).'"  data-id="' . $row->id . '" data-original-title="Edit" class="btn btn-primary btn-sm">Edit</a>';
+                        $btn .= '<a href="'.route('batches.show', $row->id).'" class="btn btn-primary btn-sm" style="margin-left: 3px;">View</a>';
+                        $btn .= '<a href="'.route('batches.tutors', $row->id).'" class="btn btn-primary btn-sm" style="margin-left: 3px;">Tutors</a>';
+                        return $btn;
+                    })
+                   
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                }
+                else
+                {
+                    $batches = Batch::all();
+                }
+        return view('admin.batch.all',compact('batches'));
     }
 
     /**
@@ -32,8 +57,7 @@ class BatchController extends Controller
      */
     public function create()
     {
-        $schemes = Scheme::where('status',1)->get();
-        return view('admin.batch.create',compact('schemes'));
+        return view('admin.batch.create');
     }
 
     /**
@@ -43,20 +67,18 @@ class BatchController extends Controller
     {
      
         $request->validate([
-            'scheme_id' => 'required',
-            'title' => 'required|string|max:200|unique:academic_batches',
+            'batchName' => 'required|string|max:200|unique:batches',
             'startDate' => 'required|date', 
             'endDate'   => 'required|date',           
         ]);
         $requests = [
-            'scheme_id'      =>  $request->scheme_id,
-            'title'          =>  $request->title,
+            'batchName'      =>  $request->batchName,
             'startDate'      =>  $request->startDate,    
             'endDate'        =>  $request->endDate,  
             'status'         =>  1,           
         ];
-        AcademicBatch::create($requests);
-        Alert::success('Success', 'Batch Created Successfully');
+        Batch::create($requests);
+        Alert::success('Success', 'Updated Successfully');
         return redirect('admin/batches');
     }
 
@@ -65,18 +87,19 @@ class BatchController extends Controller
      */
     public function show(string $id)
     {
-        $batch            =  AcademicBatch::findorfail($id);
+        $batch            =  Batch::findorfail($id);
         $branches         =  Branch::all();
         $batch_branches   =  BatchBranch::where('batch_id',$id)->get();    
         return view('admin.batch.single-batch',compact('batch','batch_branches','branches'));
     }
 
-    
+    /**
+     * Show the form for editing the specified resource.
+     */
     public function edit(string $id)
     {
-        $schemes = Scheme::where('status',1)->get();
-        $batch  =  AcademicBatch::findorfail($id);
-        return view('admin.batch.edit',compact('batch','schemes'));
+        $batch  =  Batch::findorfail($id);
+        return view('admin.batch.edit',compact('batch'));
 
     }
 
@@ -85,16 +108,14 @@ class BatchController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $batch =  AcademicBatch::find($id);
+        $batch =  Batch::find($id);
         $request->validate([
-            'scheme_id' => 'required',
-            'title' => 'required|string|max:200',
+            'batchName' => 'required|string|max:200',
             'startDate' => 'required|date', 
             'endDate'   => 'required|date',           
         ]);
         $requests = [
-            'scheme_id'      =>  $request->scheme_id,
-            'title'          =>  $request->title,
+            'batchName'      =>  $request->batchName,
             'startDate'      =>  $request->startDate,    
             'endDate'        =>  $request->endDate,  
             'status'         =>  1,           
@@ -105,7 +126,7 @@ class BatchController extends Controller
     }
     public function storeassignedBranch(Request $request,$id)
     {
-        $batch =  AcademicBatch::find($id);
+        $batch =  Batch::find($id);
       
         $branchId =  $request->branchId;
       
@@ -137,7 +158,7 @@ class BatchController extends Controller
     }
     public function viewTutors($id)
     {
-        $batch       =  AcademicBatch::find($id);
+        $batch       =  Batch::find($id);
         $employees   =  Employee::all();
         $branches    =  Branch::all();
         $departments =  Department::all();
@@ -148,7 +169,7 @@ class BatchController extends Controller
     }
     public function storeAssignedTutor(Request $request,$id) 
     {
-        $batch      =  AcademicBatch::find($id);
+        $batch      =  Batch::find($id);
         $request->validate([
             'course'        =>  'required|string|max:200',           
             'employee_id'   =>  'required|numeric',  
@@ -175,7 +196,7 @@ class BatchController extends Controller
     public function editTutors($id)
     {
         $tutor  =  Tutor::find($id);
-        $batch  =  AcademicBatch::find($tutor->batchId);
+        $batch  =  Batch::find($tutor->batchId);
         $employees   =  Employee::all();
         $branches    =  Branch::all();
         $departments = Department::all();       
@@ -185,7 +206,7 @@ class BatchController extends Controller
     public function updateTutors(Request $request,$id)
     {
         $tutor  =  Tutor::find($id);
-        $batch  =  AcademicBatch::find($tutor->batchId);
+        $batch  =  Batch::find($tutor->batchId);
         $request->validate([
             'course'        =>  'required|string|max:200',           
             'employee_id'   =>  'required|numeric',  
@@ -212,9 +233,6 @@ class BatchController extends Controller
      */
     public function destroy(string $id)
     {
-        $batch = AcademicBatch::find($id);
-        $batch->delete();
-        Alert::success('Success', 'Batch deleted successfully');
-        return back();
+        //
     }
 }
