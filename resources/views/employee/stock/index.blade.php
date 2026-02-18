@@ -121,8 +121,8 @@
                             <th>Status</th>
                             <th>Date</th>
                         </tr>
-                    </thead> -->
-                    <!-- <tbody>
+                    </thead>
+                     <tbody>
                         <tr>
                             <td>1</td>
                             <td>PO-2025-001</td>
@@ -149,7 +149,7 @@
                 <a href="#" class="btn btn-sm btn-primary">View All Purchases</a>
             </div>
         </div>
-    </div>
+    </div>-->
 
 </div>
-@endsection   -->
+@endsection   

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AcademicBatchController;
 use App\Http\Controllers\Admin\AdmissionCategoryController;
 use App\Http\Controllers\Admin\AlliedBranchController;
 use App\Http\Controllers\Admin\BranchController;
@@ -52,6 +53,9 @@ use App\Http\Controllers\ESSLController;
 use App\Http\Controllers\Admin\SalaryAttendanceController;
 use App\Http\Controllers\Employee\AdmissionManagementController;
 use App\Http\Controllers\Employee\AttendanceController;
+use App\Http\Controllers\Admin\SchemeController;
+use App\Http\Controllers\Admin\SemesterController;
+use App\Http\Controllers\Admin\DegreeSemesterController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -151,10 +155,10 @@ Route::middleware(['web'])->group(function ()
 
                 /****************************Branches creation**************************** */ 
 
-            Route::resource('/branches',BranchController::class); 
+            Route::resource('branches',BranchController::class); 
             Route::get('/branches/toggle/{id}',[App\Http\Controllers\Admin\BranchController::class, 'toggle'])->name('branches.toggle');  
             Route::resource('/allied-branches',AlliedBranchController::class);   
-            
+
             
                 /****************************Designation creation**************************** */
 
@@ -371,6 +375,27 @@ Route::middleware(['web'])->group(function ()
             Route::get('/interview-results/export', [InterviewController::class, 'exportToExcel'])->name('interview.results.export');
             Route::post('/view-offer/{candidateId}', [InterviewController::class, 'viewTheOfferLetter'])->name('view.offer');
 
+            /***************************** Schemes  **************************** */
+
+            Route::get('/scheme',[SchemeController::class, 'index'])->name('scheme.index');  
+            Route::get('/scheme/create',[SchemeController::class, 'create'])->name('scheme.create');
+            Route::post('/scheme/store',[SchemeController::class, 'store'])->name('scheme.store');
+            Route::post('/scheme/toggle-status', [SchemeController::class, 'toggleStatus'])->name('schemes.toggleStatus');
+            Route::get('admin/scheme/edit/{scheme}', [SchemeController::class, 'edit'])->name('scheme.edit');
+            Route::put('admin/scheme/update/{scheme}', [SchemeController::class, 'update'])->name('scheme.update');
+            Route::delete('/scheme/delete/{scheme}', [SchemeController::class, 'destroy'])->name('scheme.destroy');
+
+            /***************************** Semester  **************************** */
+            
+           Route::resource('semesters', SemesterController::class);
+
+            /***************************** degree Semester  **************************** */
+            
+           Route::resource('degree-semesters', DegreeSemesterController::class);
+           Route::post('degree-semesters/toggle-status',[DegreeSemesterController::class, 'toggleStatus'])->name('degree-semesters.toggle-status');
+
+
+
             
          });
         });  
@@ -378,7 +403,7 @@ Route::middleware(['web'])->group(function ()
         {
             Route::prefix('employee')->group(function () {
                 
-                Route::get('/', [App\Http\Controllers\Employee\HomeController::class, 'index']);
+                Route::get('/', [App\Http\Controllers\Employee\HomeController::class, 'index'])->name('employee.dashboard');;
                 
                 Route::get('/my-profile', [App\Http\Controllers\Employee\ProfileController::class, 'myProfile'])->name('my-profile');            
                 Route::get('/crop-image', [App\Http\Controllers\Employee\ProfileController::class, 'getImage']);
@@ -536,4 +561,3 @@ Route::middleware(['web'])->group(function ()
             });
         });
 });
-

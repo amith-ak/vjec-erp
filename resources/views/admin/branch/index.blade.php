@@ -1,209 +1,119 @@
 @extends('layouts.admin.app')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{{ url('admin/configurations') }}">
+                    <i class="fa-solid fa-house-crack"></i> Dashboard
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page"> Branch</li>
+
+            <li class="ms-auto">
+                <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
+                    <i class="ti ti-arrow-left me-1"></i> Back
+                </a>
+            </li>
+        </ol>
+    </nav>
     <div class="row">
-        <div class="col-md-6">
-             <h4 class="py-3 mb-2"><span class="text-muted fw-light">Branches /</span> All </h4>
-        </div>
-        <div class="col-md-2">
-          <a class="btn btn-info" href="{{url('admin/configurations')}}"  style="float:right;"> Configurations</a>  
-        </div>
-        <div class="col-md-4">
-        <a class="btn btn-info" href="{{route('branches.create')}}"  style="float:right;"> Add New </a>  
+        <div class="col-md-12 m-1 ">
+            <a class="btn btn-info" href="{{route('branches.create')}}" style="float:right;"> Add New </a>
         </div>
 
     </div>
-   
+
 
     <!-- customers List Table -->
-    <div class="card">
-        <div class="row">
-            <div class="col-md-6" >
-            </div>
-            <div class="col-md-4" >
-                        
-            </div>
-            <div class="col-md-2" >
-            </div>
-        </div>
-        <div class="card-datatable table-responsive">
-            <table id="branchTable"  class="datatables-customers table border-top">
-            <thead>
-                <tr>            
-                <th>#</th>
-                <th>Title</th>   
-                <th>Code</th>   
-                <th>Established date</th>                    
-                <th>Status</th>                       
-                <th class="text-nowrap">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-            
-            </tbody>
-            </table>
-        </div>
-    
-    
-    </div>
-    <div class="modal fade" id="ajaxModelexa" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title" id="modelHeading"></h4>
-            </div>
-            <div class="modal-body">
-                <form id="branchForm" name="branchForm" class="form-horizontal">
-                {{csrf_field()}}
-                    @if ($errors->any())
-                        <div class="alert alert-warning" role="alert">
-                            <ul>
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-                   <input type="hidden" name="id" id="id">
-                    <div class="form-group">
-                        <label for="title" class="col-sm-2 control-label">Title</label>
-                        <div class="col-sm-12">
-                            <input type="text" class="form-control" id="title" name="title" placeholder="Enter Type" value="" required >
-                            <div class="error" id="titleError"></div>
-                        </div>
+    <div class="row">
+        <div class="col-xl-12 ">
+            <div class="card">
+                <div class="card-body">
+                    <div class="card-datatable table-responsive pt-0">
+                        <table class="datatables-basic table border-top" id="branchesTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Title</th>
+                                    <th>Code</th>
+                                    <th>Established Date</th>
+                                    <th>Degree</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($branches as $branch)
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ $branch->title }}</td>
+                                    <td>{{ $branch->code }}</td>
+                                    <td>{{ $branch->establishedDate }}</td>
+                                    <td>{{ $branch->degree->title ?? 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge {{ $branch->status ? 'bg-success' : 'bg-danger' }}">
+                                            {{ $branch->status ? 'Active' : 'Inactive' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('branches.edit', $branch->id) }}"
+                                            class="btn btn-sm btn-primary">Edit</a>
+
+                                        <form action="{{ route('branches.destroy', $branch->id) }}" method="POST"
+                                            style="display:inline;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Delete this branch?')">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                @empty
+                                <tr>
+                                    <td colspan="7" class="text-center">No branches found</td>
+                                </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
-                    <div class="form-group">
-                        <label for="code" class="col-sm-2 control-label">Code</label>
-                        <div class="col-sm-12">
-                            <input type="text" class="form-control" id="code" name="code" placeholder="Enter Code" value="" required >
-                            <div class="error" id="codeError"></div>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="establisheddate" class="col-sm-2 control-label">Established Date</label>
-                        <div class="col-sm-12">
-                            <input type="date" class="form-control" id="date" name="establishedDate" placeholder="Enter Date" value="" required >
-                            <div class="error" id="dateError"></div>
-                        </div>
-                    </div>
-     
-                  <br>
-                    <div class="col-sm-offset-2 col-sm-10">
-                     <button type="submit" class="btn btn-primary" id="savedata" value="create-branch">Save Branch
-                     </button>
-                    </div>
-                </form>
+                </div>
             </div>
         </div>
     </div>
 </div>
-</div>
+
+
+
 @endsection
 @section('custom-scripts')
 <script type="text/javascript">
-  $(function () {
-      // Set up AJAX for CSRF token
-      $.ajaxSetup({
-          headers: {
-              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-          }
-      });
+$(document).ready(function () {
+    $('#branchesTable').DataTable({
+        paging: true,
+        searching: true,
+        ordering: true,
 
-      // Initialize the DataTable
-      var table = $('#branchTable').DataTable({
-          processing: true,
-          serverSide: true,
-          ajax: "{{ route('branches.index') }}", // Route for fetching data
-          columns: [
-              { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false }, // Auto-indexed row
-              { data: 'title', name: 'title' }, // Column for title (make sure it matches the field in the database)
-              { data: 'code', name: 'code' }, 
-              { data: 'establishedDate', name: 'establishedDate' }, 
-              { data: 'status', name: 'status' }, // Column for status
-              { data: 'action', name: 'action', orderable: false, searchable: false } // Column for action buttons
-          ]
-      });
+        lengthChange: true,   // MUST be true
+        info: false,          // hide "Showing X to Y..."
 
-      // Show the create new branch modal
-      $('#createNewBranch').click(function () {
-          $('#savedata').val("create-branch");
-          $('#id').val('');
-          $('#branchForm').trigger("reset");
-          $('#modelHeading').html("Create Branch");
-          $('#ajaxModelexa').modal('show');
-      });
+        pageLength: 20,
+        lengthMenu: [10, 20, 50, 100], // 👈 IMPORTANT
 
-      // Show the edit modal and populate the form with the current employee type data
-      $('body').on('click', '.editBranch', function () {
-          var id = $(this).data('id');
-          $.get("{{ route('branches.index') }}" +'/' + id +'/edit', function (data) {
-              $('#modelHeading').html("Update Branch");
-              $('#savedata').val("edit-branch");
-              $('#ajaxModelexa').modal('show');
-              $('#id').val(data.id);
-              $('#title').val(data.title);
-              $('#code').val(data.code);
-              $('#establishedDate').val(data.establishedDate);
-             
-          })
-      });
-      $('#openModal').click(function() {
-        $('#ajaxModelexa').show();
+        dom:
+            "<'row mb-2'<'col-md-6'l><'col-md-6 text-end'f>>" +
+            "rt" +
+            "<'row mt-2'<'col-md-6'i><'col-md-6 text-end'p>>",
+
+        columnDefs: [
+            { targets: [0, 3], orderable: false }
+        ]
     });
+});
 
-    // Close the modal
-    $('.close').click(function() {
-        $('#ajaxModelexa').hide();
-        clearErrors(); // Optional: Clear errors when closing
-    });
-      // Save or update the employee type when the form is submitted
-      $('#savedata').click(function (e) {
-          e.preventDefault();
-          $(this).html('Saving...');
-
-          $.ajax({
-              data: $('#typeForm').serialize(),
-              url: "{{ route('branches.store') }}", // Update this route as per your store method
-              type: "POST",
-              dataType: 'json',
-              success: function (data) {
-                  $('#typeForm').trigger("reset");
-                  $('#ajaxModelexa').modal('hide');
-                  table.draw(); // Reload the DataTable
-                  $('#savedata').html('Save Type');
-              },
-            //   error: function (data)
-            //    {
-            //       console.log('Error:', data);
-            //       $('#savedata').html('Save Type');
-            //   }
-              error: function(data) {
-                if (data.status === 422) { // Validation error
-                    const errors = data.responseJSON.errors;
-                  
-                    if (errors.title) {
-                        $('#titleError').text(errors.title[0]); // Show the first error message
-                    }
-                    if (errors.code) {
-                        $('#codeError').text(errors.title[1]); // Show the first error message
-                    }
-                    if (errors.establishedDate) {
-                        $('#dateError').text(errors.title[2]); // Show the first error message
-                    }
-                  
-                    $('#ajaxModelexa').show(); // Ensure the modal is shown
-                } else {
-                    console.log('An error occurred:', data);
-                }
-            }
-          });
-      });
-
-     
-    
-
-      
-  });
 </script>
 
 @endsection

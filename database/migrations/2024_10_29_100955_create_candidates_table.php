@@ -41,7 +41,7 @@ return new class extends Migration
             $table->foreign('designation_id')
                 ->references('id')->on('designations')
                 ->onDelete('cascade');
-                $table->boolean('isShortListed')->default(false);
+            $table->boolean('isShortListed')->default(false);
             $table->float('score', 8, 2)->nullable();
             $table->string('offer_token')->nullable()->unique();
             $table->timestamps();

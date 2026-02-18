@@ -19,7 +19,7 @@ return new class extends Migration
             $table->boolean('isPaid');
             $table->string('code');
             $table->string('employeeCategory');
-            $table->boolean('haveSubCategory');
+            // $table->boolean('haveSubCategory');
             $table->boolean('haveSubCategory')->nullable();
             $table->string('sub_category_1')->nullable();
             $table->string('sub_category_2')->nullable();
