@@ -341,7 +341,7 @@
                         </div>
                     </a>
                 </div>
-                 <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+                 {{-- <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
                     <a href="{{ url('admin/test') }}">
                         <div class="card-body">
                             <!-- <i class="fa-solid fa-umbrella-beach" style="color: #f44336; font-size: 60px;"></i><br> -->
@@ -349,7 +349,7 @@
                             <p class="icon-name text-capitalize text-truncate mb-0">test</p>
                         </div>
                     </a>
-                </div>
+                </div> --}}
 
                
                

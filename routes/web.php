@@ -112,13 +112,13 @@ Route::middleware(['web'])->group(function ()
     { 
         Route::prefix('admin')->group(function () 
         {
-            Route::get('/', [App\Http\Controllers\Admin\HomeController::class, 'index']);
+            Route::get('/', [App\Http\Controllers\Admin\HomeController::class, 'index'])->name('admin.dashboard');
             Route::get('/test', [App\Http\Controllers\Admin\HomeController::class, 'testFun']);
             
 
             Route::post('/{model}/status/{id}', [StatusUpdateController::class, 'update'])->name('employees.updateStatus');
             
-            Route::get('/', [App\Http\Controllers\Admin\HomeController::class, 'index']);
+            // Route::get('/', [App\Http\Controllers\Admin\HomeController::class, 'index']);
             
             Route::get('/configurations', [App\Http\Controllers\Admin\HomeController::class, 'configuration']);
             /****************************roles & permissions **************************** */           
