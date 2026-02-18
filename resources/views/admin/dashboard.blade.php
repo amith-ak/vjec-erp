@@ -210,7 +210,7 @@
                 </div>
                 <!--/ Revenue Report -->
 
-                <!-- Earning Reports  ddd -->
+                <!-- Earning Reports -->
                 <div class="col-xl-4 col-md-6 mb-4">
                   <div class="card h-100">
                     <div class="card-header d-flex justify-content-between">

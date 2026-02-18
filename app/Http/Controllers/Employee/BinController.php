@@ -37,7 +37,7 @@ class BinController extends Controller
     public function edit(Bin $bin)
     {
         $racks = Rack::where('status', 'active')->get();
-        return view('employees.stock.bins.edit', compact('bin', 'racks'));
+        return view('employee.stock.bins.edit', compact('bin', 'racks'));
     }
 
     public function update(Request $request, Bin $bin)

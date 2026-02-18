@@ -9,6 +9,8 @@
   data-assets-path="/assets/"
   data-template="vertical-menu-template">
   <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <meta charset="utf-8" />
     <meta
       name="viewport"
@@ -128,12 +130,11 @@
 
 
     <!-- endbuild -->
-
     <!-- Vendors JS -->
     {{-- <script src="{{asset('assets/vendor/libs/apex-charts/apexcharts.js')}}"></script> --}}
     <script src="{{asset('assets/vendor/libs/swiper/swiper.js')}}"></script>
     <script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
-
+    @yield('scripts')
     @yield('custom-scripts')
     <!-- Main JS -->
     <script src="{{asset('assets/js/main.js')}}"></script>
@@ -168,6 +169,5 @@
       });
       </script>
     @endif
-
   </body>
 </html>
