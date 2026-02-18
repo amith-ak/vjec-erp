@@ -33,7 +33,7 @@
         height: 52px;
         object-fit: contain;
         margin-bottom: 8px;
-        transition: transform 0.2s ease;  /* smooth image animation on click */
+        transition: transform 0.2s ease;  /* smooth image animation on clithck */
     }
 
     /* consistent text */
@@ -52,9 +52,9 @@
 
     /* click/tap animation */
     .icon-card:active {
-        transform: scale(0.95);  /* shrinks slightly when clicked */
+        transform: scale(0.95);  /* shrinks slightly when edhthclicked */
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        transition: transform 0.1s ease;  /* quick snap on click */
+        transition: transform 0.1s ease;  /* quick snap on click test */ 
     }
     
     /* alternative: image bounce effect on click */
@@ -71,7 +71,7 @@
     .icon-card:active img {
         transform: scale(1.1);  /* image grows slightly */
     }
-</style>
+</style>  
 <div class="container-xxl flex-grow-1 container-p-y">
     <h4 class="py-3 mb-4"><span class="text-muted fw-light"></span> Configurations</h4>
 
