@@ -1,6 +1,23 @@
 @extends('layouts.admin.app')
 @section('content')
+<style>
+    /* Clean rounded toggle */
+.form-switch .form-check-input {
+    width: 2.2em;
+    height: 1.2em;
+    cursor: pointer;
+}
 
+.form-switch .form-check-input:checked {
+    background-color: #28a745; /* success */
+    border-color: #28a745;
+}
+
+.form-switch .form-check-input:focus {
+    box-shadow: none;
+}
+
+</style>
 <div class="container-xxl flex-grow-1 container-p-y">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -142,16 +159,16 @@ $(document).ready(function () {
         searching: true,
         ordering: true,
 
-        lengthChange: true,   // MUST be true
-        info: false,          // hide "Showing X to Y..."
+        lengthChange: true,   
+        info: false,          
 
         pageLength: 20,
-        lengthMenu: [10, 20, 50, 100], // 👈 IMPORTANT
+        lengthMenu: [10, 20, 50, 100],
 
-        dom:
-            "<'row mb-2'<'col-md-6'l><'col-md-6 text-end'f>>" +
-            "rt" +
-            "<'row mt-2'<'col-md-6'i><'col-md-6 text-end'p>>",
+        // dom:
+        //     "<'row mb-2'<'col-md-6'l><'col-md-6 text-end'f>>" +
+        //     "rt" +
+        //     "<'row mt-2'<'col-md-6'i><'col-md-6 text-end'p>>",
 
         columnDefs: [
             { targets: [0, 3], orderable: false }

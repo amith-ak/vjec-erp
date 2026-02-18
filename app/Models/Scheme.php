@@ -15,7 +15,6 @@ class Scheme extends Model
         'status',
     ];
 
-    // 👇 THIS PART
     public function academicBatches()
     {
         return $this->hasMany(AcademicBatch::class);

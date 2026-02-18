@@ -4,45 +4,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
+use App\Models\Degree;
 use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
 use Yajra\DataTables\Facades\DataTables;
 
 class BranchController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request)
-    {           
-        if ($request->ajax()) {
-            $branches = Branch::all();
-       
-            return DataTables::of($branches)
-                    ->addIndexColumn()
-                    ->addColumn('status', function($row) {
-                        // Add conditional classes based on the status value
-                        if ($row->status == 1) {
-                            return '<a href="'.route('branches.toggle', $row->id).'"><span class="badge bg-success">Active</span></a>'; // Green for active
-                        } else {
-                            return '<a href="'.route('branches.toggle', $row->id).'"><span class="badge bg-danger">Inactive</span></a>'; // Red for inactive
-                        }
-                    })
-                    ->addColumn('action', function($row){                       
-                           
-                        return  '<a href="'.route('branches.edit', $row->id).'"  data-id="' . $row->id . '" data-original-title="Edit" class="btn btn-primary btn-sm">Edit</a>';
-                              
-                    })
-                   
-                    ->rawColumns(['status','action'])
-                    ->make(true);
-                }
-                else
-                {
-                    $branches = Branch::all();
-                }
-        return view('admin.branch.index',compact('branches'));
+    
+    public function index()
+    {
+        $branches = Branch::with('degree')->get();
+
+        return view('admin.branch.index', compact('branches'));
     }
+
   
 
     /**
@@ -50,7 +26,8 @@ class BranchController extends Controller
      */
     public function create()
     {
-        return view('admin.branch.create'); 
+        $degrees = Degree::all();
+        return view('admin.branch.create',compact('degrees')); 
     }
 
     /**
@@ -59,21 +36,21 @@ class BranchController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'degree_id'        => 'required|exists:degrees,id',
             'title'             => 'required|string|max:200|unique:branches',
             'code'              => 'required|string|max:200|unique:branches',
             'establishedDate'   => 'required|date',           
         ]);
         $requests = [
+            'degree_id'        =>  $request->degree_id,
             'title'            =>  $request->title,
             'code'             =>  $request->code,       
             'establishedDate'  =>  $request->establishedDate,
             'status'           =>  1,           
         ];
         Branch::create($requests);
-        return redirect()
-            ->route('branches.index')
-            ->with('success', 'Branch Created Successfully');
-
+        Alert::success('Success', 'Branch created successfully');
+        return redirect('admin/branches');
     }
 
     /**
@@ -90,7 +67,8 @@ class BranchController extends Controller
     public function edit(string $id)
     {
        $branch  = Branch::findorFail($id);
-       return view('admin.branch.edit',compact('branch'));
+       $degrees = Degree::all();
+       return view('admin.branch.edit',compact('branch','degrees'));
     }
 
     /**
@@ -101,19 +79,20 @@ class BranchController extends Controller
     {
         $branch     =   Branch::find($id);
         $request->validate([
+            'degree_id'         => 'required|exists:degrees,id',
             'title'             => 'required|string|max:200',
             'code'              => 'required|string|max:200',
             'establishedDate'   => 'required|date',           
         ]);
         $requests = [
+            'degree_id'        =>  $request->degree_id,
             'title'            =>  $request->title,
             'code'             =>  $request->code,       
             'establishedDate'  =>  $request->establishedDate,
             'status'           =>  1,           
         ];
-        $branch->fill($requests)->save();
-        toast('Updated Successfully','success');
-       
+        $branch->update($requests);
+        Alert::success('Success', 'Updated Successfully');
         return redirect('admin/branches');
     }
     public function toggle($id)
@@ -124,8 +103,14 @@ class BranchController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {
-        //
-    }
+public function destroy($id)
+{
+      $branch = Branch::findOrFail($id);
+      $branch->delete();
+        Alert::success('Success', 'Branch deleted successfully');
+        return redirect('admin/branches');
+}
+
+
+
 }
