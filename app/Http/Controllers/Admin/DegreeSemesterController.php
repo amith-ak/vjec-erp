@@ -22,7 +22,6 @@ public function index(Request $request)
 
         return DataTables::of($degreeSemesters)
             ->addIndexColumn()
-
             ->addColumn('degree', function ($row) {
                 return $row->degree->title ?? 'N/A';
             })
