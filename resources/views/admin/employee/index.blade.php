@@ -58,18 +58,22 @@
 @section('custom-scripts')
 
 <script>
-    $(function() {
-        // Call the common function to initialize the DataTable
-        initializeDataTable('#employeeTable', "{{ route('employees.index') }}", [
-            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false }, // Auto-index column
-            { data: 'name', name: 'name' }, // Full name
-            { data: 'employeeType', name: 'employeeType' },  // Employee type
-            { data: 'department', name: 'department' }, // Department
-            { data: 'designation', name: 'designation' }, // Designation                     
-            { data: 'payscale',name:'payscale'},
-            { data: 'status', name: 'status'},
-            { data: 'action', name: 'action', orderable: false, searchable: false }
-        ], 'admin/employees', 'Employee');
+    $(function () {
+        $('#employeeTable').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: "{{ route('employees.index') }}",
+            columns: [
+                { data: 'DT_RowIndex', orderable: false, searchable: false },
+                { data: 'name' },
+                { data: 'employeeType' },
+                { data: 'department' },
+                { data: 'designation' },
+                { data: 'payscale' },
+                { data: 'status', orderable: false, searchable: false },
+                { data: 'action', orderable: false, searchable: false }
+            ]
+        });
     });
 </script>
 @endsection

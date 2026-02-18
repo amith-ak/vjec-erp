@@ -1,3 +1,4 @@
+/* (C) */
 table.dataTable tr.dtrg-group th {
   background-color: rgba(0, 0, 0, 0.1);
   text-align: left;
@@ -76,12 +77,6 @@ table.dataTable.table-striped tr.dtrg-level-5 th {
   background-color: transparent;
 }
 
-.light-style tr.group,
-.light-style tr.group:hover {
-  background-color: rgba(75, 70, 92, 0.05) !important;
-}
-
-.dark-style tr.group,
-.dark-style tr.group:hover {
-  background-color: rgba(134, 146, 208, 0.1) !important;
+table.table.dataTable > tbody > tr.group, table.table.dataTable > tbody > tr.group:hover {
+  background-color: var(--bs-gray-100);
 }

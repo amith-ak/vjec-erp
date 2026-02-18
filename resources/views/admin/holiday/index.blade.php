@@ -6,8 +6,15 @@
         <div class="col-md-8">
             <h4 class="py-3 mb-2"><span class="fw-light">Holidays /</span> All </h4>
         </div>
-        <div class="col-md-4">
-            <a class="btn btn-info" href="{{ route('holiday.create') }}" style="float:right;"> Add New </a>
+        <div class="col-md-4">      
+            <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-primary" href="{{ route('holiday.calendar') }}">
+                    <i class="ti ti-calendar"></i> Calendar View
+                </a>
+                <a class="btn btn-info" href="{{ route('holiday.create') }}">
+                    <i class="ti ti-plus"></i> Add New
+                </a>
+            </div>
         </div>
     </div>
 

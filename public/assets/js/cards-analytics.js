@@ -4,34 +4,27 @@
 
 'use strict';
 
-(function () {
-  let cardColor, headingColor, legendColor, labelColor, borderColor;
-  if (isDarkStyle) {
-    cardColor = config.colors_dark.cardColor;
-    labelColor = config.colors_dark.textMuted;
-    legendColor = config.colors_dark.bodyColor;
-    headingColor = config.colors_dark.headingColor;
-    borderColor = config.colors_dark.borderColor;
-  } else {
-    cardColor = config.colors.cardColor;
-    labelColor = config.colors.textMuted;
-    legendColor = config.colors.bodyColor;
-    headingColor = config.colors.headingColor;
-    borderColor = config.colors.borderColor;
-  }
+document.addEventListener('DOMContentLoaded', function (e) {
+  let cardColor, headingColor, legendColor, labelColor, fontFamily, borderColor;
+  cardColor = config.colors.cardColor;
+  labelColor = config.colors.textMuted;
+  legendColor = config.colors.bodyColor;
+  headingColor = config.colors.headingColor;
+  borderColor = config.colors.borderColor;
+  fontFamily = config.fontFamily;
 
   // Chart Colors
   const chartColors = {
     donut: {
       series1: config.colors.success,
-      series2: '#4fddaa',
-      series3: '#8ae8c7',
-      series4: '#c4f4e3'
+      series2: '#53D28C',
+      series3: '#7EDDA9',
+      series4: '#A9E9C5'
     },
     bar: {
       series1: config.colors.primary,
-      series2: '#7367F0CC',
-      series3: '#7367f099'
+      series2: 'color-mix(in sRGB, ' + config.colors.primary + ' 80%, ' + config.colors.cardColor + ')',
+      series3: 'color-mix(in sRGB, ' + config.colors.primary + ' 60%, ' + config.colors.cardColor + ')'
     }
   };
 
@@ -40,7 +33,7 @@
   const weeklyEarningReportsEl = document.querySelector('#weeklyEarningReports'),
     weeklyEarningReportsConfig = {
       chart: {
-        height: 202,
+        height: 161,
         parentHeightOffset: 0,
         type: 'bar',
         toolbar: {
@@ -98,7 +91,7 @@
           style: {
             colors: labelColor,
             fontSize: '13px',
-            fontFamily: 'Public Sans'
+            fontFamily: fontFamily
           }
         }
       },
@@ -119,7 +112,19 @@
             }
           }
         }
-      ]
+      ],
+      states: {
+        hover: {
+          filter: {
+            type: 'none'
+          }
+        },
+        active: {
+          filter: {
+            type: 'none'
+          }
+        }
+      }
     };
   if (typeof weeklyEarningReportsEl !== undefined && weeklyEarningReportsEl !== null) {
     const weeklyEarningReports = new ApexCharts(weeklyEarningReportsEl, weeklyEarningReportsConfig);
@@ -133,7 +138,7 @@
       series: [85],
       labels: ['Completed Task'],
       chart: {
-        height: 360,
+        height: 335,
         type: 'radialBar'
       },
       plotOptions: {
@@ -154,14 +159,14 @@
               color: labelColor,
               fontSize: '13px',
               fontWeight: '400',
-              fontFamily: 'Public Sans'
+              fontFamily: fontFamily
             },
             value: {
               offsetY: 10,
               color: headingColor,
               fontSize: '38px',
-              fontWeight: '500',
-              fontFamily: 'Public Sans'
+              fontWeight: '400',
+              fontFamily: fontFamily
             }
           }
         }
@@ -239,7 +244,7 @@
         }
       ],
       chart: {
-        height: 300,
+        height: 320,
         type: 'radar',
         toolbar: {
           show: false
@@ -266,9 +271,9 @@
           useSeriesColors: false
         },
         markers: {
-          height: 10,
-          width: 10,
-          offsetX: -3
+          height: 12,
+          width: 12,
+          offsetX: -5
         },
         itemMargin: {
           horizontal: 10
@@ -298,7 +303,7 @@
           style: {
             colors: [labelColor, labelColor, labelColor, labelColor, labelColor, labelColor],
             fontSize: '13px',
-            fontFamily: 'Public Sans'
+            fontFamily: fontFamily
           }
         }
       },
@@ -360,9 +365,11 @@
         bar: {
           horizontal: false,
           columnWidth: '40%',
-          borderRadius: 9,
+          borderRadius: 7,
           startingShape: 'rounded',
-          endingShape: 'rounded'
+          endingShape: 'rounded',
+          borderRadiusApplication: 'around',
+          borderRadiusWhenStacked: 'last'
         }
       },
       colors: [config.colors.primary, config.colors.warning],
@@ -379,16 +386,16 @@
         show: true,
         horizontalAlign: 'right',
         position: 'top',
-        fontFamily: 'Public Sans',
+        fontSize: '13px',
+        fontFamily: fontFamily,
         markers: {
           height: 12,
           width: 12,
           radius: 12,
-          offsetX: -3,
-          offsetY: 2
+          strokeWidth: 0
         },
         labels: {
-          colors: legendColor
+          colors: headingColor
         },
         itemMargin: {
           horizontal: 10,
@@ -408,7 +415,7 @@
           style: {
             fontSize: '13px',
             colors: labelColor,
-            fontFamily: 'Public Sans'
+            fontFamily: fontFamily
           }
         },
         axisTicks: {
@@ -424,7 +431,7 @@
           style: {
             fontSize: '13px',
             colors: labelColor,
-            fontFamily: 'Public Sans'
+            fontFamily: fontFamily
           }
         },
         min: -200,
@@ -646,9 +653,11 @@
       fill: {
         type: 'gradient',
         gradient: {
-          opacityFrom: 0.6,
-          opacityTo: 0.15,
-          stops: [0, 95, 100]
+          shadeIntensity: 1,
+          opacityFrom: 0.4,
+          gradientToColors: [config.colors.cardColor],
+          opacityTo: 0.1,
+          stops: [0, 100]
         }
       },
       xaxis: {
@@ -698,7 +707,7 @@
 
     const earningReportBarChartOpt = {
       chart: {
-        height: 258,
+        height: 231,
         parentHeightOffset: 0,
         type: 'bar',
         toolbar: {
@@ -708,8 +717,8 @@
       plotOptions: {
         bar: {
           columnWidth: '32%',
-          startingShape: 'rounded',
-          borderRadius: 4,
+          borderRadiusApplication: 'round',
+          borderRadius: 6,
           distributed: true,
           dataLabels: {
             position: 'top'
@@ -731,12 +740,12 @@
         formatter: function (val) {
           return val + 'k';
         },
-        offsetY: -20,
+        offsetY: -30,
         style: {
           fontSize: '15px',
-          colors: [legendColor],
+          colors: [headingColor],
           fontWeight: '500',
-          fontFamily: 'Public Sans'
+          fontFamily: fontFamily
         }
       },
       series: [
@@ -763,24 +772,37 @@
           style: {
             colors: labelColor,
             fontSize: '13px',
-            fontFamily: 'Public Sans'
+            fontFamily: fontFamily
           }
         }
       },
       yaxis: {
         labels: {
           offsetX: -15,
+          offsetY: -5,
           formatter: function (val) {
             return parseInt(val / 1) + 'k';
           },
           style: {
             fontSize: '13px',
             colors: labelColor,
-            fontFamily: 'Public Sans'
+            fontFamily: fontFamily
           },
           min: 0,
           max: 60000,
           tickAmount: 6
+        }
+      },
+      states: {
+        hover: {
+          filter: {
+            type: 'none'
+          }
+        },
+        active: {
+          filter: {
+            type: 'none'
+          }
         }
       },
       responsive: [
@@ -883,47 +905,61 @@
   // --------------------------------------------------------------------
   const totalEarningChartEl = document.querySelector('#totalEarningChart'),
     totalEarningChartOptions = {
-      series: [
-        {
-          name: 'Earning',
-          data: [15, 10, 20, 8, 12, 18, 12, 5]
-        },
-        {
-          name: 'Expense',
-          data: [-7, -10, -7, -12, -6, -9, -5, -8]
-        }
-      ],
       chart: {
-        height: 215,
+        height: 175,
         parentHeightOffset: 0,
         stacked: true,
         type: 'bar',
         toolbar: { show: false }
       },
+      series: [
+        {
+          name: 'Earning',
+          data: [300, 200, 350, 150, 250, 325, 250, 270]
+        },
+        {
+          name: 'Expense',
+          data: [-180, -225, -180, -280, -125, -200, -125, -150]
+        }
+      ],
       tooltip: {
         enabled: false
-      },
-      legend: {
-        show: false
       },
       plotOptions: {
         bar: {
           horizontal: false,
-          columnWidth: '15%',
-          borderRadius: 4,
+          columnWidth: '40%',
+          borderRadius: 7,
           startingShape: 'rounded',
-          endingShape: 'rounded'
+          endingShape: 'rounded',
+          borderRadiusApplication: 'around',
+          borderRadiusWhenStacked: 'last'
         }
       },
-      colors: [config.colors.danger, config.colors.primary],
+
+      colors: [config.colors.primary, config.colors.secondary],
       dataLabels: {
         enabled: false
       },
+      stroke: {
+        curve: 'smooth',
+        width: 5,
+        lineCap: 'round',
+        colors: [cardColor]
+      },
+      legend: {
+        show: false
+      },
+      colors: [config.colors.primary, config.colors.secondary],
+      fill: {
+        opacity: 1
+      },
+
       grid: {
         show: false,
         padding: {
           top: -40,
-          bottom: -20,
+          bottom: -40,
           left: -10,
           right: -2
         }
@@ -946,81 +982,94 @@
       },
       responsive: [
         {
-          breakpoint: 1468,
+          breakpoint: 1700,
           options: {
             plotOptions: {
               bar: {
-                columnWidth: '22%'
+                columnWidth: '43%'
               }
             }
           }
         },
         {
-          breakpoint: 1197,
+          breakpoint: 1441,
           options: {
-            chart: {
-              height: 212
-            },
             plotOptions: {
               bar: {
-                borderRadius: 8,
-                columnWidth: '26%'
+                columnWidth: '50%'
               }
             }
           }
         },
         {
-          breakpoint: 783,
-          options: {
-            chart: {
-              height: 210
-            },
-            plotOptions: {
-              bar: {
-                borderRadius: 6,
-                columnWidth: '28%'
-              }
-            }
-          }
-        },
-        {
-          breakpoint: 589,
-          options: {
-            plotOptions: {
-              bar: {
-                columnWidth: '16%'
-              }
-            }
-          }
-        },
-        {
-          breakpoint: 520,
+          breakpoint: 1300,
           options: {
             plotOptions: {
               bar: {
                 borderRadius: 6,
-                columnWidth: '18%'
+                columnWidth: '60%'
               }
             }
           }
         },
         {
-          breakpoint: 426,
+          breakpoint: 1200,
           options: {
             plotOptions: {
               bar: {
-                borderRadius: 5,
-                columnWidth: '20%'
+                borderRadius: 6,
+                columnWidth: '30%'
               }
             }
           }
         },
         {
-          breakpoint: 381,
+          breakpoint: 991,
           options: {
             plotOptions: {
               bar: {
-                columnWidth: '24%'
+                borderRadius: 6,
+                columnWidth: '35%'
+              }
+            }
+          }
+        },
+        {
+          breakpoint: 850,
+          options: {
+            plotOptions: {
+              bar: {
+                columnWidth: '50%'
+              }
+            }
+          }
+        },
+        {
+          breakpoint: 768,
+          options: {
+            plotOptions: {
+              bar: {
+                columnWidth: '30%'
+              }
+            }
+          }
+        },
+        {
+          breakpoint: 476,
+          options: {
+            plotOptions: {
+              bar: {
+                columnWidth: '43%'
+              }
+            }
+          }
+        },
+        {
+          breakpoint: 394,
+          options: {
+            plotOptions: {
+              bar: {
+                columnWidth: '58%'
               }
             }
           }
@@ -1061,6 +1110,7 @@
           barHeight: '60%',
           distributed: true,
           startingShape: 'rounded',
+          borderRadiusApplication: 'end',
           borderRadius: 7
         }
       },
@@ -1082,7 +1132,6 @@
           bottom: -12
         }
       },
-
       colors: [
         config.colors.primary,
         config.colors.info,
@@ -1091,13 +1140,16 @@
         config.colors.danger,
         config.colors.warning
       ],
+      fill: {
+        opacity: [1, 1, 1, 1, 1, 1]
+      },
       dataLabels: {
         enabled: true,
         style: {
           colors: ['#fff'],
-          fontWeight: 200,
+          fontWeight: 400,
           fontSize: '13px',
-          fontFamily: 'Public Sans'
+          fontFamily: fontFamily
         },
         formatter: function (val, opts) {
           return horizontalBarChartConfig.labels[opts.dataPointIndex];
@@ -1113,7 +1165,6 @@
           data: [35, 20, 14, 12, 10, 9]
         }
       ],
-
       xaxis: {
         categories: ['6', '5', '4', '3', '2', '1'],
         axisBorder: {
@@ -1125,6 +1176,7 @@
         labels: {
           style: {
             colors: labelColor,
+            fontFamily: fontFamily,
             fontSize: '13px'
           },
           formatter: function (val) {
@@ -1137,7 +1189,7 @@
         labels: {
           style: {
             colors: [labelColor],
-            fontFamily: 'Public Sans',
+            fontFamily: fontFamily,
             fontSize: '13px'
           }
         }
@@ -1166,7 +1218,7 @@
   const carrierPerformance = document.querySelector('#carrierPerformance'),
     carrierPerformanceChartConfig = {
       chart: {
-        height: 275,
+        height: 330,
         type: 'bar',
         parentHeightOffset: 0,
         stacked: false,
@@ -1183,7 +1235,7 @@
           columnWidth: '50%',
           startingShape: 'rounded',
           endingShape: 'flat',
-          borderRadius: 4
+          borderRadius: 6
         }
       },
       dataLabels: {
@@ -1213,7 +1265,7 @@
           style: {
             colors: labelColor,
             fontSize: '13px',
-            fontFamily: 'Public Sans',
+            fontFamily: fontFamily,
             fontWeight: 400
           }
         },
@@ -1232,7 +1284,7 @@
           style: {
             colors: labelColor,
             fontSize: '13px',
-            fontFamily: 'Public Sans',
+            fontFamily: fontFamily,
             fontWeight: 400
           },
           formatter: function (val) {
@@ -1244,25 +1296,23 @@
         show: true,
         position: 'bottom',
         markers: {
-          width: 8,
-          height: 8,
-          offsetX: -3,
-          radius: 12
+          size: 5,
+          shape: 'circle'
         },
         height: 40,
         offsetY: 0,
         itemMargin: {
-          horizontal: 10,
+          horizontal: 8,
           vertical: 0
         },
         fontSize: '13px',
-        fontFamily: 'Public Sans',
+        fontFamily: fontFamily,
         fontWeight: 400,
         labels: {
           colors: headingColor,
           useSeriesColors: false
         },
-        offsetY: 10
+        offsetY: -5
       },
       grid: {
         strokeDashArray: 6,
@@ -1314,7 +1364,7 @@
   const deliveryExceptionsChartE1 = document.querySelector('#deliveryExceptionsChart'),
     deliveryExceptionsChartConfig = {
       chart: {
-        height: 400,
+        height: 365,
         parentHeightOffset: 0,
         type: 'donut'
       },
@@ -1340,19 +1390,18 @@
         position: 'bottom',
         offsetY: 10,
         markers: {
-          width: 8,
-          height: 8,
-          offsetX: -3
+          size: 4,
+          strokeWidth: 0
         },
         itemMargin: {
           horizontal: 15,
           vertical: 5
         },
         fontSize: '13px',
-        fontFamily: 'Public Sans',
+        fontFamily: fontFamily,
         fontWeight: 400,
         labels: {
-          colors: headingColor,
+          colors: legendColor,
           useSeriesColors: false
         }
       },
@@ -1371,24 +1420,25 @@
             labels: {
               show: true,
               value: {
-                fontSize: '26px',
-                fontFamily: 'Public Sans',
+                fontSize: '38px',
+                fontFamily: fontFamily,
                 color: headingColor,
                 fontWeight: 500,
-                offsetY: -30,
+                offsetY: -20,
                 formatter: function (val) {
                   return parseInt(val) + '%';
                 }
               },
               name: {
-                offsetY: 20,
-                fontFamily: 'Public Sans'
+                offsetY: 30,
+                fontFamily: fontFamily
               },
               total: {
                 show: true,
-                fontSize: '0.9rem',
+                fontSize: '15px',
+                fontFamily: fontFamily,
+                color: legendColor,
                 label: 'AVG. Exceptions',
-                color: labelColor,
                 formatter: function (w) {
                   return '30%';
                 }
@@ -1405,14 +1455,6 @@
               height: 380
             }
           }
-        },
-        {
-          breakpoint: 420,
-          options: {
-            chart: {
-              height: 300
-            }
-          }
         }
       ]
     };
@@ -1420,4 +1462,4 @@
     const deliveryExceptionsChart = new ApexCharts(deliveryExceptionsChartE1, deliveryExceptionsChartConfig);
     deliveryExceptionsChart.render();
   }
-})();
+});

@@ -70,8 +70,10 @@ class BranchController extends Controller
             'status'           =>  1,           
         ];
         Branch::create($requests);
-        Alert::success('Success', 'Updated Successfully');
-        return redirect('admin/branches');
+        return redirect()
+            ->route('branches.index')
+            ->with('success', 'Branch Created Successfully');
+
     }
 
     /**

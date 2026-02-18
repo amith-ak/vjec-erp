@@ -243,5 +243,24 @@ public function storeHolidaySet(Request $request)
         Alert::success('Success', 'Updated Successfully');
         return redirect()->route('holiday-set.index');    
 }
+public function calendar()
+    {
+        return view('admin.holiday.calendar');
+    }
+    public function getCalendarEvents()
+    {
+        $holidays = Holiday::all();
+
+        $events = $holidays->map(function ($holiday) {
+            return [
+                'title' => $holiday->title,
+                'start' => $holiday->start_date ? \Carbon\Carbon::parse($holiday->start_date)->toDateString() : null,
+                'end'   => $holiday->end_date ? \Carbon\Carbon::parse($holiday->end_date)->addDay()->toDateString() : null,
+                'color' => 'red', // optional: make holidays red
+            ];
+        });
+
+        return response()->json($events);
+    }
 
 }

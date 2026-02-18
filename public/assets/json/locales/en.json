@@ -92,7 +92,7 @@
   "Create Deal": "Create Deal",
   "Icons": "Icons",
   "Tabler": "Tabler",
-  "Fontawesome": "Fontawesome",
+  "Font Awesome": "Font Awesome",
   "User interface": "User interface",
   "Accordion": "Accordion",
   "Alerts": "Alerts",
@@ -170,5 +170,8 @@
   "Apps & Pages": "Apps & Pages",
   "Components": "Components",
   "Forms & Tables": "Forms & Tables",
-  "Charts & Maps": "Charts & Maps"
+  "Charts & Maps": "Charts & Maps",
+  "Multi Level": "Multi Level",
+  "Level 2": "Level 2",
+  "Level 3": "Level 3"
 }

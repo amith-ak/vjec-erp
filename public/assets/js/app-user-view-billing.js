@@ -4,7 +4,7 @@
 
 'use strict';
 
-(function () {
+document.addEventListener('DOMContentLoaded', function (e) {
   // Cancel Subscription alert
   const cancelSubscription = document.querySelector('.cancel-subscription');
 
@@ -54,4 +54,4 @@
     addressTitle.innerHTML = 'Edit Address'; // reset text
     addressSubTitle.innerHTML = 'Edit your current address';
   };
-})();
+});

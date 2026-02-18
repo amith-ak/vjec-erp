@@ -12,6 +12,7 @@
   if (flatPickrList) {
     flatPickrList.forEach(flatPickr => {
       flatPickr.flatpickr({
+        allowInput: true,
         monthSelectorType: 'static'
       });
     });
@@ -226,12 +227,10 @@ document.addEventListener('DOMContentLoaded', function (e) {
               case 'formValidationHobbies':
               case 'formValidationBio':
               case 'formValidationGender':
-                return '.col-md-6';
               case 'formValidationPlan':
-                return '.col-xl-3';
               case 'formValidationSwitch':
               case 'formValidationCheckbox':
-                return '.col-12';
+                return '.form-control-validation';
               default:
                 return '.row';
             }

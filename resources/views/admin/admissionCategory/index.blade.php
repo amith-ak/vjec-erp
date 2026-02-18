@@ -50,16 +50,16 @@
                     </td>
                     <td>
                         @if($category->status == 1)
-                          <span class="btn btn-success">Active</span>
+                          <span class="badge bg-label-success">Active</span>
                         @endif
                         @if($category->status == 0)
-                          <span class="btn btn-danger">In Active</span>
+                          <span class="badge bg-label-danger">Inactive</span>
                         @endif
 
                     </span>
                     </td>
                     <td>
-                    <a href="{{route('admission-categories.edit',$category->id)}}" class="btn btn-primary">EDIT</a>
+                    <a href="{{route('admission-categories.edit',$category->id)}}" class="btn btn-primary">Edit</a>
                     </td>
 
                 </tr>

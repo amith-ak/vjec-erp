@@ -3,7 +3,7 @@
  */
 'use strict';
 
-(function () {
+document.addEventListener('DOMContentLoaded', function (e) {
   const suspendUser = document.querySelector('.suspend-user');
 
   // Suspend User javascript
@@ -86,4 +86,4 @@
       };
     });
   }
-})();
+});

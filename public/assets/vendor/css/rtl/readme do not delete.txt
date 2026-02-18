@@ -1,0 +1,1 @@
+rtl is old template css files. remove it once applicant UI header rendering glitch is fixed. delete the whole rtl folder

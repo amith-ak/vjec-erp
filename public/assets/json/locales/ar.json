@@ -91,7 +91,8 @@
   "Property Listing": "قائمة العقارات",
   "Create Deal": "إنشاء صفقة",
   "Icons": "الرموز",
-  "Fontawesome": "الخطوط الرائعة",
+  "Tabler": "طاولة",
+  "Font Awesome": "الخط رائع",
   "User interface": "واجهة المستخدم",
   "Accordion": "الأكورديون",
   "Alerts": "التنبيهات",
@@ -170,5 +171,7 @@
   "Components": "المكونات",
   "Forms & Tables": "النماذج والجداول",
   "Charts & Maps": "الرسوم البيانية والخرائط",
-  "Tabler": "طاولة"
+  "Multi Level": "متعدد المستويات",
+  "Level 2": "المستوى 2",
+  "Level 3": "المستوى 3"
 }
