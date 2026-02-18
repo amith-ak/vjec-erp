@@ -1,61 +1,76 @@
 @extends('layouts.admin.app')
 @section('content')
 <style>
-    /* ICON GRID */
-#icons-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-}
+    /* icon grid */
+    #icons-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
 
-/* CARD SIZE FIX */
-.icon-card {
-    width: 160px;          /* same width */
-    height: 160px;         /* same height */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
+    /* uniform cards */
+    .icon-card {
+        width: 165px;
+        height: 150px;          /* fixed height */
+        border-radius: 8px;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;  /* slower hover animation */
+        cursor: pointer;        /* indicates it's clickable */
+    }
 
-/* FULL CLICKABLE AREA */
-.icon-card a {
-    width: 100%;
-    height: 100%;
-    text-decoration: none;
-    /* color: inherit; */
-}
+    /* center content perfectly */
+    .icon-card .card-body {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+    }
 
-/* CENTER CONTENT */
-.icon-card .card-body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 10px;
-}
+    /* uniform image */
+    .icon-card img {
+        width: 52px;
+        height: 52px;
+        object-fit: contain;
+        margin-bottom: 8px;
+        transition: transform 0.2s ease;  /* smooth image animation on click */
+    }
 
-/* ICON IMAGE FIX */
-.icon-card img {
-    max-height: 60px;
-    width: auto;
-    margin-bottom: 8px;
-}
+    /* consistent text */
+    .icon-name {
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.2;
+        min-height: 34px;   /* keeps 1–2 lines equal */
+    }
 
-/* TEXT FIX */
-.icon-name {
-    font-size: 14px;
-    text-align: center;
-    line-height: 1.2;
-    font-weight: bold;
-}
+    /* hover effect */
+    .icon-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
 
-/* HOVER EFFECT */
-.icon-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
-}
-
+    /* click/tap animation */
+    .icon-card:active {
+        transform: scale(0.95);  /* shrinks slightly when clicked */
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: transform 0.1s ease;  /* quick snap on click */
+    }
+    
+    /* alternative: image bounce effect on click */
+    .icon-card:active img {
+        transform: scale(1.2);  /* image pops out when card is clicked */
+    }
+    
+    /* another alternative: combined effect */
+    .icon-card:active {
+        transform: scale(0.98);  /* subtle shrink */
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .icon-card:active img {
+        transform: scale(1.1);  /* image grows slightly */
+    }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
     <h4 class="py-3 mb-4"><span class="text-muted fw-light">VJEC ERP /</span> Configurations</h4>
