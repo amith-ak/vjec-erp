@@ -210,7 +210,7 @@
                 </div>
                 <!--/ Revenue Report -->
 
-                <!-- Earning Reports -->
+                <!-- Earning Reports  ddd -->
                 <div class="col-xl-4 col-md-6 mb-4">
                   <div class="card h-100">
                     <div class="card-header d-flex justify-content-between">
@@ -226,7 +226,7 @@
                           data-bs-toggle="dropdown"
                           aria-haspopup="true"
                           aria-expanded="false">
-                          <i class="ti ti-dots-vertical ti-sm text-muted"></i>
+                          <i class="icon-base ti tabler-dots-vertical icon-md text-body-secondary"></i>
                         </button>
                         <div class="dropdown-menu dropdown-menu-end" aria-labelledby="earningReports">
                           <a class="dropdown-item" href="javascript:void(0);">Download</a>

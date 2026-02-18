@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use Illuminate\Http\Request;
-use RealRashid\SweetAlert\Facades\Alert;
 use Yajra\DataTables\Facades\DataTables;
 
 class BranchController extends Controller
@@ -70,8 +69,10 @@ class BranchController extends Controller
             'status'           =>  1,           
         ];
         Branch::create($requests);
-        Alert::success('Success', 'Updated Successfully');
-        return redirect('admin/branches');
+        return redirect()
+            ->route('branches.index')
+            ->with('success', 'Branch Created Successfully');
+
     }
 
     /**

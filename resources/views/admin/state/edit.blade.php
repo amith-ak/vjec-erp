@@ -45,7 +45,9 @@
                 </div>
                 
                
-                <button type="submit" class="btn btn-primary">UPDATE </button>
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
               
             </form>
         </div>

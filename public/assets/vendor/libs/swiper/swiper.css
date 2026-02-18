@@ -1,5 +1,6 @@
+/* (C) */
 /**
- * Swiper 11.0.6
+ * Swiper 11.1.15
  * Most modern mobile touch slider and framework with hardware accelerated transitions
  * https://swiperjs.com
  *
@@ -7,7 +8,7 @@
  *
  * Released under the MIT License
  *
- * Released on: February 5, 2024
+ * Released on: November 18, 2024
  */
 /* FONT_START */
 @font-face {
@@ -737,7 +738,7 @@ button.swiper-pagination-bullet {
   pointer-events: auto;
 }
 
-.swiper-cube {
+.swiper.swiper-cube {
   overflow: visible;
 }
 
@@ -809,7 +810,7 @@ button.swiper-pagination-bullet {
 }
 
 /* Cube slide shadows end */
-.swiper-flip {
+.swiper.swiper-flip {
   overflow: visible;
 }
 
@@ -847,7 +848,7 @@ button.swiper-pagination-bullet {
   transition-property: transform, opacity, height;
 }
 
-.swiper-cards {
+.swiper.swiper-cards {
   overflow: visible;
 }
 
@@ -859,25 +860,32 @@ button.swiper-pagination-bullet {
 }
 
 .swiper {
-  width: 100%;
-  overflow: hidden !important;
+  --swiper-theme-color: var(--bs-primary);
+  inline-size: 100%;
 }
 .swiper .swiper-slide {
-  color: #fff;
+  color: var(--bs-white);
 }
-.swiper .swiper-pagination-bullet.swiper-pagination-bullet-active.bg-transparent {
-  background: transparent !important;
+
+@media (max-width: 575.98px) {
+  .swiper#swiper-multiple-slides {
+    block-size: 11rem;
+  }
 }
 
 .swiper-button-prev,
 .swiper-button-next {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
 }
 .swiper-button-prev.swiper-button-white,
 .swiper-button-next.swiper-button-white {
-  color: #fff;
+  color: var(--bs-white);
+}
+:dir(rtl) .swiper-button-prev,
+:dir(rtl) .swiper-button-next {
+  transform: scaleX(-1);
 }
 .swiper-button-prev.custom-icon,
 .swiper-button-next.custom-icon {
@@ -888,9 +896,10 @@ button.swiper-pagination-bullet {
 .swiper-button-next.custom-icon::after {
   font-size: 2rem;
 }
-[dir=rtl] .swiper-button-prev.custom-icon,
-[dir=rtl] .swiper-button-next.custom-icon {
-  transform: scaleX(-1) rotate(180deg);
+
+.swiper-pagination-bullet.swiper-pagination-bullet-active,
+.swiper-pagination.swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+  background: var(--bs-primary);
 }
 
 .swiper-pagination-bullet {
@@ -906,45 +915,12 @@ button.swiper-pagination-bullet {
   background: rgba(0, 0, 0, 0.3);
 }
 
-.swiper-pagination-white .swiper-pagination-bullet {
-  background: #fff !important;
+:dir(rtl) .swiper-button-next {
+  inset-inline: 10px auto;
 }
-.swiper-pagination-white .swiper-pagination-bullet-active {
-  background: #fff !important;
+:dir(rtl) .swiper-button-prev {
+  inset-inline: auto 10px;
 }
-
-.swiper-scrollbar-white {
-  background: rgba(255, 255, 255, 0.2) !important;
-}
-.swiper-scrollbar-white .swiper-scrollbar-drag {
-  background: #fff !important;
-}
-
-.dark-style .swiper-3d .swiper-pagination-bullet {
-  background-color: #fff;
-}
-.dark-style .swiper-3d .swiper-button-prev.swiper-button-black,
-.dark-style .swiper-3d .swiper-button-next.swiper-button-black {
-  --swiper-navigation-color: $white;
-}
-
-[dir=rtl] .swiper-button-next {
-  right: auto;
-  left: 10px;
-}
-[dir=rtl] .swiper-button-prev {
-  right: 10px;
-  left: auto;
-}
-[dir=rtl] .swiper-vertical > .swiper-pagination-bullets {
-  right: auto;
-  left: 10px;
-}
-[dir=rtl] .swiper-vertical > .swiper-pagination-progressbar {
-  right: 0;
-  left: auto;
-}
-[dir=rtl] .swiper-vertical > .swiper-scrollbar {
-  right: auto;
-  left: 3px;
+:dir(rtl) .swiper-vertical > .swiper-pagination-bullets {
+  inset-inline: 10px auto;
 }

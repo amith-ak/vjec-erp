@@ -544,7 +544,7 @@
                                                         </td>
                                                         <td>
                                                         
-                                                        <a href="{{url('admin/employee/qualification/edit/'.$empQualification->id)}}" class="btn btn-secondary"><i class="fa fa-edit"></i></a>
+                                                        <a href="{{url('admin/employee/qualification/edit/'.$empQualification->id)}}" class="btn btn-secondary"><i class="fa fa-edit"></i>Edit</a>
                                                         </td>
                                                         
                                                     

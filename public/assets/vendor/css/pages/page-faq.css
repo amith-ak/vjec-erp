@@ -1,28 +1,31 @@
+/* FAQ
+******************************************************************************* */
+/* (C) */
 .faq-header .input-wrapper {
   position: relative;
-  width: 100%;
-  max-width: 55%;
+  inline-size: 100%;
+  max-inline-size: 55%;
+}
+.faq-header .input-wrapper .input-group-text,
+.faq-header .input-wrapper .form-control {
+  background-color: var(--bs-paper-bg);
 }
 @media (max-width: 575.98px) {
   .faq-header .input-wrapper {
-    max-width: 70%;
+    max-inline-size: 70%;
   }
 }
 
 .faq-banner-img {
   position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
+  block-size: 100%;
+  inline-size: 100%;
+  inset-block-start: 0;
+  inset-inline-start: 0;
   object-fit: cover;
   object-position: left;
 }
 
-.light-style .bg-faq-section {
-  background-color: rgba(75, 75, 75, 0.04);
-}
-
-.dark-style .bg-faq-section {
-  background-color: rgba(134, 146, 208, 0.04);
+.bg-faq-section {
+  background-color: rgba(var(--bs-base-color-rgb), 0.06);
 }

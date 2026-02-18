@@ -17,7 +17,7 @@ class DegreeController extends Controller
     public function Index(Request $request)
     {
         if ($request->ajax()) {
-            $degrees = Degree::with('viewQualification')->get(); // Ensure you're eager loading the relationship
+            $degrees = Degree::with('viewQualification'); // Ensure you're eager loading the relationship
             $modelname = 'Degree';
             return DataTables::of($degrees)
                 ->addIndexColumn()

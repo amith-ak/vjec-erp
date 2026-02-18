@@ -16,7 +16,7 @@
     const wizardValidationForm = wizardValidation.querySelector('#wizard-validation-form');
     // Wizard steps
     const wizardValidationFormStep1 = wizardValidationForm.querySelector('#account-details-validation');
-    const wizardValidationFormStep2 = wizardValidationForm.querySelector('#educational-info-validation');
+    const wizardValidationFormStep2 = wizardValidationForm.querySelector('#personal-info-validation');
     const wizardValidationFormStep3 = wizardValidationForm.querySelector('#social-links-validation');
     // Wizard next prev button
     const wizardValidationNext = [].slice.call(wizardValidationForm.querySelectorAll('.btn-next'));
@@ -29,61 +29,19 @@
     // Account details
     const FormValidation1 = FormValidation.formValidation(wizardValidationFormStep1, {
       fields: {
-        formValidationfirstname: {
+        formValidationUsername: {
           validators: {
             notEmpty: {
               message: 'The name is required'
             },
             stringLength: {
-              min: 1,
+              min: 6,
               max: 30,
-              message: 'The name must be more than 1 and less than 30 characters long'
+              message: 'The name must be more than 6 and less than 30 characters long'
             },
             regexp: {
               regexp: /^[a-zA-Z0-9 ]+$/,
               message: 'The name can only consist of alphabetical, number and space'
-            }
-          }
-        },
-        formValidationmiddlename: {
-          validators: {           
-            stringLength: {
-              min: 0,
-              max: 30,
-              message: 'The name must be more than 0 and less than 30 characters long'
-            },
-            regexp: {
-              regexp: /^[a-zA-Z0-9 ]+$/,
-              message: 'The name can only consist of alphabetical, number and space'
-            }
-          }
-        },
-        formValidationlastname: {
-          validators: {           
-            stringLength: {
-              min: 0,
-              max: 30,
-              message: 'The name must be more than 1 and less than 30 characters long'
-            },
-            regexp: {
-              regexp: /^[a-zA-Z0-9 ]+$/,
-              message: 'The name can only consist of alphabetical, number and space'
-            }
-          }
-        },
-        formValidationMobile: {
-          validators: {  
-            notEmpty: {
-              message: 'The Phone number is required'
-            },         
-            stringLength: {
-              min: 0,
-              max: 13,
-              message: 'The phone number must be between 1 and 13'
-            },
-            regexp: {            
-              regexp: /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/,
-              message: 'The phone number must consist of digits between 8 and 13'
             }
           }
         },
@@ -97,128 +55,26 @@
             }
           }
         },
-        
-        formValidationDOB: {
+        formValidationPass: {
           validators: {
             notEmpty: {
-              message: 'The Date of birth is required'
-            },
-            dob: {
-              message: 'The value is not a valid date'
+              message: 'The password is required'
             }
           }
         },
-        gender: {
+        formValidationConfirmPass: {
           validators: {
             notEmpty: {
-              message: 'The gender is required'
-            },           
-          }
-        },
-        nationality: {
-          validators: {
-            stringLength: {
-              min: 0,
-              max: 30,
-              message: 'The name must be more than 1 and less than 30 characters long'
+              message: 'The Confirm Password is required'
             },
-            notEmpty: {
-              message: 'The nationality is required'
-            },           
+            identical: {
+              compare: function () {
+                return wizardValidationFormStep1.querySelector('[name="formValidationPass"]').value;
+              },
+              message: 'The password and its confirm are not the same'
+            }
           }
-        },
-        
-        religion: {
-          validators: {
-            stringLength: {
-              min: 0,
-              max: 30,
-              message: 'The religion must be more than 1 and less than 30 characters long'
-            },
-                     
-          }
-        },
-        caste: {
-          validators: {
-            stringLength: {
-              min: 0,
-              max: 30,
-              message: 'The caste must be more than 1 and less than 30 characters long'
-            },
-                     
-          }
-        },
-        
-        postApplied: {
-          validators: {           
-            notEmpty: {
-              message: 'The postApplied is required'
-            },           
-          }
-        },
-        department: {
-          validators: {           
-            notEmpty: {
-              message: 'The department is required'
-            },           
-          }
-        },
-        
-        addressline1: {
-          validators: {
-            stringLength: {
-              min: 0,
-              max: 30,
-              message: 'The name must be more than 1 and less than 30 characters long'
-            },
-            notEmpty: {
-              message: 'The addressline1 is required'
-            },           
-          }
-        },
-        addressline2: {
-          validators: {
-            stringLength: {
-              min: 0,
-              max: 30,
-              message: 'The name must be more than 1 and less than 30 characters long'
-            },
-                      
-          }
-        },
-        zipcode: {
-          validators: {
-            stringLength: {
-              min: 6,
-              max: 6,
-              message: 'The zipcode must 6 digits'
-            },
-                      
-          }
-        },
-        
-        
-        
-        // formValidationPass: {
-        //   validators: {
-        //     notEmpty: {
-        //       message: 'The password is required'
-        //     }
-        //   }
-        // },
-        // formValidationConfirmPass: {
-        //   validators: {
-        //     notEmpty: {
-        //       message: 'The Confirm Password is required'
-        //     },
-        //     identical: {
-        //       compare: function () {
-        //         return wizardValidationFormStep1.querySelector('[name="formValidationPass"]').value;
-        //       },
-        //       message: 'The password and its confirm are not the same'
-        //     }
-        //   }
-        // }
+        }
       },
       plugins: {
         trigger: new FormValidation.plugins.Trigger(),
@@ -226,7 +82,7 @@
           // Use this for enabling/changing valid/invalid class
           // eleInvalidClass: '',
           eleValidClass: '',
-          rowSelector: '.col-sm-6'
+          rowSelector: '.form-control-validation'
         }),
         autoFocus: new FormValidation.plugins.AutoFocus(),
         submitButton: new FormValidation.plugins.SubmitButton()
@@ -282,7 +138,7 @@
           // Use this for enabling/changing valid/invalid class
           // eleInvalidClass: '',
           eleValidClass: '',
-          rowSelector: '.col-sm-6'
+          rowSelector: '.form-control-validation'
         }),
         autoFocus: new FormValidation.plugins.AutoFocus(),
         submitButton: new FormValidation.plugins.SubmitButton()
@@ -369,7 +225,7 @@
           // Use this for enabling/changing valid/invalid class
           // eleInvalidClass: '',
           eleValidClass: '',
-          rowSelector: '.col-sm-6'
+          rowSelector: '.form-control-validation'
         }),
         autoFocus: new FormValidation.plugins.AutoFocus(),
         submitButton: new FormValidation.plugins.SubmitButton()
