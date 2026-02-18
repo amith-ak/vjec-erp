@@ -4,9 +4,23 @@
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="row">
         <div class="col-md-8">
-            <h4 class="py-3 mb-4">
-                <span class="text-muted fw-light">Configuration /</span> Batch-{{$batch->batchName}} / Tutors
-            </h4>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{{ url('admin/configurations') }}">
+                            <i class="fa-solid fa-house-crack"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item " aria-current="page">Academic Batches</li>
+                    <li class="breadcrumb-item active" aria-current="page">Tutor Details</li>
+
+                    <li class="ms-auto ">
+                        <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
+                            <i class="ti ti-arrow-left me-1"></i> Back
+                        </a>
+                    </li>
+                </ol>
+            </nav>
         </div>
         <div class="col-md-4 text-end">
             <a class="btn btn-info" href="{{ url('admin/configurations') }}">Configurations</a>

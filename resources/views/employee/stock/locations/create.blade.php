@@ -15,7 +15,7 @@
 
         <div class="mb-3">
             <label>Department</label>
-            <select name="department_id" class="form-control" required>
+            <select name="department_id" class="form-select select2" required>
                 <option value="">-- Select --</option>
                 @foreach($departments as $dept)
                     <option value="{{ $dept->id }}" {{ (isset($location) && $location->department_id == $dept->id) ? 'selected' : '' }}>
@@ -27,7 +27,7 @@
 
         <div class="mb-3">
             <label>Building</label>
-            <select name="building_id" class="form-control" required>
+            <select name="building_id" class="form-select select2" required>
                 <option value="">-- Select --</option>
                 @foreach($buildings as $bld)
                     <option value="{{ $bld->id }}" {{ (isset($location) && $location->building_id == $bld->id) ? 'selected' : '' }}>

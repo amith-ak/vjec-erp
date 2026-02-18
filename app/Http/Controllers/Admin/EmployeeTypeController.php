@@ -65,9 +65,7 @@ class EmployeeTypeController extends Controller
     {
        
         $request->validate([
-            'title'    => 'required|string|max:200',           
-            'category' => 'nullable|string|max:200',          
-            'title' => 'required|string|max:200',           
+            'title'    => 'required|string|max:200', 
             'code'  => 'nullable|string|max:200',          
    
         ]); 
@@ -82,7 +80,6 @@ class EmployeeTypeController extends Controller
         else{
             $requests = [
                 'title'         =>  $request->title,
-                'category'      =>  $request->description, 
                 'code'          =>  $request->code, 
                 'status'        =>  1,           
             ];
