@@ -33,7 +33,7 @@
         height: 52px;
         object-fit: contain;
         margin-bottom: 8px;
-        transition: transform 0.2s ease;  /* smooth image animation on clithck */
+        transition: transform 0.2s ease;  /* stesttttmooth image animation on clithck */
     }
 
     /* consistent text */
@@ -41,7 +41,7 @@
         font-size: 14px;
         font-weight: 500;
         line-height: 1.2;
-        min-height: 34px;   /* keeps 1–2 lines equal */
+        min-height: 34px;   /* keeps 1–2 lineewsfs equal */
     }
 
     /* hover effect */
