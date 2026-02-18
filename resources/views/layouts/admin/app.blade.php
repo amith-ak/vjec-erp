@@ -140,6 +140,7 @@
    
    
     <!-- Page JS -->
-    
+    @yield('scripts')
+
   </body>
 </html>

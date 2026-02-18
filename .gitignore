@@ -17,3 +17,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+database/migrations/2024_11_14_114757_create_leave_types_table.php
+database/migrations/2025_01_14_191108_create_permission_tables.php
+database/migrations/2025_01_14_191108_create_permission_tables.php

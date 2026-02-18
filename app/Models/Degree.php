@@ -18,4 +18,8 @@ class Degree extends Model
     {
         return $this->belongsTo('App\Models\Qualification','qualification_id','id');
     }
+      public function branches()
+    {
+        return $this->hasMany(Branch::class, 'degree_id');
+    }
 }
