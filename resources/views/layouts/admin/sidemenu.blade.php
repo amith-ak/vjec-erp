@@ -23,6 +23,12 @@
     <ul class="menu-inner py-1">
      <!-- Dashboards -->
      <ul class="menu-inner py-1">
+        <li class="menu-item {{ request()->is('admin') ? 'active' : '' }}">
+            <a href="{{url('/')}}" class="menu-link">
+                <i class="menu-icon icon-base ti tabler-smart-home"></i>
+                <div data-i18n="Dashboard">Dashboard</div>
+            </a>
+        </li>
         <li class="menu-item {{ request()->is('admin/configurations*') ? 'active' : '' }}">
             <a href="{{ url('admin/configurations') }}" class="menu-link">
                 <i class="menu-icon icon-base ti tabler-settings"></i>

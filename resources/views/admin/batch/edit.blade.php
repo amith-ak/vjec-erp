@@ -82,9 +82,11 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary me-2">UPDATE </button>
-                
-                <a href="{{ route('batches.index') }}" class="btn btn-secondary">Cancel</a>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a href="{{ route('batches.index') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                    
+                </div>
 
             </form>
         </div>
