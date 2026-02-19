@@ -3,15 +3,20 @@
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="row mb-3">
         <div class="col-md-8">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
+               <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-custom-icon">
                     <li class="breadcrumb-item">
-                        <a href="{{ url('admin/configurations') }}">
-                            <i class="fa-solid fa-house-crack"></i> Dashboard
-                        </a>
+                        <a href="{{ url('admin/configurations') }}">Dashboard</a>
+                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
                     </li>
-                    <li class="breadcrumb-item " aria-current="page">Academic Batches</li>
-                    <li class="breadcrumb-item active" aria-current="page">Edit</li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ route('batches.index') }}"> Academic Batches</a>
+                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+
+                    </li>
+                    <li class="breadcrumb-item active">
+                        <a href="javascript:void(0);">Edit</a>
+                    </li>
                 </ol>
             </nav>
         </div>
@@ -59,7 +64,7 @@
                     <input type="text" class="form-control" id="title" name="title" value="{{$batch->title}}" >
                 </div>
 
-                <div class="row mb-3">
+                <div class="row mb-4">
                     <div class="col-md-6">
                         <label for="startDate" class="form-label">
                             Start Date <span class="text-danger">*</span>
@@ -77,7 +82,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary">UPDATE </button>
+                <button type="submit" class="btn btn-primary me-2">UPDATE </button>
                 
                 <a href="{{ route('batches.index') }}" class="btn btn-secondary">Cancel</a>
 

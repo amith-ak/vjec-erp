@@ -7,14 +7,20 @@
     <div class="row mb-3">
         <div class="col-md-8">
             <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
+                <ol class="breadcrumb breadcrumb-custom-icon">
                     <li class="breadcrumb-item">
-                        <a href="{{ url('admin/configurations') }}">
-                            <i class="fa-solid fa-house-crack"></i> Dashboard
-                        </a>
+                        <a href="{{ url('admin/configurations') }}">Dashboard</a>
+                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
                     </li>
-                    <li class="breadcrumb-item " aria-current="page">Schemes</li>
-                    <li class="breadcrumb-item active" aria-current="page">Edit</li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ route('scheme.index') }}">Schemes</a>
+                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+
+                    </li>
+
+                    <li class="breadcrumb-item active">
+                        <a href="javascript:void(0);">Edit</a>
+                    </li>
                 </ol>
             </nav>
         </div>
@@ -24,6 +30,8 @@
             </a>
         </div>
     </div>
+
+
 
     <!-- Card -->
     <div class="card">
@@ -41,13 +49,13 @@
                     <input type="text" class="form-control" name="title" value="{{ old('title', $scheme->title) }}">
                 </div>
 
-                <div class="mb-3">
+                <div class="mb-4">
                     <label class="form-label">Effective Year</label>
                     <input type="text" class="form-control" name="effectiveYear"
                         value="{{ old('effectiveYear', $scheme->effectiveYear) }}">
                 </div>
 
-                <button type="submit" class="btn btn-primary">UPDATE</button>
+                <button type="submit" class="btn btn-primary me-2">UPDATE</button>
                 <a href="{{ route('scheme.index') }}" class="btn btn-secondary">Cancel</a>
             </form>
 

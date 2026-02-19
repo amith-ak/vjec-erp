@@ -32,10 +32,6 @@ class BatchBranch extends Model
      | Relationships
      ======================== */
 
-    public function academicBatch()
-    {
-        return $this->belongsTo(AcademicBatch::class);
-    }
 
     public function branch()
     {
@@ -44,6 +40,10 @@ class BatchBranch extends Model
     public function viewBranch()
     {
         return $this->belongsTo(Branch::class, 'branch_id');
+    }
+     public function academicBatch()
+    {
+        return $this->belongsTo(AcademicBatch::class, 'academic_batch_id');
     }
 
   

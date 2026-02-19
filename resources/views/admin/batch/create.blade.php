@@ -5,15 +5,21 @@
     <!-- Breadcrumb -->
     <div class="row mb-3">
         <div class="col-md-8">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
+              <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-custom-icon">
                     <li class="breadcrumb-item">
-                        <a href="{{ url('admin/configurations') }}">
-                            <i class="fa-solid fa-house-crack"></i> Dashboard
-                        </a>
+                        <a href="{{ url('admin/configurations') }}">Dashboard</a>
+                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
                     </li>
-                    <li class="breadcrumb-item " aria-current="page">Academic Batches</li>
-                    <li class="breadcrumb-item active" aria-current="page">Create</li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ route('batches.index') }}">Academic Batches</a>
+                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+
+                    </li>
+                    <li class="breadcrumb-item active">
+                        <a href="javascript:void(0);">Create</a>
+                    </li>
+                    
                 </ol>
             </nav>
         </div>
@@ -58,7 +64,7 @@
                         required>
                 </div>
 
-                <div class="row mb-3">
+                <div class="row mb-4">
                     <div class="col-md-6">
                         <label for="startDate" class="form-label">
                             Start Date <span class="text-danger">*</span>
@@ -76,7 +82,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary">SAVE </button>
+                <button type="submit" class="btn btn-primary me-2">SAVE </button>
 
                 <a href="{{ route('batches.index') }}" class="btn btn-secondary">Back</a>
 

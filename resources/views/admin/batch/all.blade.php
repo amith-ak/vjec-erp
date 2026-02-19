@@ -1,18 +1,18 @@
 @extends('layouts.admin.app')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
+  <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-custom-icon">
             <li class="breadcrumb-item">
-                <a href="{{ url('admin/configurations') }}">
-                    <i class="fa-solid fa-house-crack"></i> Dashboard
-                </a>
+                <a href="{{ url('admin/configurations') }}">Dashboard</a>
+                <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
             </li>
-            <li class="breadcrumb-item active" aria-current="page">Academic Batches</li>
-
+            <li class="breadcrumb-item active">
+                <a href="javascript:void(0);">Academic Batches</a>
+            </li>
             <li class="ms-auto">
                 <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
-                    <i class="ti ti-arrow-left me-1"></i> Back
+                    <i class="icon-base ti tabler-arrow-left me-1"></i> Back
                 </a>
             </li>
         </ol>
@@ -45,8 +45,9 @@
                             <tbody>
                                 @foreach($batches as $batch)
                                 <tr>
-                                    <td>{{ $loop->iteration }}</td> 
-                                    <td>{{ $batch->scheme->title }}</td>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ $batch->scheme->title ?? 'N/A' }}</td>
+
                                     <td>{{ $batch->title }}</td>
                                     <td>
                                         {{ \Carbon\Carbon::parse($batch->startDate)->format('d-m-Y') }}
@@ -55,13 +56,13 @@
                                         {{ \Carbon\Carbon::parse($batch->endDate)->format('d-m-Y') }}
                                     </td>
 
-                                      <td>
-                                    @if($batch->status == 1)
+                                    <td>
+                                        @if($batch->status == 1)
                                         <span class="badge bg-success me-1">Active</span>
-                                    @else
+                                        @else
                                         <span class="badge bg-warning me-1">Inactive</span>
-                                    @endif
-                                </td>
+                                        @endif
+                                    </td>
                                     <td>
                                         <a href="{{ route('batches.edit', $batch->id) }}"
                                             class="btn btn-primary btn-sm">Edit</a>
@@ -69,7 +70,7 @@
                                             class="btn btn-primary btn-sm ">View</a>
                                         <a href="{{ route('batches.tutors', $batch->id) }}"
                                             class="btn btn-primary btn-sm ">Tutors</a>
-                                             <form action="{{ route('batches.destroy', $batch->id) }}" method="POST"
+                                        <form action="{{ route('batches.destroy', $batch->id) }}" method="POST"
                                             style="display:inline;">
                                             @csrf
                                             @method('DELETE')
@@ -100,9 +101,7 @@ $(document).ready(function() {
         info: true,
         pageLength: 20,
         lengthMenu: [10, 20, 50, 100], // 👈 IMPORTANT
-        dom: "<'row mb-2'<'col-md-6'l><'col-md-6 text-end'f>>" +
-            "rt" +
-            "<'row mt-2'<'col-md-6'i><'col-md-6 text-end'p>>",
+
         columnDefs: [{
             targets: [0, 3],
             orderable: false

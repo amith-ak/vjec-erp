@@ -6,21 +6,26 @@
     <!-- Breadcrumb -->
     <div class="row mb-3">
         <div class="col-md-8">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
+             <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-custom-icon">
                     <li class="breadcrumb-item">
-                        <a href="{{ url('admin/configurations') }}">
-                            <i class="fa-solid fa-house-crack"></i> Dashboard
-                        </a>
+                        <a href="{{ url('admin/configurations') }}">Dashboard</a>
+                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
                     </li>
-                    <li class="breadcrumb-item">Degree Semesters</li>
-                    <li class="breadcrumb-item active">Edit</li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ route('degree-semesters.index') }}"> Degree Semesters</a>
+                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+
+                    </li>
+                    <li class="breadcrumb-item active">
+                        <a href="javascript:void(0);">Edit</a>
+                    </li>
                 </ol>
             </nav>
         </div>
-        <div class="col-md-4 text-end">
-            <a class="btn btn-info mb-2" href="{{ route('degree-semesters.index') }}">
-                Back
+    <div class="col-md-4 text-end">
+            <a class="btn btn-info mb-2" href="{{ url('admin/configurations') }}">
+                Configurations
             </a>
         </div>
     </div>

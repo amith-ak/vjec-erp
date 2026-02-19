@@ -2,31 +2,42 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="row mb-3">
-        <div class="col-md-8">
+        <div class="col-md-12">
             <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item">
-                        <a href="{{ url('admin/configurations') }}">
-                            <i class="fa-solid fa-house-crack"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="breadcrumb-item " aria-current="page">Academic Batches</li>
-                    <li class="breadcrumb-item active" aria-current="page">Batch Details</li>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-custom-icon">
+                        <li class="breadcrumb-item">
+                            <a href="{{ url('admin/configurations') }}">Dashboard</a>
+                            <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="{{ route('batches.index') }}"> Academic Batches</a>
+                            <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
 
-                    <li class="ms-auto ">
-                        <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
-                            <i class="ti ti-arrow-left me-1"></i> Back
+                        </li>
+                        <li class="breadcrumb-item active">
+                            <a href="javascript:void(0);">Batch Details</a>
+                        </li>
+
+                        <li class="ms-auto">
+                            <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
+                                <i class="icon-base ti tabler-arrow-left me-1"></i> Back
+                            </a>
+                        </li>
+                    </ol>
+                </nav>
+
+                <div class="row mb-2">
+                    <div class="col-md-12">
+                        <a class="btn btn-info float-end" href="{{ url('admin/configurations') }}">
+                            Configurations
                         </a>
-                    </li>
-                </ol>
-            </nav>
+                    </div>
+                </div>
         </div>
-        <div class="col-md-4 text-end">
-            <a class="btn btn-info mb-2" href="{{ url('admin/configurations') }}">
-                Configurations
-            </a>
-        </div>
+
     </div>
+
     <div class="row">
         <div class="col-md-6">
             <div class="card">

@@ -56,6 +56,14 @@
     box-shadow: 0 6px 15px rgba(0,0,0,0.15);
 }
 
+.icon-title{
+    line-height: 1.3;
+    word-break: break-word;
+    white-space: normal;
+    max-width: 100%;
+}
+
+
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
     <h4 class="py-3 mb-4"><span class="text-muted fw-light">VJEC ERP /</span> Configurations</h4>
@@ -327,15 +335,6 @@
             </a>
         </div>
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
-            <a href="{{ url('admin/test') }}">
-                <div class="card-body">
-                    <!-- <i class="fa-solid fa-umbrella-beach" style="color: #f44336; font-size: 60px;"></i><br> -->
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
-                    <p class="icon-name text-capitalize text-truncate mb-0">test</p>
-                </div>
-            </a>
-        </div>
-        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/scheme')}}">
                 <div class="card-body">
                     <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
@@ -356,6 +355,22 @@
                 <div class="card-body">
                     <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Degree Semesters</p>
+                </div>
+            </a>
+        </div>
+        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+            <a href="{{url('admin/batch-branches')}}">
+                <div class="card-body">
+                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <p class="icon-name text-capitalize text-truncate mb-0">Batch Branches</p>
+                </div>
+            </a>
+        </div>
+        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+            <a href="{{url('admin/batch-branche-semesters')}}">
+                <div class="card-body">
+                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <p class="icon-name text-capitalize mb-0">Batch Branch Semesters</p>
                 </div>
             </a>
         </div>

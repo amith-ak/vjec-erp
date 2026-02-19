@@ -56,6 +56,8 @@ use App\Http\Controllers\Employee\AttendanceController;
 use App\Http\Controllers\Admin\SchemeController;
 use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\DegreeSemesterController;
+use App\Http\Controllers\Admin\BatchBranchController;
+use App\Http\Controllers\Admin\BatchBranchSemesterController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -156,11 +158,20 @@ Route::middleware(['web'])->group(function ()
                 /****************************Branches creation**************************** */ 
 
             Route::resource('branches',BranchController::class); 
-            Route::get('/branches/toggle/{id}',[App\Http\Controllers\Admin\BranchController::class, 'toggle'])->name('branches.toggle');  
             Route::resource('/allied-branches',AlliedBranchController::class);   
+            Route::post('/branches/toggle-status', [BranchController::class, 'toggleStatus'])->name('branches.toggleStatus');
 
+                /****************************Batch Branches **************************** */ 
+
+            Route::resource('batch-branches',BatchBranchController::class);                
+            Route::post('/batch-branches/toggle-status', [BatchBranchController::class, 'toggleStatus'])->name('batch-branches.toggleStatus');
             
-                /****************************Designation creation**************************** */
+             /****************************Batch Branches **************************** */ 
+
+            Route::resource('batch-branch-semesters',BatchBranchSemesterController::class);
+            Route::post('/batch-branch-semesters/toggle-status', [BatchBranchSemesterController::class, 'toggleStatus'])->name('batch-branch-semesters.toggleStatus');
+            
+            /****************************Designation creation**************************** */
 
             Route::resource('/designation',DesignationController::class);                    
             Route::get('/designations/toggle/{id}',[App\Http\Controllers\Admin\DesignationController::class, 'toggle'])->name('designations.toggle');    
