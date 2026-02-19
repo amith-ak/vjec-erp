@@ -23,7 +23,12 @@
                     <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="title" name="title" value="{{old('title')}}" required>
                 </div>
-                <button type="submit" class="btn btn-primary">SAVE </button>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a href="{{ route('employment-status.index') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save</button>
+
+                    
+                </div>
               
             </form>
         </div>

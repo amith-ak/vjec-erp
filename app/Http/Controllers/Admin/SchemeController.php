@@ -10,7 +10,7 @@ class SchemeController extends Controller
     
     public function index()
     {
-        $schemes = Scheme::all();
+        $schemes = Scheme::with('academicBatches')->get();
         return view('admin.schemes.index', compact('schemes'));
     }
 

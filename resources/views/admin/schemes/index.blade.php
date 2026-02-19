@@ -17,24 +17,45 @@
     box-shadow: none;
 }
 
+/* Smooth arrow rotation */
+.toggle-icon {
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.toggle-icon.rotate {
+    transform: rotate(90deg);
+}
+
+/* Child row animation wrapper */
+.child-wrapper {
+    overflow: hidden;
+    display: none;
+}
+
+
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a href="{{ url('admin/configurations') }}">
-                    <i class="fa-solid fa-house-crack"></i> Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">Schemes</li>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                {{-- <li class="breadcrumb-item">
+                    <a href="{{ route('admin.dashboard') }}"><i class="icon-base ti tabler-home me-1"></i>Dashboard</a>
+                </li> --}}
 
-            <li class="ms-auto">
-                <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
-                    <i class="ti ti-arrow-left me-1"></i> Back
-                </a>
-            </li>
-        </ol>
-    </nav>
+                <li class="breadcrumb-item">
+                    <a href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
+                </li>
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    Schemes
+                </li>
+            </ol>
+        </nav>
+        <a href="{{ url('admin/configurations') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="icon-base ti tabler-chevron-left me-1"></i>Back
+        </a>
+    </div>
     <div class="row">
         <div class="col-md-12 m-1 ">
             <a class="btn btn-info" href="{{ route('scheme.create') }}" style="float:right;"> Add New </a>
@@ -61,8 +82,13 @@
                             </thead>
                             <tbody>
                                 @forelse($schemes as $scheme)
-                                <tr>
-                                    <td>{{ $loop->iteration }}</td>
+                                <tr class="scheme-row"
+                                    data-batches='@json($scheme->academicBatches)'
+                                    style="cursor:pointer;">
+                                    <td class="fw-semibold">
+                                        <i class="icon-base ti tabler-chevron-right toggle-icon me-2 text-muted"></i>
+                                        {{ $loop->iteration }}
+                                    </td>
                                     <td>{{ $scheme->title }}</td>
                                     <td>{{ $scheme->effectiveYear }}</td>
                                     <td>
@@ -153,28 +179,97 @@ document.addEventListener('change', function(e) {
 
 });
 
+var table;
+
 $(document).ready(function () {
-    $('#schemesTable').DataTable({
+
+    table = $('#schemesTable').DataTable({
         paging: true,
         searching: true,
         ordering: true,
-
-        lengthChange: true,   
-        info: false,          
-
+        lengthChange: true,
+        info: false,
         pageLength: 20,
         lengthMenu: [10, 20, 50, 100],
-
-        // dom:
-        //     "<'row mb-2'<'col-md-6'l><'col-md-6 text-end'f>>" +
-        //     "rt" +
-        //     "<'row mt-2'<'col-md-6'i><'col-md-6 text-end'p>>",
-
         columnDefs: [
             { targets: [0, 3], orderable: false }
         ]
     });
+
 });
+function format(batches) {
+
+    if (!batches.length) {
+        return `
+            <div class="child-wrapper p-3 bg-label-secondary rounded">
+                <div class="text-muted">No Academic Batches</div>
+            </div>
+        `;
+    }
+
+    let html = `
+        <div class="child-wrapper p-3 bg-label-secondary rounded">
+    `;
+
+    batches.forEach(batch => {
+        html += `
+            <div class="mb-1">
+                <i class="icon-base ti tabler-point-filled me-1 text-primary"></i>
+                
+                ${batch.title}
+            </div>
+        `;
+    });
+
+    html += `</div>`;
+
+    return html;
+}
+$('#schemesTable tbody').on('click', 'tr.scheme-row', function (e) {
+
+    if ($(e.target).closest('button, a, input, label').length) {
+        return;
+    }
+
+    var tr = $(this);
+    var row = table.row(tr);
+    var icon = tr.find('.toggle-icon');
+
+    // 🔥 CLOSE ALL OTHER OPEN ROWS FIRST
+    table.rows().every(function () {
+
+        if (this.child.isShown()) {
+            $(this.node()).removeClass('shown');
+            $(this.node()).find('.toggle-icon')
+                .removeClass('rotate text-primary')
+                .addClass('text-muted');
+
+            this.child().find('.child-wrapper').slideUp(200, () => {
+                this.child.hide();
+            });
+        }
+
+    });
+
+    // If clicking already opened row → just close it
+    if (row.child.isShown()) {
+        return;
+    }
+
+    // 🔥 OPEN CLICKED ROW
+    var batches = tr.data('batches');
+    row.child(format(batches)).show();
+
+    var child = row.child().find('.child-wrapper');
+
+    tr.addClass('shown');
+    icon.addClass('rotate text-primary')
+        .removeClass('text-muted');
+
+    child.slideDown(250);
+});
+
+
 
 </script>
 

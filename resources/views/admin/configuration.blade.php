@@ -73,7 +73,23 @@
     }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
-    <h4 class="py-3 mb-4"><span class="text-muted fw-light">VJEC ERP /</span> Configurations</h4>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="{{ route('admin.dashboard') }}" class="d-inline-flex align-items-center">
+                        <i class="icon-base ti tabler-smart-home"></i><span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    Configurations
+                </li>
+            </ol>
+        </nav>
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="icon-base ti tabler-chevron-left me-1"></i>Back
+        </a>
+    </div>
 
 
     <!-- Icon container -->
@@ -94,7 +110,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/employeeTypes')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/employee.PNG')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/employee.png')}}" style="height:52px;width:52px;"><br>
 
                     <p class="icon-name text-capitalize text-truncate mb-0">Employee Type</p>
 
@@ -104,7 +120,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/branches')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/branches.AVIF')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/branches.avif')}}" style="height:52px;width:52px;"><br>
 
                     <!-- <i class="fa-solid fa-graduation-cap" style="color: #0e2e4b;"></i>
                        -->
@@ -115,7 +131,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/batches')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/documents.PNG')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/documents.png')}}" style="height:52px;width:52px;"><br>
 
 
                     <p class="icon-name text-capitalize text-truncate mb-0">Academic Batches</p>
@@ -125,7 +141,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/admission-categories')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/documents.PNG')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/documents.png')}}" style="height:52px;width:52px;"><br>
 
 
                     <p class="icon-name text-capitalize text-truncate mb-0">Admission Category</p>
@@ -171,7 +187,7 @@
                 <div class="card-body">
                     <!-- <i class="fas fa-city" style="color: #0e2e4b;"></i>
                            -->
-                    <img src="{{asset('images/state.JPG')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/state.jpg')}}" style="height:52px;width:52px;"><br>
 
                     <p class="icon-name text-capitalize text-truncate mb-0">State</p>
                 </div>
@@ -193,7 +209,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/payscales')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/employee.PNG')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/employee.png')}}" style="height:52px;width:52px;"><br>
 
                     <!-- <i class="fa-solid fa-scale-balanced" style="color: #0e2e4b;"></i>
                            -->
@@ -206,7 +222,7 @@
             <a href="{{ url('admin/roles') }}">
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-calendar-days" style="color: #009688; font-size: 60px;"></i><br> -->
-                    <img src="{{asset('images/role.AVIF')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/role.avif')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Roles</p>
                 </div>
             </a>
@@ -224,7 +240,7 @@
             <a href="{{ url('admin/work-sessions') }}">
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-calendar-days" style="color: #009688; font-size: 60px;"></i><br> -->
-                    <img src="{{asset('images/shift.JPEG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/shift.jpeg')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Work Sessions</p>
                 </div>
             </a>
@@ -233,7 +249,7 @@
             <a href="{{ url('admin/global-settings') }}">
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-calendar-days" style="color: #009688; font-size: 60px;"></i><br> -->
-                    <img src="{{asset('images/gear.avif')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/gear.png')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Global Settings</p>
                 </div>
             </a>
@@ -243,7 +259,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/policy-types')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/policy.PNG')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/policy.png')}}" style="height:52px;width:52px;"><br>
 
                     <!-- <i class="fa-solid fa-file-contract" style="color: #0e2e4b;"></i>
                             -->
@@ -258,7 +274,7 @@
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-book-open" style="color: #0e2e4b;"></i>
                            -->
-                    <img src="{{asset('images/policy.PNG')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/policy.png')}}" style="height:52px;width:52px;"><br>
 
                     <p class="icon-name text-capitalize text-truncate mb-0">Policies</p>
                 </div>
@@ -270,7 +286,7 @@
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-book-open" style="color: #0e2e4b;"></i>
                            -->
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
 
                     <p class="icon-name text-capitalize text-truncate mb-0">Qualifications</p>
                 </div>
@@ -282,7 +298,7 @@
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-book-open" style="color: #0e2e4b;"></i>
                            -->
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
 
                     <p class="icon-name text-capitalize text-truncate mb-0">Degrees</p>
                 </div>
@@ -325,7 +341,7 @@
             <a href="{{ url('admin/holiday') }}">
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-umbrella-beach" style="color: #f44336; font-size: 60px;"></i><br> -->
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Holidays</p>
                 </div>
             </a>
@@ -336,24 +352,24 @@
             <a href="{{ url('admin/job') }}">
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-umbrella-beach" style="color: #f44336; font-size: 60px;"></i><br> -->
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Job Vacancies</p>
                 </div>
             </a>
         </div>
-        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+        {{-- <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{ url('admin/test') }}">
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-umbrella-beach" style="color: #f44336; font-size: 60px;"></i><br> -->
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">test</p>
                 </div>
             </a>
-        </div>
+        </div> --}}
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/scheme')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Schemes</p>
                 </div>
             </a>
@@ -361,7 +377,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/semesters')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Semesters</p>
                 </div>
             </a>
@@ -369,7 +385,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/degree-semesters')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Degree Semesters</p>
                 </div>
             </a>

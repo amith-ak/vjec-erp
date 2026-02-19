@@ -104,9 +104,9 @@ $(document).ready(function () {
         lengthMenu: [10, 20, 50, 100], // 👈 IMPORTANT
 
         dom:
-            "<'row mb-2'<'col-md-6'l><'col-md-6 text-end'f>>" +
+            "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
             "rt" +
-            "<'row mt-2'<'col-md-6'i><'col-md-6 text-end'p>>",
+            "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
 
         columnDefs: [
             { targets: [0, 3], orderable: false }

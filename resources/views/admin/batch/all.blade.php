@@ -1,22 +1,28 @@
 @extends('layouts.admin.app')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a href="{{ url('admin/configurations') }}">
-                    <i class="fa-solid fa-house-crack"></i> Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">Academic Batches</li>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                {{-- <li class="breadcrumb-item">
+                    <a href="{{ route('admin.dashboard') }}"><i class="icon-base ti tabler-home me-1"></i>Dashboard</a>
+                </li> --}}
 
-            <li class="ms-auto">
-                <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
-                    <i class="ti ti-arrow-left me-1"></i> Back
-                </a>
-            </li>
-        </ol>
-    </nav>
+                <li class="breadcrumb-item">
+                    <a href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
+                </li>
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    Academic Batches
+                </li>
+            </ol>
+        </nav>
+        <a href="{{ url('admin/configurations') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="icon-base ti tabler-chevron-left me-1"></i>Back
+        </a>
+    </div>
+
     <div class="row">
         <div class="col-md-12 m-1 ">
             <a class="btn btn-info" href="{{route('batches.create')}}" style="float:right;"> Add New </a>
@@ -100,9 +106,9 @@ $(document).ready(function() {
         info: true,
         pageLength: 20,
         lengthMenu: [10, 20, 50, 100], // 👈 IMPORTANT
-        dom: "<'row mb-2'<'col-md-6'l><'col-md-6 text-end'f>>" +
+        dom: "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
             "rt" +
-            "<'row mt-2'<'col-md-6'i><'col-md-6 text-end'p>>",
+            "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
         columnDefs: [{
             targets: [0, 3],
             orderable: false
