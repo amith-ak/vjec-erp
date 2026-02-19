@@ -41,8 +41,9 @@
                     <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="title" name="title" required>
                 </div>
-                <div class="mb-3">
-                    <label for="effectiveYear" class="form-label">Effective Year<span class="text-danger">*</span></label>
+                <div class="mb-4">
+                    <label for="effectiveYear" class="form-label">Effective Year<span
+                            class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="effectiveYear" name="effectiveYear" required>
                 </div>
                 <button type="submit" class="btn btn-primary me-2">Save</button>

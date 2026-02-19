@@ -51,8 +51,9 @@
                             <tbody>
                                 @foreach($batches as $batch)
                                 <tr>
-                                    <td>{{ $loop->iteration }}</td> 
-                                    <td>{{ $batch->scheme->title }}</td>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ $batch->scheme->title ?? 'N/A' }}</td>
+
                                     <td>{{ $batch->title }}</td>
                                     <td>
                                         {{ \Carbon\Carbon::parse($batch->startDate)->format('d-m-Y') }}
@@ -61,13 +62,13 @@
                                         {{ \Carbon\Carbon::parse($batch->endDate)->format('d-m-Y') }}
                                     </td>
 
-                                      <td>
-                                    @if($batch->status == 1)
+                                    <td>
+                                        @if($batch->status == 1)
                                         <span class="badge bg-success me-1">Active</span>
-                                    @else
+                                        @else
                                         <span class="badge bg-warning me-1">Inactive</span>
-                                    @endif
-                                </td>
+                                        @endif
+                                    </td>
                                     <td>
                                         <a href="{{ route('batches.edit', $batch->id) }}"
                                             class="btn btn-primary btn-sm">Edit</a>
@@ -75,7 +76,7 @@
                                             class="btn btn-primary btn-sm ">View</a>
                                         <a href="{{ route('batches.tutors', $batch->id) }}"
                                             class="btn btn-primary btn-sm ">Tutors</a>
-                                             <form action="{{ route('batches.destroy', $batch->id) }}" method="POST"
+                                        <form action="{{ route('batches.destroy', $batch->id) }}" method="POST"
                                             style="display:inline;">
                                             @csrf
                                             @method('DELETE')

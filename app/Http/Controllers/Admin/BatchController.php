@@ -20,12 +20,12 @@ class BatchController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
-    {
-        $batches = AcademicBatch::all();
+ public function index()
+{
+    $batches = AcademicBatch::with('scheme')->get();
+    return view('admin.batch.all', compact('batches'));
+}
 
-        return view('admin.batch.all', compact('batches'));
-    }
 
     /**
      * Show the form for creating a new resource.

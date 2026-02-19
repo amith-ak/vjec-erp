@@ -6,16 +6,19 @@
     <div class="row mb-3">
         <div class="col-md-8">
             <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
+                <ol class="breadcrumb breadcrumb-custom-icon">
                     <li class="breadcrumb-item">
-                        <a href="{{ url('admin/configurations') }}">
-                            <i class="fa-solid fa-house-crack"></i> Dashboard
-                        </a>
+                        <a href="{{ url('admin/configurations') }}">Dashboard</a>
+                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
                     </li>
                     <li class="breadcrumb-item">
                         <a href="{{ route('semesters.index') }}">Semesters</a>
+                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+
                     </li>
-                    <li class="breadcrumb-item active" aria-current="page">Edit</li>
+                    <li class="breadcrumb-item active">
+                        <a href="javascript:void(0);">Edit</a>
+                    </li>
                 </ol>
             </nav>
         </div>
@@ -47,26 +50,23 @@
                 </div>
                 @endif
 
-                <!-- Title -->
                 <div class="mb-3">
                     <label for="title" class="form-label">
-                        Title 
+                        Title
                     </label>
                     <input type="text" class="form-control" id="title" name="title"
                         value="{{ old('title', $semester->title) }}" required>
                 </div>
 
-                <!-- Code -->
-                <div class="mb-3">
+                <div class="mb-4">
                     <label for="code" class="form-label">
-                        Code 
+                        Code
                     </label>
                     <input type="text" class="form-control" id="code" name="code"
                         value="{{ old('code', $semester->code) }}" required>
                 </div>
 
-                <!-- Buttons -->
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary me-2">
                     Update
                 </button>
 

@@ -2,29 +2,41 @@
 
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-    <div class="row">
-        <div class="col-md-8">
+    <div class="row mb-3">
+        <div class="col-md-12">
             <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item">
-                        <a href="{{ url('admin/configurations') }}">
-                            <i class="fa-solid fa-house-crack"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="breadcrumb-item " aria-current="page">Academic Batches</li>
-                    <li class="breadcrumb-item active" aria-current="page">Tutor Details</li>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-custom-icon">
+                        <li class="breadcrumb-item">
+                            <a href="{{ url('admin/configurations') }}">Dashboard</a>
+                            <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="{{ route('batches.index') }}"> Academic Batches</a>
+                            <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
 
-                    <li class="ms-auto ">
-                        <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
-                            <i class="ti ti-arrow-left me-1"></i> Back
+                        </li>
+                        <li class="breadcrumb-item active">
+                            <a href="javascript:void(0);">Tutor Details</a>
+                        </li>
+
+                        <li class="ms-auto">
+                            <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
+                                <i class="icon-base ti tabler-arrow-left me-1"></i> Back
+                            </a>
+                        </li>
+                    </ol>
+                </nav>
+
+                <div class="row mb-2">
+                    <div class="col-md-12">
+                        <a class="btn btn-info float-end" href="{{ url('admin/configurations') }}">
+                            Configurations
                         </a>
-                    </li>
-                </ol>
-            </nav>
+                    </div>
+                </div>
         </div>
-        <div class="col-md-4 text-end">
-            <a class="btn btn-info" href="{{ url('admin/configurations') }}">Configurations</a>
-        </div>
+
     </div>
 
     <div class="row">
@@ -101,8 +113,8 @@
                                    <span class="badge bg-success">Ongoing</span>
                                    </td>
                                    <td>
-                                       <a href="{{url('admin/batch/tutor/edit/'.$tutor->id)}}" ><i class="fa fa-edit"></i></a> 
-                                       <a href="{{url('admin/batch/tutor/delete/'.$tutor->id)}}" ><i class="fa fa-trash"></i></a>                                
+                                       <a href="{{url('admin/batch/tutor/edit/'.$tutor->id)}}" ><i class="icon-base ti tabler-edit"></i></a> 
+                                       <a href="{{url('admin/batch/tutor/delete/'.$tutor->id)}}" ><i class="icon-base ti tabler-trash"></i></a>                                
                                    </td>
                                </tr>
                                @endforeach

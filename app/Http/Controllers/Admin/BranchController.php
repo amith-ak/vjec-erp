@@ -95,21 +95,27 @@ class BranchController extends Controller
         Alert::success('Success', 'Updated Successfully');
         return redirect('admin/branches');
     }
-    public function toggle($id)
-    {
-        $branch   =  Branch::find($id);
-    }
+      public function toggleStatus(Request $request)
+        {
+            $request->validate([
+                'id' => 'required|exists:branches,id',
+                'status' => 'required|boolean',
+            ]);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-public function destroy($id)
-{
-      $branch = Branch::findOrFail($id);
-      $branch->delete();
-        Alert::success('Success', 'Branch deleted successfully');
-        return redirect('admin/branches');
-}
+            $branch = Branch::findOrFail($request->id);
+            $branch->status = $request->status;
+            $branch->save();
+
+            return response()->json(['success' => true]);
+        }
+  
+        public function destroy($id)
+        {
+            $branch = Branch::findOrFail($id);
+            $branch->delete();
+                Alert::success('Success', 'Branch deleted successfully');
+                return redirect('admin/branches');
+        }
 
 
 

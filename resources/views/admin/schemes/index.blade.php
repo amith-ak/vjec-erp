@@ -1,20 +1,18 @@
 @extends('layouts.admin.app')
 @section('content')
 <style>
-    /* Clean rounded toggle */
-.form-switch .form-check-input {
-    width: 2.2em;
-    height: 1.2em;
-    cursor: pointer;
+/* Fix blocked cursor & banned icon */
+.switch {
+    cursor: pointer !important;
 }
 
-.form-switch .form-check-input:checked {
-    background-color: #28a745; /* success */
-    border-color: #28a745;
+.switch-input {
+    pointer-events: auto !important;
+    cursor: pointer !important;
 }
 
-.form-switch .form-check-input:focus {
-    box-shadow: none;
+.switch-toggle-slider {
+    pointer-events: none !important;
 }
 
 /* Smooth arrow rotation */
@@ -92,20 +90,31 @@
                                     <td>{{ $scheme->title }}</td>
                                     <td>{{ $scheme->effectiveYear }}</td>
                                     <td>
-                                        <div class="form-check form-switch d-flex align-items-center gap-2">
-
-                                            <!-- TOGGLE BUTTON -->
-                                            <input type="checkbox" class="form-check-input scheme-toggle"
+                                        <!-- TOGGLE BUTTON -->
+                                        <!-- <button type="button"
+                                                class="btn btn-sm scheme-toggle-btn {{ $scheme->status ? 'btn-success active' : 'btn-secondary' }}"
+                                                data-id="{{ $scheme->id }}" data-status="{{ $scheme->status }}"
+                                                data-bs-toggle="button"
+                                                aria-pressed="{{ $scheme->status ? 'true' : 'false' }}">
+                                                {{ $scheme->status ? 'Active' : 'Inactive' }}
+                                            </button> -->
+                                        <label class="switch switch-success d-flex align-items-center gap-2">
+                                            <input type="checkbox" class="switch-input scheme-toggle"
                                                 data-id="{{ $scheme->id }}" data-target="status-{{ $scheme->id }}"
-                                                {{ $scheme->status == 1 ? 'checked' : '' }}>
+                                                {{ $scheme->status ? 'checked' : '' }} />
 
-                                            <!-- STATUS LABEL -->
+                                            <span class="switch-toggle-slider">
+                                                <span class="switch-on"></span>
+                                                <span class="switch-off"> </span>
+                                            </span>
+
                                             <span id="status-{{ $scheme->id }}"
-                                                class="{{ $scheme->status ? 'text-success' : 'text-warning' }}">
+                                                class="switch-label {{ $scheme->status ? 'text-success' : 'text-warning' }}">
                                                 {{ $scheme->status ? 'Active' : 'Inactive' }}
                                             </span>
 
-                                        </div>
+                                        </label>
+
                                     </td>
                                     <td>
                                         <a href="{{ route('scheme.edit', $scheme->id) }}"
@@ -145,12 +154,14 @@ document.addEventListener('change', function(e) {
     const toggle = e.target;
     const schemeId = toggle.dataset.id;
     const status = toggle.checked ? 1 : 0;
-    const labelId = toggle.dataset.target;
-    const label = document.getElementById(labelId);
+    const label = document.getElementById(toggle.dataset.target);
 
-    label.textContent = status === 1 ? 'Active' : 'Inactive';
-    label.classList.remove('text-success', 'text-warning');
-    label.classList.add(status === 1 ? 'text-success' : 'text-warning');
+    // UI update
+    label.textContent = status ? 'Active' : 'Inactive';
+    label.classList.toggle('text-success', status === 1);
+    label.classList.toggle('text-warning', status === 0);
+
+    toggle.disabled = true;
 
     fetch("{{ route('schemes.toggleStatus') }}", {
             method: "POST",
@@ -166,16 +177,17 @@ document.addEventListener('change', function(e) {
             })
         })
         .then(res => {
-            if (!res.ok) throw new Error('DB update failed');
-            return res.json();
+            if (!res.ok) throw new Error();
         })
         .catch(() => {
+            // rollback UI
             toggle.checked = !status;
-            label.textContent = status === 1 ? 'Inactive' : 'Active';
-            label.classList.remove('text-success', 'text-warning');
-            label.classList.add(status === 1 ? 'text-warning' : 'text-success');
+            label.textContent = status ? 'Inactive' : 'Active';
+            label.classList.toggle('text-success', status === 0);
+            label.classList.toggle('text-warning', status === 1);
             alert('Status not saved in database');
-        });
+        })
+        .finally(() => toggle.disabled = false);
 
 });
 

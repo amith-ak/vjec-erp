@@ -66,7 +66,7 @@
                         required>
                 </div>
 
-                <div class="row mb-3">
+                <div class="row mb-4">
                     <div class="col-md-6">
                         <label for="startDate" class="form-label">
                             Start Date <span class="text-danger">*</span>

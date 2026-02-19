@@ -16,64 +16,9 @@ class DegreeSemesterController extends Controller
 
 public function index(Request $request)
 {
-    if ($request->ajax()) {
+   $degreeSemesters = DegreeSemester::with(['degree', 'semester'])->get();
 
-        $degreeSemesters = DegreeSemester::with(['degree', 'semester'])->get();
-
-        return DataTables::of($degreeSemesters)
-            ->addIndexColumn()
-
-            ->addColumn('degree', function ($row) {
-                return $row->degree->title ?? 'N/A';
-            })
-
-            ->addColumn('semester', function ($row) {
-                return $row->semester->title ?? 'N/A';
-            })
-
-            ->addColumn('status', function ($row) {
-                $checked = $row->status == 1 ? 'checked' : '';
-                $text    = $row->status == 1 ? 'Active' : 'Inactive';
-
-                return '
-                    <label class="switch">
-                        <input type="checkbox" 
-                            class="switch-input status-toggle" 
-                            data-id="'.$row->id.'" '.$checked.'>
-                        <span class="switch-toggle-slider"></span>
-                        <span class="switch-label">'.$text.'</span>
-                    </label>
-                ';
-            })
-
-            ->addColumn('action', function ($row) {
-
-                $edit = '<a href="'.route('degree-semesters.edit', $row->id).'" 
-                            class="btn btn-sm btn-primary me-1">
-                            Edit
-                        </a>';
-
-                $delete = '
-                    <form action="'.route('degree-semesters.destroy', $row->id).'" 
-                          method="POST" 
-                          style="display:inline-block"
-                          onsubmit="return confirm(\'Are you sure?\')">
-                        '.csrf_field().'
-                        '.method_field('DELETE').'
-                        <button class="btn btn-sm btn-danger">
-                            Delete
-                        </button>
-                    </form>
-                ';
-
-                return $edit . $delete;
-            })
-
-            ->rawColumns(['status', 'action'])
-            ->make(true);
-    }
-
-    return view('admin.degreeSemesters.index');
+    return view('admin.degreeSemesters.index', compact('degreeSemesters'));
 }
 
  
@@ -146,27 +91,17 @@ public function index(Request $request)
         Alert::success('Success', 'Degree Semester deleted successfully');
         return redirect('admin/degree-semesters');
     }
-
-    /**
-     * Toggle status (AJAX)
-     */
-public function toggleStatus(Request $request)
-{
-    try {
-        $degreeSemester = DegreeSemester::findOrFail($request->id);
-
-        $degreeSemester->status = $degreeSemester->status == 1 ? 0 : 1;
-        $degreeSemester->save();
-
-        return response()->json([
-            'success' => true,
-            'status'  => $degreeSemester->status
+    public function toggleStatus(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|exists:degree_semesters,id',
+            'status' => 'required|boolean',
         ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Update failed'
-        ], 500);
+
+        $ds = DegreeSemester::findOrFail($request->id);
+        $ds->status = $request->status;
+        $ds->save();
+
+        return response()->json(['success' => true]);
     }
-}
 }
