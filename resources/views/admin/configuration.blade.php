@@ -129,6 +129,14 @@
             </a>
         </div>
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+            <a href="{{url('admin/scheme')}}">
+                <div class="card-body">
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
+                    <p class="icon-name text-capitalize text-truncate mb-0">Schemes</p>
+                </div>
+            </a>
+        </div>
+        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/batches')}}">
                 <div class="card-body">
                     <img src="{{asset('images/documents.png')}}" style="height:52px;width:52px;"><br>
@@ -384,7 +392,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/batch-branches')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Batch Branches</p>
                 </div>
             </a>
@@ -392,11 +400,29 @@
         <!-- <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/batch-branch-semesters')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/graduationCap.JPG')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize mb-0">Batch Branch Semesters</p>
                 </div>
             </a>
-        </div> -->
+        </div>
+        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+            <a href="{{ url('admin/subject-types') }}">
+                <div class="card-body">
+                 <i class="fa-solid fa-calendar-days" style="color: #009688; font-size: 60px;"></i><br> -->
+                    <img src="{{asset('images/gear2.png')}}" style="height:60px;width:60px;"><br>
+                    <p class="icon-name text-capitalize text-truncate mb-0">Subject types</p>
+                </div>
+            </a>
+        </div>
+        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+            <a href="{{ url('admin/subject-categories') }}">
+                <div class="card-body">
+                    <!-- <i class="fa-solid fa-calendar-days" style="color: #009688; font-size: 60px;"></i><br> -->
+                    <img src="{{asset('images/gear2blue.png')}}" style="height:60px;width:60px;"><br>
+                    <p class="icon-name text-capitalize text-truncate mb-0">Subject Categories</p>
+                </div>
+            </a>
+        </div>
 
 
 

@@ -15,13 +15,13 @@
                         </a>
                       </li>
                       <li class="nav-item mb-1">
-                        <a class="nav-link py-2" href="app-ecommerce-settings-payments.html">
+                        <a class="nav-link py-2" href="#">
                           <i class="ti ti-credit-card me-2"></i>
                           <span class="align-middle">Vision & Mission</span>
                         </a>
                       </li>
                       <li class="nav-item mb-1">
-                        <a class="nav-link py-2" href="app-ecommerce-settings-checkout.html">
+                        <a class="nav-link py-2" href="#">
                           <i class="ti ti-shopping-cart me-2"></i>
                           <span class="align-middle">Contact Details</span>
                         </a>
@@ -33,13 +33,13 @@
                         </a>
                       </li>
                       <li class="nav-item mb-1">
-                        <a class="nav-link py-2" href="app-ecommerce-settings-locations.html">
+                        <a class="nav-link py-2" href="#">
                           <i class="ti ti-map-pin me-2"></i>
                           <span class="align-middle">Settings-5</span>
                         </a>
                       </li>
                       <li class="nav-item">
-                        <a class="nav-link py-2" href="app-ecommerce-settings-notifications.html">
+                        <a class="nav-link py-2" href="#">
                           <i class="ti ti-bell-ringing me-2"></i>
                           <span class="align-middle">Settings-6</span>
                         </a>

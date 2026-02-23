@@ -16,6 +16,27 @@
 }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                {{-- <li class="breadcrumb-item">
+                    <a href="{{ route('admin.dashboard') }}"><i class="icon-base ti tabler-home me-1"></i>Dashboard</a>
+                </li> --}}
+
+                <li class="breadcrumb-item">
+                    <a href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
+                </li>
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    Branches
+                </li>
+            </ol>
+        </nav>
+        <a href="{{ url('admin/configurations') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="icon-base ti tabler-chevron-left me-1"></i>Back
+        </a>
+    </div>
 
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-0">
@@ -35,7 +56,6 @@
         </div>
 
     </div>
-
 
     <!-- customers List Table -->
     <div class="row">
