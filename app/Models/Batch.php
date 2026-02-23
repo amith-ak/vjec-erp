@@ -11,4 +11,8 @@ class Batch extends Model
     protected $fillable = [
         'id', 'batchName','startDate', 'endDate','status'
     ];
+     public function batchBranches()
+    {
+        return $this->hasMany(BatchBranch::class, 'branch_id');
+    }
 }

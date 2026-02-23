@@ -29,8 +29,6 @@
     overflow: hidden;
     display: none;
 }
-
-
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -80,8 +78,7 @@
                             </thead>
                             <tbody>
                                 @forelse($schemes as $scheme)
-                                <tr class="scheme-row"
-                                    data-batches='@json($scheme->academicBatches)'
+                                <tr class="scheme-row" data-batches='@json($scheme->academicBatches)'
                                     style="cursor:pointer;">
                                     <td class="fw-semibold">
                                         <i class="icon-base ti tabler-chevron-right toggle-icon me-2 text-muted"></i>
@@ -193,7 +190,7 @@ document.addEventListener('change', function(e) {
 
 var table;
 
-$(document).ready(function () {
+$(document).ready(function() {
 
     table = $('#schemesTable').DataTable({
         paging: true,
@@ -203,12 +200,14 @@ $(document).ready(function () {
         info: false,
         pageLength: 20,
         lengthMenu: [10, 20, 50, 100],
-        columnDefs: [
-            { targets: [0, 3], orderable: false }
-        ]
+        columnDefs: [{
+            targets: [0, 3],
+            orderable: false
+        }]
     });
 
 });
+
 function format(batches) {
 
     if (!batches.length) {
@@ -237,7 +236,7 @@ function format(batches) {
 
     return html;
 }
-$('#schemesTable tbody').on('click', 'tr.scheme-row', function (e) {
+$('#schemesTable tbody').on('click', 'tr.scheme-row', function(e) {
 
     if ($(e.target).closest('button, a, input, label').length) {
         return;
@@ -248,7 +247,7 @@ $('#schemesTable tbody').on('click', 'tr.scheme-row', function (e) {
     var icon = tr.find('.toggle-icon');
 
     // 🔥 CLOSE ALL OTHER OPEN ROWS FIRST
-    table.rows().every(function () {
+    table.rows().every(function() {
 
         if (this.child.isShown()) {
             $(this.node()).removeClass('shown');
@@ -280,9 +279,6 @@ $('#schemesTable tbody').on('click', 'tr.scheme-row', function (e) {
 
     child.slideDown(250);
 });
-
-
-
 </script>
 
 @endsection

@@ -19,23 +19,21 @@
 <div class="container-xxl flex-grow-1 container-p-y">
 
     <nav aria-label="breadcrumb">
-        <ol class="breadcrumb breadcrumb-custom-icon">
+        <ol class="breadcrumb mb-0">
             <li class="breadcrumb-item">
-                <a href="{{ url('admin/configurations') }}">Dashboard</a>
-                <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+                <a href="{{ url('admin/configurations') }}">
+                    <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
             </li>
-            <li class="breadcrumb-item active">Batch Branches</li>
-            <li class="ms-auto">
-                <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
-                    <i class="icon-base ti tabler-arrow-left me-1"></i> Back
-                </a>
+
+            <li class="breadcrumb-item active" aria-current="page">
+                Batch Branches
             </li>
         </ol>
     </nav>
 
     <div class="row mb-2">
         <div class="col-md-12">
-            <a class="btn btn-info float-end" href="{{ route('batch-branch-semesters.create') }}">
+            <a class="btn btn-info float-end" href="{{ route('batch-branches.create') }}">
                 Add New
             </a>
         </div>
@@ -48,20 +46,58 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Batch branch</th>
-                            <th>semester</th>
-                            <th>from date</th>
-                            <th>to date</th>
+                            <th>Academic Batch</th>
+                            <th>Branch</th>
+                            <th>Division</th>
+                            <th>Start Year</th>
+                            <th>End Year</th>
+                            <th>Sanctioned Count</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        @foreach($batchBranchSemesters as $batchBranchSemester)
-                        
+                        @foreach($batchBranches as $batchBranch)
+                        <tr>
+                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $batchBranch->academicBatch->title ?? 'N/A' }}</td>
+                            <td>{{ $batchBranch->viewBranch->title ?? 'N/A' }}</td>
+                            <td>{{ $batchBranch->division }}</td>
+                            <td>{{ $batchBranch->startYear }}</td>
+                            <td>{{ $batchBranch->endYear }}</td>
+                            <td>{{ $batchBranch->sanctionedCount }}</td>
 
-                        
+                            <td>
+                                <label class="switch switch-success gap-2 mb-0">
+                                    <input type="checkbox" class="switch-input batch-branch-toggle"
+                                        data-id="{{ $batchBranch->id }}" data-target="status-{{ $batchBranch->id }}"
+                                        {{ $batchBranch->status ? 'checked' : '' }}>
+
+                                    <span class="switch-toggle-slider"></span>
+
+                                    <span id="status-{{ $batchBranch->id }}"
+                                        class="switch-label {{ $batchBranch->status ? 'text-success' : 'text-warning' }}">
+                                        {{ $batchBranch->status ? 'Active' : 'Inactive' }}
+                                    </span>
+                                </label>
+                            </td>
+
+                            <td>
+                                <a href="{{ route('batch-branches.edit', $batchBranch->id) }}"
+                                    class="btn btn-sm btn-primary">Edit</a>
+
+                                <form action="{{ route('batch-branches.destroy', $batchBranch->id) }}" method="POST"
+                                    class="d-inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Delete this record?')">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
                         @endforeach
                     </tbody>
 
@@ -85,7 +121,9 @@ $(document).ready(function() {
 
         pageLength: 20,
         lengthMenu: [10, 20, 50, 100], // 👈 IMPORTANT
-
+        dom: "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
+            "rt" +
+            "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
         columnDefs: [{
             targets: [0, 3],
             orderable: false

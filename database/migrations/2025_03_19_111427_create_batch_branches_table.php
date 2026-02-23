@@ -20,7 +20,7 @@ return new class extends Migration
                   ->cascadeOnDelete();
 
             // Fields
-            $table->string('division')->nullable();          
+            $table->string('division')->default('A');          
             $table->year('startYear');                     
             $table->year('endYear');                       
             $table->integer('sanctionedCount')->default(0); 

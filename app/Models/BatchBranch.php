@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class BatchBranch extends Model
 {
@@ -45,6 +46,9 @@ class BatchBranch extends Model
     {
         return $this->belongsTo(AcademicBatch::class, 'academic_batch_id');
     }
-
-  
+    public function ongoingSemesters()
+    {
+        return $this->hasMany(BatchBranchSemester::class, 'batch_branch_id')
+            ->where('status', 1);
+    }
 }

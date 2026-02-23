@@ -18,18 +18,14 @@
 <div class="container-xxl flex-grow-1 container-p-y">
 
     <nav aria-label="breadcrumb">
-        <ol class="breadcrumb breadcrumb-custom-icon">
+        <ol class="breadcrumb mb-0">
             <li class="breadcrumb-item">
-                <a href="{{ url('admin/configurations') }}">Dashboard</a>
-                <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+                <a href="{{ url('admin/configurations') }}">
+                    <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
             </li>
-            <li class="breadcrumb-item active">
-                <a href="javascript:void(0);">Branches</a>
-            </li>
-            <li class="ms-auto">
-                <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
-                    <i class="icon-base ti tabler-arrow-left me-1"></i> Back
-                </a>
+
+            <li class="breadcrumb-item active" aria-current="page">
+                Branches
             </li>
         </ol>
     </nav>
@@ -132,14 +128,14 @@ $(document).ready(function() {
         pageLength: 20,
         lengthMenu: [10, 20, 50, 100], // 👈 IMPORTANT
 
-        dom:
-            "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
+        dom: "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
             "rt" +
             "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
 
-        columnDefs: [
-            { targets: [0, 3], orderable: false }
-        ]
+        columnDefs: [{
+            targets: [0, 3],
+            orderable: false
+        }]
     });
 });
 

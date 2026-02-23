@@ -35,4 +35,8 @@ class AcademicBatch extends Model
     {
         return $this->belongsTo(Scheme::class);
     }
+     public function batchBranches()
+    {
+        return $this->hasMany(BatchBranch::class, 'academic_batch_id');
+    }
 }

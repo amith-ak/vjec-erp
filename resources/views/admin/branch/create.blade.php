@@ -3,19 +3,19 @@
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="row mb-3">
         <div class="col-md-8">
-             <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb breadcrumb-custom-icon">
-                    <li class="breadcrumb-item">
-                        <a href="{{ url('admin/configurations') }}">Dashboard</a>
-                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
-                    </li>
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('branches.index') }}">Branches</a>
-                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
 
+                    <li class="breadcrumb-item">
+                        <a href="{{ url('admin/configurations') }}">
+                            <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
                     </li>
-                    <li class="breadcrumb-item active">
-                        <a href="javascript:void(0);">Create</a>
+
+                    <li class="breadcrumb-item" aria-current="page">
+                        <a href="{{ route('branches.index') }}"> Branches</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        Add New
                     </li>
                 </ol>
             </nav>
@@ -59,9 +59,10 @@
                     <input type="date" class="form-control" id="establishedDate" name="establishedDate"
                         value="{{old('establishedDate')}}">
                 </div>
-                <button type="submit" class="btn btn-primary me-2">SAVE </button>
-                <a href="{{ route('branches.index') }}" class="btn btn-secondary">Back</a>
-
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary me-2">SAVE </button>
+                    <a href="{{ route('branches.index') }}" class="btn btn-secondary">Back</a>
+                </div>
 
             </form>
         </div>

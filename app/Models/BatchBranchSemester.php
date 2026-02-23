@@ -21,9 +21,9 @@ class BatchBranchSemester extends Model
 
     protected $casts = [
         'fromDate' => 'date',
-        'toDate'   => 'date',
-        'status'   => 'integer',
+        'toDate'   => 'date'
     ];
+    
 
     /* ========================
      | Relationships

@@ -5,10 +5,6 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
-                {{-- <li class="breadcrumb-item">
-                    <a href="{{ route('admin.dashboard') }}"><i class="icon-base ti tabler-home me-1"></i>Dashboard</a>
-                </li> --}}
-
                 <li class="breadcrumb-item">
                     <a href="{{ url('admin/configurations') }}">
                         <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
@@ -23,8 +19,7 @@
                 </li>
             </ol>
         </nav>
-        <a href="{{ route('scheme.index') }}" 
-            class="btn btn-sm btn-outline-secondary">
+        <a href="{{ route('scheme.index') }}" class="btn btn-sm btn-outline-secondary">
             <i class="icon-base ti tabler-chevron-left me-1"></i>
             <span class="text-muted">Back</span>
         </a>
@@ -46,8 +41,11 @@
                             class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="effectiveYear" name="effectiveYear" required>
                 </div>
-                <button type="submit" class="btn btn-primary me-2">Save</button>
-                <a href="{{ route('scheme.index') }}" class="btn btn-secondary">Back</a>
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary me-2">Save</button>
+                    <a href="{{ route('scheme.index') }}" class="btn btn-secondary">Back</a>
+                </div>
             </form>
         </div>
     </div>

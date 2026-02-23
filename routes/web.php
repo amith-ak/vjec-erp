@@ -153,9 +153,12 @@ Route::middleware(['web'])->group(function ()
             Route::post('/batch/tutor/assign/{id}',[App\Http\Controllers\Admin\BatchController::class, 'storeAssignedTutor'])->name('batch-tutor.store');
             Route::get('/batch/tutor/edit/{id}',[App\Http\Controllers\Admin\BatchController::class, 'editTutors'])->name('batch-tutor.edit'); 
             Route::post('/batch/tutor/update/{id}',[App\Http\Controllers\Admin\BatchController::class, 'updateTutors'])->name('batch-tutor.update');  
-            
-
-                /****************************Branches creation**************************** */ 
+            Route::get('admin/batch/semester/create/{batchBranch}', [BatchController::class, 'createSemester'])->name('batch.semester.create');
+            Route::post('admin/batch/semester/store/{batchBranch}', [BatchController::class, 'storeSemester'])->name('batch.semester.store');
+            Route::post('/semesters/toggle-status', [BatchController::class, 'toggleStatus'])->name('semesters.toggleStatus');
+            Route::put('/batch/semester/update/{id}', [BatchController::class, 'updateSemester'])->name('batch.semester.update');
+            Route::delete('/batch/semester/delete/{id}', [BatchController::class, 'deleteSemester'])->name('batch.semester.delete');
+            /****************************Branches creation**************************** */ 
 
             Route::resource('branches',BranchController::class); 
             Route::resource('/allied-branches',AlliedBranchController::class);   
@@ -166,9 +169,11 @@ Route::middleware(['web'])->group(function ()
             Route::resource('batch-branches',BatchBranchController::class);                
             Route::post('/batch-branches/toggle-status', [BatchBranchController::class, 'toggleStatus'])->name('batch-branches.toggleStatus');
             
-             /****************************Batch Branches **************************** */ 
+             /****************************Batch Branch semester **************************** */ 
 
             Route::resource('batch-branch-semesters',BatchBranchSemesterController::class);
+            Route::post('/batch-branch-semesters/toggle-status', [BatchBranchSemesterController::class, 'toggleStatus'])->name('batch-branch-semesters.toggleStatus');
+            Route::get('admin/batch/{academicBatch}/branches',[BatchBranchSemesterController::class, 'getBranchesByBatch'])->name('batch.branches');
             Route::post('/batch-branch-semesters/toggle-status', [BatchBranchSemesterController::class, 'toggleStatus'])->name('batch-branch-semesters.toggleStatus');
             
             /****************************Designation creation**************************** */

@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicBatch;
 use App\Models\BatchBranch;
+use App\Models\BatchBranchSemester;
 use App\Models\Branch;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Scheme;
+use App\Models\Semester;
 use App\Models\Tutor;
 use Illuminate\Http\Request;
 use Laravel\Ui\Presets\React;
 use RealRashid\SweetAlert\Facades\Alert;
-
+use Carbon\Carbon;
 
 class BatchController extends Controller
 {
@@ -25,7 +27,19 @@ class BatchController extends Controller
     $batches = AcademicBatch::with('scheme')->get();
     return view('admin.batch.all', compact('batches'));
 }
+    public function toggleStatus(Request $request)
+        {
+            $request->validate([
+                'id' => 'required|exists:batch_branch_semesters,id',
+                'status' => 'required|boolean',
+            ]);
 
+            $branch = BatchBranchSemester::findOrFail($request->id);
+            $branch->status = $request->status;
+            $branch->save();
+
+            return response()->json(['success' => true]);
+        }
 
     /**
      * Show the form for creating a new resource.
@@ -67,7 +81,8 @@ class BatchController extends Controller
     {
         $batch            =  AcademicBatch::findorfail($id);
         $branches         =  Branch::all();
-        $batch_branches   =  BatchBranch::where('batch_id',$id)->get();    
+        $batch_branches   =  BatchBranch::where('academic_batch_id',$id)->orderBy('created_at', 'asc')->get();
+        
         return view('admin.batch.single-batch',compact('batch','batch_branches','branches'));
     }
 
@@ -103,37 +118,144 @@ class BatchController extends Controller
         Alert::success('Success', 'Updated Successfully');
         return redirect('admin/batches');
     }
-    public function storeassignedBranch(Request $request,$id)
+
+    public function storeassignedBranch(Request $request, $id)
     {
-        $batch =  AcademicBatch::find($id);
-      
-        $branchId =  $request->branchId;
-      
-        for($i=0;$i<count($branchId);$i++)
-        {
-            if(BatchBranch::where('batch_id',$batch->id)->where('branch_id', $branchId[$i])->exists())
-            {
-                $batchBranch = BatchBranch::where('batch_id',$batch->id)->where('branch_id', $branchId[$i])->first();
+        $batch = AcademicBatch::findOrFail($id);
+
+        $request->validate([
+            'branchId' => 'required|array',
+            'branchId.*' => 'exists:branches,id',
+            'division' => 'required|string|max:255',
+            'sanctionedCount' => 'required|integer|min:1',
+        ]);
+
+        foreach ($request->branchId as $branchId) {
+
+            //  CHECK: same batch + branch + division
+            $exists = BatchBranch::where('academic_batch_id', $batch->id)
+                ->where('branch_id', $branchId)
+                ->where('division', $request->division)
+                ->exists();
+
+            if ($exists) {
+                Alert::error(
+                    'Duplicate Entry',
+                    'Division "' . $request->division . '" already exists for this branch in this batch.'
+                );
+                return back()->withInput();
             }
-            else
-            {
-                $batchBranch = new BatchBranch;
-            }
-           
-            $batchBranch->batch_id  = $batch->id;
-            $batchBranch->branch_id  = $branchId[$i];
-            $batchBranch->save();
-         }
-         Alert::success('Success', 'Updated Successfully');
-         return redirect('admin/batches/'.$batch->id);
-        
+
+            // Create new record
+            BatchBranch::create([
+                'academic_batch_id' => $batch->id,
+                'branch_id' => $branchId,
+                'division' => $request->division,
+                'sanctionedCount' => $request->sanctionedCount,
+                'startYear' => Carbon::parse($batch->startDate)->year,
+                'endYear'   => Carbon::parse($batch->endDate)->year,
+                'status'    => 1,
+            ]);
+        }
+
+        Alert::success('Success', 'Batch Assigned Successfully');
+        return redirect('admin/batches/' . $batch->id);
     }
     public function deleteAssignedBranch($id)
     {
         $batchBranch  =   BatchBranch::find($id);
         $batchBranch->delete();
-        Alert::success('Success', 'Updated Successfully');
-        return redirect('admin/batches/'.$batchBranch->batch_id);
+        Alert::success('Success', 'Branch Deleted Successfully');
+        return redirect('admin/batches/'.$batchBranch->academic_batch_id);
+    }
+    public function createSemester($batchBranchId, $semesterId = null)
+    {
+        $batchBranch = BatchBranch::with('viewBranch')->findOrFail($batchBranchId);
+
+        $allSemesters = Semester::all();
+
+        $batchSemesters = BatchBranchSemester::with('semester')
+            ->where('batch_branch_id', $batchBranchId)
+            ->get();
+
+        //  This decides create OR edit
+        $semester = null;
+        if ($semesterId) {
+            $semester = BatchBranchSemester::findOrFail($semesterId);
+        }
+
+        return view(
+            'admin.batch.add-semester',
+            compact('batchBranch', 'allSemesters', 'batchSemesters', 'semester')
+        );
+    }
+
+    public function storeSemester(Request $request, $batchBranchId)
+    {
+        $request->validate([
+            'semester_id' => 'required|exists:semesters,id',
+            'fromDate'    => 'required|date',
+            'toDate'      => 'required|date|after_or_equal:fromDate',
+        ]);
+
+        // Prevent duplicate semester for same batch + branch
+        if (
+            BatchBranchSemester::where('batch_branch_id', $batchBranchId)
+                ->where('semester_id', $request->semester_id)
+                ->exists()
+        ) {
+            Alert::warning('Warning', 'Semester already exists for this batch & branch');
+            return back()->withInput();
+        }
+
+        BatchBranchSemester::create([
+            'batch_branch_id' => $batchBranchId,
+            'semester_id'     => $request->semester_id,
+            'fromDate'        => $request->fromDate,
+            'toDate'          => $request->toDate,
+            'status'          => 1,
+        ]);
+
+        Alert::success('Success', 'Semester added successfully');
+        return back();
+    }
+    public function deleteSemester($id)
+    {
+        $semester = BatchBranchSemester::findOrFail($id);
+        $semester->delete();
+
+        Alert::success('Success', 'Semester deleted successfully');
+        return back();
+    }
+    public function updateSemester(Request $request, $id)
+    {
+        $semester = BatchBranchSemester::findOrFail($id);
+
+        $request->validate([
+            'semester_id' => 'required|exists:semesters,id',
+            'fromDate'    => 'required|date',
+            'toDate'      => 'required|date|after_or_equal:fromDate',
+        ]);
+
+        // Prevent duplicate semester for same batch + branch
+        if (
+            BatchBranchSemester::where('batch_branch_id', $semester->batch_branch_id)
+                ->where('semester_id', $request->semester_id)
+                ->where('id', '!=', $id) // Exclude current record
+                ->exists()
+        ) {
+            Alert::warning('Warning', 'Semester already exists for this batch & branch');
+            return back()->withInput();
+        }
+
+        $semester->update([
+            'semester_id'     => $request->semester_id,
+            'fromDate'        => $request->fromDate,
+            'toDate'          => $request->toDate,
+        ]);
+
+        Alert::success('Success', 'Semester updated successfully');
+        return redirect()->route('batch.semester.create', ['batchBranch' => $semester->batch_branch_id]);
     }
     public function viewTutors($id)
     {
@@ -182,6 +304,7 @@ class BatchController extends Controller
         return view('admin.batch.edit-batch-tutor',compact('batch','tutor','branches','employees','departments'));
      
     }
+    
     public function updateTutors(Request $request,$id)
     {
         $tutor  =  Tutor::find($id);

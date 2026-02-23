@@ -5,20 +5,20 @@
     <!-- Breadcrumb -->
     <div class="row mb-3">
         <div class="col-md-8">
-        
-             <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-custom-icon">
+
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item">
-                        <a href="{{ url('admin/configurations') }}">Dashboard</a>
-                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
+                        <a href="{{ url('admin/configurations') }}">
+                            <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
                     </li>
+
                     <li class="breadcrumb-item">
                         <a href="{{ route('semesters.index') }}">Semesters</a>
-                        <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
-
                     </li>
-                    <li class="breadcrumb-item active">
-                        <a href="javascript:void(0);">Create</a>
+
+                    <li class="breadcrumb-item active" aria-current="page">
+                        Add New
                     </li>
                 </ol>
             </nav>
@@ -48,17 +48,18 @@
 
                 <div class="mb-3">
                     <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="title" name="title" value="{{old('title')}}"
-                        required>
+                    <input type="text" class="form-control" id="title" name="title" value="{{old('title')}}" required>
                 </div>
                 <div class="mb-4">
                     <label for="code" class="form-label">Code<span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="code" name="code" value="{{old('code')}}" required>
                 </div>
-                <button type="submit" class="btn btn-primary me-2">SAVE </button>
+                <div class="d-flex justify-content-end gap-2 mt-3">
 
-                <a href="{{ route('semesters.index') }}" class="btn btn-secondary">Back</a>
+                    <button type="submit" class="btn btn-primary me-2">SAVE </button>
 
+                    <a href="{{ route('semesters.index') }}" class="btn btn-secondary">Back</a>
+                </div>
             </form>
         </div>
     </div>
