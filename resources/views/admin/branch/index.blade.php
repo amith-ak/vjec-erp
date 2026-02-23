@@ -19,9 +19,9 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
-                {{-- <li class="breadcrumb-item">
+                <!-- {{-- <li class="breadcrumb-item">
                     <a href="{{ route('admin.dashboard') }}"><i class="icon-base ti tabler-home me-1"></i>Dashboard</a>
-                </li> --}}
+                </li> --}} -->
 
                 <li class="breadcrumb-item">
                     <a href="{{ url('admin/configurations') }}">
@@ -38,18 +38,7 @@
         </a>
     </div>
 
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item">
-                <a href="{{ url('admin/configurations') }}">
-                    <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
-            </li>
 
-            <li class="breadcrumb-item active" aria-current="page">
-                Branches
-            </li>
-        </ol>
-    </nav>
     <div class="row">
         <div class="col-md-12 m-1 ">
             <a class="btn btn-info" href="{{route('branches.create')}}" style="float:right;"> Add New </a>

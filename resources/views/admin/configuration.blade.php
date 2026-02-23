@@ -397,7 +397,7 @@
                 </div>
             </a>
         </div>
-        <!-- <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/batch-branch-semesters')}}">
                 <div class="card-body">
                     <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
@@ -408,7 +408,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{ url('admin/subject-types') }}">
                 <div class="card-body">
-                 <i class="fa-solid fa-calendar-days" style="color: #009688; font-size: 60px;"></i><br> -->
+                 <i class="fa-solid fa-calendar-days" style="color: #009688; font-size: 60px;"></i><br>
                     <img src="{{asset('images/gear2.png')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Subject types</p>
                 </div>
