@@ -1,7 +1,35 @@
 @extends('layouts.admin.app')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-    <h4 class="py-3 mb-4"><span class="text-muted fw-light">Configuration /</span> Employment Status  / Update</h4>
+    <!-- Breadcrumb -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                {{-- <li class="breadcrumb-item">
+                    <a href="{{ route('admin.dashboard') }}"><i class="icon-base ti tabler-home me-1"></i>Dashboard</a>
+                </li> --}}
+
+                <li class="breadcrumb-item">
+                    <a href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
+                </li>
+
+                <li class="breadcrumb-item">
+                    <a href="{{ route('employment-status.index') }}">Employment Status</a>
+                </li>
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    Edit
+                </li>
+            </ol>
+        </nav>
+        <a href="{{ route('employment-status.index') }}" 
+            class="btn btn-sm btn-outline-secondary">
+            <i class="icon-base ti tabler-chevron-left me-1"></i>
+            <span class="text-muted">Back</span>
+        </a>
+
+    </div>
     
     <div class="card">
         <div class="card-header">

@@ -16,30 +16,34 @@
 }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                {{-- <li class="breadcrumb-item">
+                    <a href="{{ route('admin.dashboard') }}"><i class="icon-base ti tabler-home me-1"></i>Dashboard</a>
+                </li> --}}
 
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb breadcrumb-custom-icon">
-            <li class="breadcrumb-item">
-                <a href="{{ url('admin/configurations') }}">Dashboard</a>
-                <i class="breadcrumb-icon icon-base ti tabler-chevron-right align-middle icon-xs"></i>
-            </li>
-            <li class="breadcrumb-item active">
-                <a href="javascript:void(0);">Branches</a>
-            </li>
-            <li class="ms-auto">
-                <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
-                    <i class="icon-base ti tabler-arrow-left me-1"></i> Back
-                </a>
-            </li>
-        </ol>
-    </nav>
+                <li class="breadcrumb-item">
+                    <a href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
+                </li>
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    Branches
+                </li>
+            </ol>
+        </nav>
+        <a href="{{ url('admin/configurations') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="icon-base ti tabler-chevron-left me-1"></i>Back
+        </a>
+    </div>
+
     <div class="row">
         <div class="col-md-12 m-1 ">
             <a class="btn btn-info" href="{{route('branches.create')}}" style="float:right;"> Add New </a>
         </div>
 
     </div>
-
 
     <!-- customers List Table -->
     <div class="row">

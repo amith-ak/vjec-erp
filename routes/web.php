@@ -58,6 +58,9 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\DegreeSemesterController;
 use App\Http\Controllers\Admin\BatchBranchController;
 use App\Http\Controllers\Admin\BatchBranchSemesterController;
+use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
+use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
+use App\Http\Controllers\Admin\Subjects\SubjectController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -404,6 +407,10 @@ Route::middleware(['web'])->group(function ()
             
            Route::resource('degree-semesters', DegreeSemesterController::class);
            Route::post('degree-semesters/toggle-status',[DegreeSemesterController::class, 'toggleStatus'])->name('degree-semesters.toggle-status');
+           Route::resource('subject-types', SubjectTypeController::class)->names('admin.subject-types');
+           Route::resource('subject-categories', SubjectCategoryController::class)->names('admin.subject-categories');
+           Route::resource('subjects', SubjectController::class);
+           Route::post('subjects/toggle-status', [SubjectController::class,'toggleStatus'])->name('subjects.toggleStatus');
 
 
 
