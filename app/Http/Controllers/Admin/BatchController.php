@@ -122,11 +122,10 @@ class BatchController extends Controller
     public function storeassignedBranch(Request $request, $id)
     {
         $batch = AcademicBatch::findOrFail($id);
-
         $request->validate([
             'branchId' => 'required|array',
             'branchId.*' => 'exists:branches,id',
-            'division' => 'required|string|max:255',
+            'division' => 'required|alpha|max:255',
             'sanctionedCount' => 'required|integer|min:1',
         ]);
 

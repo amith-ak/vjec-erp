@@ -30,7 +30,7 @@
                         <li class="breadcrumb-item active" aria-current="page">
                             BATCH : {{$batch->title}}
                         </li>
-                         <li class="ms-auto mb-5">
+                        <li class="ms-auto mb-5">
                             <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
                                 <i class="icon-base ti tabler-arrow-left me-1"></i> Back
                             </a>
@@ -60,26 +60,21 @@
                             data-bs-target="#addBranchCanvas">
                             Add Branches
                         </a>
+
                     </h5>
                     <!-- Offcanvas start -->
-                    <div class="offcanvas offcanvas-end" id="addBranchCanvas" tabindex="-1">
+                    <!-- <div class="offcanvas offcanvas-end" id="addBranchCanvas" tabindex="-1"> -->
+                    <div class="offcanvas offcanvas-end {{ $errors->any() ? 'show' : '' }}" id="addBranchCanvas"
+                        tabindex="-1" style="{{ $errors->any() ? 'visibility:visible;' : '' }}">
                         <div class="offcanvas-header border-bottom">
                             <h5 class="offcanvas-title">Add Branch</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
                         </div>
 
                         <div class="offcanvas-body">
+
                             <form method="post" action="{{ url('admin/branch/assign/'.$batch->id) }}" class="pt-0">
                                 @csrf
-                                @if ($errors->any())
-                                <div class="alert alert-warning" role="alert">
-                                    <ul>
-                                        @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                                @endif
 
                                 <div class="mb-3">
                                     <label class="form-label">Branch</label>
@@ -90,26 +85,39 @@
                                     ->toArray();
                                     @endphp
 
-                                    <select class=" form-select select2Basic" name="branchId[]">
+                                    <select name="branchId[]"
+                                        class="form-select select2Basic @error('branchId.0') is-invalid @enderror">
                                         <option value="">-- Select Branch --</option>
                                         @foreach ($branches as $type)
-                                        <option value="{{ $type->id }}">{{ $type->title }}</option>
-
+                                        <option value="{{ $type->id }}"
+                                            {{ collect(old('branchId'))->contains($type->id) ? 'selected' : '' }}>
+                                            {{ $type->title }}
+                                        </option>
                                         @endforeach
-
                                     </select>
+                                    @error('branchId.0')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <div class="col-md-12 mb-3">
                                     <label for="division" class="form-label">Division<span
                                             class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="division" name="division"
-                                        value="{{old('division')}}" required>
+                                    <input type="text" class="form-control @error('division') is-invalid @enderror"
+                                        id="division" name="division" value="{{old('division')}}" required>
+                                    @error('division')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <div class="col-md-12 mb-3">
                                     <label for="sanctionedCount" class="form-label">Sanctioned Count<span
                                             class="text-danger">*</span></label>
-                                    <input type="number" class="form-control" id="sanctionedCount"
-                                        name="sanctionedCount" value="{{old('sanctionedCount')}}" required>
+                                    <input type="number"
+                                        class="form-control @error('sanctionedCount') is-invalid @enderror"
+                                        id="sanctionedCount" name="sanctionedCount" value="{{old('sanctionedCount')}}"
+                                        required>
+                                    @error('sanctionedCount')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <div class="col-sm-12 d-flex justify-content-end">
                                     <button type="button" data-bs-dismiss="offcanvas"
@@ -131,8 +139,13 @@
                             <td>{{ $key + 1 }}</td>
                             <td>{{ $batch_branch->viewBranch->title }} - {{ $batch_branch->division }}</td>
                             <td>
+                                <a href="url('')"></a>
+
                                 <a href="{{ url('admin/batch/branch/delete/'.$batch_branch->id) }}"
-                                    class="btn btn-sm btn-danger m-1"><i class="icon-base ti tabler-trash"></i></a>
+                                    class="btn btn-sm btn-danger "
+                                    onclick="return confirm('Are you sure you want to delete this branch from the batch?')">
+                                    <i class="icon-base ti tabler-trash"></i>
+                                </a>
 
                                 <a class="btn btn-sm btn-primary " data-bs-toggle="collapse"
                                     href="#collapse{{ $batch_branch->id }}" role="button" aria-expanded="false">
@@ -196,61 +209,6 @@
                 </div>
             </div>
         </div>
-        <!-- <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Add Branches</h5>
-                </div>
-                <div class="card-body">
-                    <form class="form-control" method="post" action="{{url('admin/branch/assign/'.$batch->id)}}"
-                        enctype="multipart/form-data">
-                        @csrf
-                        @if ($errors->any())
-                        <div class="alert alert-warning" role="alert">
-                            <ul>
-                                @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                        @endif
-
-                        <div class="mb-3">
-                            <label class="form-label">Branch</label>
-
-                            @php
-                            $assignedBranchIds = \App\Models\BatchBranch::where('academic_batch_id', $batch->id)
-                            ->pluck('branch_id')
-                            ->toArray();
-                            @endphp
-
-                            <select class=" form-select select2Basic" name="branchId[]">
-                                <option value="">-- Select Branch --</option>
-                                @foreach ($branches as $type)
-                                <option value="{{ $type->id }}">{{ $type->title }}</option>
-
-                                @endforeach
-
-                            </select>
-                        </div>
-                        <div class="col-md-12 mb-3">
-                            <label for="division" class="form-label">Division<span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="division" name="division"
-                                value="{{old('division')}}" required>
-                        </div>
-                        <div class="col-md-12 mb-3">
-                            <label for="sanctionedCount" class="form-label">Sanctioned Count<span
-                                    class="text-danger">*</span></label>
-                            <input type="number" class="form-control" id="sanctionedCount" name="sanctionedCount"
-                                value="{{old('sanctionedCount')}}" required>
-                        </div>
-
-                        <button class="btn btn-primary" type="submit">ASSIGN</button>
-                    </form>
-
-                </div>
-            </div>
-        </div> -->
     </div>
 
 </div>
@@ -286,11 +244,24 @@ document.addEventListener('click', function(event) {
         }
     });
 });
-$(document).ready(function() {
-    $('.select2Basic').select2({
-        dropdownParent: $('#addBranchCanvas'),
-        width: '100%'
+document.addEventListener('DOMContentLoaded', function() {
+
+    const offcanvasEl = document.getElementById('addBranchCanvas');
+
+    offcanvasEl.addEventListener('shown.bs.offcanvas', function() {
+        $('.select2Basic').select2({
+            dropdownParent: $('#addBranchCanvas'),
+            width: '100%'
+        });
     });
+
 });
 </script>
+@if ($errors->any())
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    new bootstrap.Offcanvas('#addBranchCanvas').show();
+});
+</script>
+@endif
 @endsection
