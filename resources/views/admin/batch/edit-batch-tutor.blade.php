@@ -45,7 +45,7 @@
 
 
     <div class="row">
-       
+
 
         <!-- Assign Staff -->
         <div class="col-md-12">
@@ -54,17 +54,18 @@
                     <h5 class="card-title mb-0">Update Tutor </h5>
                 </div>
                 <div class="card-body">
-                    <form class="form-control" method="POST" action="{{ route('batch-tutor.update',$tutor->id) }}" enctype="multipart/form-data">
+                    <form class="pt-0" method="POST" action="{{ route('batch-tutor.update',$tutor->id) }}"
+                        enctype="multipart/form-data">
                         @csrf
 
                         @if ($errors->any())
-                            <div class="alert alert-warning">
-                                <ul>
-                                    @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
+                        <div class="alert alert-warning">
+                            <ul>
+                                @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                         @endif
 
                         <!-- Course Dropdown -->
@@ -82,9 +83,11 @@
                             <label for="employee_id" class="form-label">Staff</label>
                             <select id="employee_id" class="select2 form-select" name="employee_id">
                                 @foreach ($employees as $employee)
-                                    <option value="{{ $employee->id }}" {{ $tutor->employee_id == $employee->id ? 'selected' : '' }}>
-                                        {{ $employee->prefix }}{{ $employee->firstName }} {{ $employee->middleName }} {{ $employee->lastName }}
-                                    </option>
+                                <option value="{{ $employee->id }}"
+                                    {{ $tutor->employee_id == $employee->id ? 'selected' : '' }}>
+                                    {{ $employee->prefix }}{{ $employee->firstName }} {{ $employee->middleName }}
+                                    {{ $employee->lastName }}
+                                </option>
                                 @endforeach
                             </select>
                         </div>
@@ -94,9 +97,10 @@
                             <label for="branch_id" class="form-label">Branch</label>
                             <select id="branch_id" class="select2 form-select" name="branch_id">
                                 @foreach ($branches as $branch)
-                                    <option value="{{ $branch->id }}" {{ $tutor->branch_id == $branch->id ? 'selected' : '' }}>
-                                        {{ $branch->title }}
-                                    </option>
+                                <option value="{{ $branch->id }}"
+                                    {{ $tutor->branch_id == $branch->id ? 'selected' : '' }}>
+                                    {{ $branch->title }}
+                                </option>
                                 @endforeach
                             </select>
                         </div>
@@ -104,9 +108,10 @@
                             <label for="department_id" class="form-label">Department</label>
                             <select id="department_id" class="select2 form-select" name="department_id">
                                 @foreach ($departments as $department)
-                                    <option value="{{ $department->id }}" {{$tutor->department_id == $department->id ? 'selected' : '' }}>
-                                        {{ $department->title }}
-                                    </option>
+                                <option value="{{ $department->id }}"
+                                    {{$tutor->department_id == $department->id ? 'selected' : '' }}>
+                                    {{ $department->title }}
+                                </option>
                                 @endforeach
                             </select>
                         </div>
@@ -115,36 +120,43 @@
                         <div class="mb-3">
                             <label for="semester" class="form-label">Semester</label>
                             <select id="semester" class="select2 form-select" name="semester">
-                                @for ($i = 1; $i <= 8; $i++)
-                                    <option value="{{ $i }}" {{$tutor->semester == $i ? 'selected' : '' }}>
-                                        Semester {{ $i }}
+                                @for ($i = 1; $i <= 8; $i++) <option value="{{ $i }}"
+                                    {{$tutor->semester == $i ? 'selected' : '' }}>
+                                    Semester {{ $i }}
                                     </option>
-                                @endfor
+                                    @endfor
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label for="startDate" class="form-label">From Date<span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="startDate" name="startDate" value="{{$tutor->fromDate}}">
+                            <label for="startDate" class="form-label">From Date<span
+                                    class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="startDate" name="startDate"
+                                value="{{$tutor->fromDate}}">
                         </div>
                         <div class="mb-3">
                             <label for="status" class="form-label">Status</label>
-                            <select id="tutorStatus" class="select2 form-select" name="status" onchange="toggleDiv()">                             
+                            <select id="tutorStatus" class="select2 form-select" name="status" onchange="toggleDiv()">
                                 <option value="ongoing" {{ old('status') == "ongoing" ? 'selected' : '' }}>
-                                    Ongoing 
+                                    Ongoing
                                 </option>
                                 <option value="completed" {{ old('status') == "completed" ? 'selected' : '' }}>
-                                    Completed 
+                                    Completed
                                 </option>
-                               
+
                             </select>
                         </div>
                         <div class="mb-3" id="toDateDiv" style="display:none;">
                             <label for="endDate" class="form-label">To Date<span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="endDate" name="endDate" value="{{$tutor->toDate}}">
+                            <input type="date" class="form-control" id="endDate" name="endDate"
+                                value="{{$tutor->toDate}}">
                         </div>
 
                         <!-- Submit Button -->
-                        <button class="btn btn-primary" type="submit">ASSIGN</button> 
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <a href="javascript:void(0)" class="btn btn-secondary" onclick="window.history.back()">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Update</button>
+
+                        </div>
                     </form>
                 </div>
             </div>
@@ -155,20 +167,20 @@
 
 @section('custom-scripts')
 <script>
-    $(document).ready(function() {
-        $('.select2').select2();
-    });
+$(document).ready(function() {
+    $('.select2').select2();
+});
 </script>
 <script>
-        function toggleDiv() {
-            var selectedValue = document.getElementById("tutorStatus").value;
-            var div = document.getElementById("toDateDiv");
+function toggleDiv() {
+    var selectedValue = document.getElementById("tutorStatus").value;
+    var div = document.getElementById("toDateDiv");
 
-            if (selectedValue === "completed") {
-                div.style.display = "block"; // Show div
-            } else {
-                div.style.display = "none"; // Hide div
-            }
-        }
-    </script>
+    if (selectedValue === "completed") {
+        div.style.display = "block"; // Show div
+    } else {
+        div.style.display = "none"; // Hide div
+    }
+}
+</script>
 @endsection

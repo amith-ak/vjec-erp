@@ -304,7 +304,16 @@ class BatchController extends Controller
         return view('admin.batch.edit-batch-tutor',compact('batch','tutor','branches','employees','departments'));
      
     }
-    
+    public function deleteTutor($id)
+    {
+        $tutor = Tutor::findOrFail($id);
+
+        $tutor->delete();
+
+        Alert::success('Success', 'Tutor deleted successfully');
+
+        return back();
+    }
     public function updateTutors(Request $request,$id)
     {
         $tutor  =  Tutor::find($id);

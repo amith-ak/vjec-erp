@@ -41,267 +41,301 @@
 
     <div class="row">
         <!-- Tutor Details -->
-        <div class="col-md-7">
+        <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="card-title mb-0">Tutor Details</h5>
+                    <h5 class="card-title mb-0">
+                        <b>Tutor Details</b>
+                        <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas"
+                            data-bs-target="#assignstaffCanvas">
+                            Assign Staff
+                        </a>
+                    </h5>
+                    <!-- Offcanvas start -->
+                    <div class="offcanvas offcanvas-end" id="assignstaffCanvas" tabindex="-1">
+                        <div class="offcanvas-header border-bottom">
+                            <h5 class="offcanvas-title">Assign Staff</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                        </div>
+
+                        <div class="offcanvas-body">
+                            <form class="pt-0" method="POST"
+                                action="{{ route('batch-tutor.store',$batch->id) }}" enctype="multipart/form-data">
+                                @csrf
+
+                                @if ($errors->any())
+                                <div class="alert alert-warning">
+                                    <ul>
+                                        @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                                @endif
+
+                                <!-- Course Dropdown -->
+                                <div class="mb-3">
+                                    <label for="course" class="form-label">Course</label>
+                                    <select id="course" class="select2 form-select" name="course">
+                                        <option value="">--Select Course--  </option>
+                                        <option value="bTech" {{ old('course') == "bTech" ? 'selected' : '' }}>B.Tech
+                                        </option>
+                                        <option value="mTech" {{ old('course') == "mTech" ? 'selected' : '' }}>M.Tech
+                                        </option>
+                                        <option value="mba" {{ old('course') == "mba" ? 'selected' : '' }}>MBA</option>
+                                    </select>
+                                </div>
+
+                                <!-- Staff Dropdown -->
+                                <div class="mb-3">
+                                    <label for="employee_id" class="form-label">Staff</label>
+                                    <select id="employee_id" class="select2 form-select" name="employee_id">
+                                        <option value="">--Select Staff--</option>
+                                        @foreach ($employees as $employee)
+                                        @unless(App\Models\Tutor::where('employee_id', $employee->id)->exists())
+                                        <option value="{{ $employee->id }}"
+                                            {{ old('employee_id') == $employee->id ? 'selected' : '' }}>
+                                            {{ $employee->prefix }}{{ $employee->firstName }}
+                                            {{ $employee->middleName }}
+                                            {{ $employee->lastName }}
+                                        </option>
+                                        @endunless
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Branch Dropdown -->
+                                <div class="mb-3">
+                                    <label for="branch_id" class="form-label">Branch</label>
+                                    <select id="branch_id" class="select2 form-select" name="branch_id">
+                                        <option value="">--Select Branch--</option>
+                                        @foreach ($branches as $branch)
+                                        <option value="{{ $branch->id }}"
+                                            {{ old('branch_id') == $branch->id ? 'selected' : '' }}>
+                                            {{ $branch->title }}
+                                        </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="department_id" class="form-label">Department</label>
+                                    <select id="department_id" class="select2 form-select" name="department_id">
+                                        <option value="">--Select Department--</option>
+                                        @foreach ($departments as $department)
+                                        <option value="{{ $department->id }}"
+                                            {{ old('department_id') == $department->id ? 'selected' : '' }}>
+                                            {{ $department->title }}
+                                        </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Semester Dropdown -->
+                                <div class="mb-3">
+                                    <label for="semester" class="form-label">Semester</label>
+                                    <select id="semester" class="select2 form-select" name="semester">
+                                        <option value="">--Select Semester--</option>
+                                        @for ($i = 1; $i <= 8; $i++) <option value="{{ $i }}"
+                                            {{ old('semester') == $i ? 'selected' : '' }}>
+                                            Semester {{ $i }}
+                                            </option>
+                                            @endfor
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="startDate" class="form-label">From Date<span
+                                            class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="startDate" name="startDate"
+                                        value="{{old('startDate')}}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select id="tutorStatus" class="select2 form-select" name="status"
+                                        onchange="toggleDiv()">
+                                        <option value="ongoing" {{ old('status') == "ongoing" ? 'selected' : '' }}>
+                                            Ongoing
+                                        </option>
+                                        <option value="completed" {{ old('status') == "completed" ? 'selected' : '' }}>
+                                            Completed
+                                        </option>
+
+                                    </select>
+                                </div>
+                                <div class="mb-3" id="toDateDiv" style="display:none;">
+                                    <label for="endDate" class="form-label">To Date<span
+                                            class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="endDate" name="endDate"
+                                        value="{{old('endDate')}}">
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button class="btn btn-primary" type="submit">ASSIGN</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Offcanvas end -->
                 </div>
                 <div class="card-body">
                     <div class="row">
-                    <div class="col-xl-12">
-                 
-                 <div class="nav-align-top nav-tabs-shadow mb-4">
-                   <ul class="nav nav-tabs" role="tablist">
-                     <li class="nav-item" style="padding-left: 26px;">
-                       <button
-                         type="button"
-                         class="nav-link active"
-                         role="tab"
-                         data-bs-toggle="tab"
-                         data-bs-target="#navs-top-home"
-                         aria-controls="navs-top-home"
-                         aria-selected="true">
-                         Current
-                       </button>
-                     </li>
-                     <li class="nav-item">
-                       <button
-                         type="button"
-                         class="nav-link"
-                         role="tab"
-                         data-bs-toggle="tab"
-                         data-bs-target="#navs-top-profile"
-                         aria-controls="navs-top-profile"
-                         aria-selected="false">
-                         Previous
-                       </button>
-                     </li>
-                    
-                   </ul>
-                   <div class="tab-content">
-                     <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
-                       <div class="table-responsive">
-                           <table class="table table-bordered">
-                               <thead>
-                                   <th>#</th>
-                                   <th>Staff</th>
-                                   <th>Branch / Department</th>
-                                   <th>Contact Details</th>
-                                   <th>Duration</th>
-                                   <th>Status</th>
-                                   <th>Action</th>
-                               </thead>
-                               @foreach($tutors as $key=>$tutor)
-                               <tr>
-                                   <td>{{$key+1}}</td>
-                                   <td>
-                                   {{$tutor->viewEmployee->prefix}}{{$tutor->viewEmployee->firstName}}&nbsp;{{$tutor->viewEmployee->middleName}}&nbsp;{{$tutor->viewEmployee->lastName}}
-                                   </td>
-                                   <td>
-                                   {{$tutor->viewBranch->code}} / {{$tutor->viewDepartment->title}}
-                                   </td>
-                                   <td>
-                                   {{$tutor->viewEmployee->phone}} /  {{$tutor->viewEmployee->email}}
-                                   </td>
-                                   <td>
-                                       {{$tutor->fromDate}} - @if($tutor->status != "ongoing") {{$tutor->fromDate}} @else <strong>
-                                           Continuing
-                                           
-                                       </strong> @endif
-                                   </td>
-                                   <td>
-                                   <span class="badge bg-success">Ongoing</span>
-                                   </td>
-                                   <td>
-                                       <a href="{{url('admin/batch/tutor/edit/'.$tutor->id)}}" ><i class="icon-base ti tabler-edit"></i></a> 
-                                       <a href="{{url('admin/batch/tutor/delete/'.$tutor->id)}}" ><i class="icon-base ti tabler-trash"></i></a>                                
-                                   </td>
-                               </tr>
-                               @endforeach
-                           </table> 
-                       </div>
-                     </div>
-                     <div class="tab-pane fade" id="navs-top-profile" role="tabpanel">
-                       <div class="table-responsive">
-                           <table class="table table-bordered">
-                               <thead>
-                                   <th>#</th>
-                                   <th>Staff</th>
-                                   <th>Branch / Department</th>
-                                   <th>Contact Details</th>
-                                   <th>Duration</th>
-                                   <th>Status</th>
-                                   <th>Action</th>
-                               </thead>
-                               @foreach($prev_tutors as $key=>$prev_tutor)
-                               <tr>
-                                   <td>{{$key+1}}</td>
-                                   <td>
-                                   {{$prev_tutor->viewEmployee->prefix}}{{$prev_tutor->viewEmployee->firstName}}&nbsp;{{$prev_tutor->viewEmployee->middleName}}&nbsp;{{$prev_tutor->viewEmployee->lastName}}
-                                   </td>
-                                   <td>
-                                   {{$prev_tutor->viewBranch->code}} / {{$prev_tutor->viewDepartment->title}}
-                                   </td>
-                                   <td>
-                                   {{$prev_tutor->viewEmployee->phone}} /  {{$prev_tutor->viewEmployee->email}}
-                                   </td>
-                                   <td>
-                                   {{ Carbon\Carbon::parse($prev_tutor->fromDate)->toDateString() }} - 
-                                    @if($prev_tutor->status != "ongoing") 
-                                        {{ Carbon\Carbon::parse($prev_tutor->toDate)->toDateString() }} 
-                                    @else 
-                                        <strong>Ongoing</strong> 
-                                    @endif
-                                   </td>
-                                   <td>
+                        <div class="col-xl-12">
 
-                                      
-                                       <span class="badge bg-danger">Completed</span>
-                                   </td>
-                                   <td>
-                                       <a href="{{url('admin/batch/tutor/edit/'.$prev_tutor->id)}}" ><i class="fa fa-edit"></i></a> 
-                                       <a href="{{url('admin/batch/tutor/delete/'.$prev_tutor->id)}}" ><i class="fa fa-trash"></i></a>                                
-                                   </td>
-                               </tr>
-                               @endforeach
-                           </table> 
-                       </div>
-                     </div>
-                    
-                   </div>
-                 </div>
-               </div>
-                    </div>
-               
-                    
-                </div>
-            </div>
-        </div>
+                            <div class="nav-align-top nav-tabs-shadow mb-4">
+                                <ul class="nav nav-tabs" role="tablist">
+                                    <li class="nav-item" style="padding-left: 26px;">
+                                        <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
+                                            data-bs-target="#navs-top-home" aria-controls="navs-top-home"
+                                            aria-selected="true">
+                                            Current
+                                        </button>
+                                    </li>
+                                    <li class="nav-item">
+                                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                                            data-bs-target="#navs-top-profile" aria-controls="navs-top-profile"
+                                            aria-selected="false">
+                                            Previous
+                                        </button>
+                                    </li>
 
-        <!-- Assign Staff -->
-        <div class="col-md-5">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Assign Staff</h5>
-                </div>
-                <div class="card-body">
-                    <form class="form-control" method="POST" action="{{ route('batch-tutor.store',$batch->id) }}" enctype="multipart/form-data">
-                        @csrf
-
-                        @if ($errors->any())
-                            <div class="alert alert-warning">
-                                <ul>
-                                    @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
                                 </ul>
+                                <div class="tab-content">
+                                    <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <th>#</th>
+                                                    <th>Staff</th>
+                                                    <th>Branch / Department</th>
+                                                    <th>Contact Details</th>
+                                                    <th>Duration</th>
+                                                    <th>Status</th>
+                                                    <th>Action</th>
+                                                </thead>
+                                                @foreach($tutors as $key=>$tutor)
+                                                <tr>
+                                                    <td>{{$key+1}}</td>
+                                                    <td>
+                                                        {{$tutor->viewEmployee->prefix}}{{$tutor->viewEmployee->firstName}}&nbsp;{{$tutor->viewEmployee->middleName}}&nbsp;{{$tutor->viewEmployee->lastName}}
+                                                    </td>
+                                                    <td>
+                                                        {{$tutor->viewBranch->code}} / {{$tutor->viewDepartment->title}}
+                                                    </td>
+                                                    <td>
+                                                        {{$tutor->viewEmployee->phone}} /
+                                                        {{$tutor->viewEmployee->email}}
+                                                    </td>
+                                                    <td>
+                                                        {{$tutor->fromDate}} - @if($tutor->status != "ongoing")
+                                                        {{$tutor->fromDate}} @else <strong>
+                                                            Continuing
+
+                                                        </strong> @endif
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-success">Ongoing</span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="{{url('admin/batch/tutor/edit/'.$tutor->id)}}"><i
+                                                                class="icon-base ti tabler-edit"></i></a>
+                                                        <form action="{{ route('batch-tutor.delete', $tutor->id) }}"
+                                                            method="POST" style="display:inline">
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button type="submit" class="btn btn-link p-0"
+                                                                onclick="return confirm('Are you sure you want to delete this tutor?')">
+                                                                <i class="icon-base ti tabler-trash text-danger"></i>
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                                @endforeach
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="navs-top-profile" role="tabpanel">
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <th>#</th>
+                                                    <th>Staff</th>
+                                                    <th>Branch / Department</th>
+                                                    <th>Contact Details</th>
+                                                    <th>Duration</th>
+                                                    <th>Status</th>
+                                                    <th>Action</th>
+                                                </thead>
+                                                @foreach($prev_tutors as $key=>$prev_tutor)
+                                                <tr>
+                                                    <td>{{$key+1}}</td>
+                                                    <td>
+                                                        {{$prev_tutor->viewEmployee->prefix}}{{$prev_tutor->viewEmployee->firstName}}&nbsp;{{$prev_tutor->viewEmployee->middleName}}&nbsp;{{$prev_tutor->viewEmployee->lastName}}
+                                                    </td>
+                                                    <td>
+                                                        {{$prev_tutor->viewBranch->code}} /
+                                                        {{$prev_tutor->viewDepartment->title}}
+                                                    </td>
+                                                    <td>
+                                                        {{$prev_tutor->viewEmployee->phone}} /
+                                                        {{$prev_tutor->viewEmployee->email}}
+                                                    </td>
+                                                    <td>
+                                                        {{ Carbon\Carbon::parse($prev_tutor->fromDate)->toDateString() }}
+                                                        -
+                                                        @if($prev_tutor->status != "ongoing")
+                                                        {{ Carbon\Carbon::parse($prev_tutor->toDate)->toDateString() }}
+                                                        @else
+                                                        <strong>Ongoing</strong>
+                                                        @endif
+                                                    </td>
+                                                    <td>
+
+
+                                                        <span class="badge bg-danger">Completed</span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="{{url('admin/batch/tutor/edit/'.$prev_tutor->id)}}"><i
+                                                                class="fa fa-edit"></i></a>
+                                                        <a href="{{url('admin/batch/tutor/delete/'.$prev_tutor->id)}}"><i
+                                                                class="fa fa-trash"></i></a>
+                                                    </td>
+                                                </tr>
+                                                @endforeach
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                </div>
                             </div>
-                        @endif
+                        </div>
+                    </div>
 
-                        <!-- Course Dropdown -->
-                        <div class="mb-3">
-                            <label for="course" class="form-label">Course</label>
-                            <select id="course" class="select2 form-select" name="course">
-                                <option value="bTech" {{ old('course') == "bTech" ? 'selected' : '' }}>B.Tech</option>
-                                <option value="mTech" {{ old('course') == "mTech" ? 'selected' : '' }}>M.Tech</option>
-                                <option value="mba" {{ old('course') == "mba" ? 'selected' : '' }}>MBA</option>
-                            </select>
-                        </div>
 
-                        <!-- Staff Dropdown -->
-                        <div class="mb-3">
-                            <label for="employee_id" class="form-label">Staff</label>
-                            <select id="employee_id" class="select2 form-select" name="employee_id">
-                                @foreach ($employees as $employee)
-                                    @unless(App\Models\Tutor::where('employee_id', $employee->id)->exists())
-                                        <option value="{{ $employee->id }}" {{ old('employee_id') == $employee->id ? 'selected' : '' }}>
-                                            {{ $employee->prefix }}{{ $employee->firstName }} {{ $employee->middleName }} {{ $employee->lastName }}
-                                        </option>
-                                    @endunless
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Branch Dropdown -->
-                        <div class="mb-3">
-                            <label for="branch_id" class="form-label">Branch</label>
-                            <select id="branch_id" class="select2 form-select" name="branch_id">
-                                @foreach ($branches as $branch)
-                                    <option value="{{ $branch->id }}" {{ old('branch_id') == $branch->id ? 'selected' : '' }}>
-                                        {{ $branch->title }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="department_id" class="form-label">Department</label>
-                            <select id="department_id" class="select2 form-select" name="department_id">
-                                @foreach ($departments as $department)
-                                    <option value="{{ $department->id }}" {{ old('department_id') == $department->id ? 'selected' : '' }}>
-                                        {{ $department->title }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Semester Dropdown -->
-                        <div class="mb-3">
-                            <label for="semester" class="form-label">Semester</label>
-                            <select id="semester" class="select2 form-select" name="semester">
-                                @for ($i = 1; $i <= 8; $i++)
-                                    <option value="{{ $i }}" {{ old('semester') == $i ? 'selected' : '' }}>
-                                        Semester {{ $i }}
-                                    </option>
-                                @endfor
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="startDate" class="form-label">From Date<span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="startDate" name="startDate" value="{{old('startDate')}}">
-                        </div>
-                        <div class="mb-3">
-                            <label for="status" class="form-label">Status</label>
-                            <select id="tutorStatus" class="select2 form-select" name="status" onchange="toggleDiv()">                             
-                                <option value="ongoing" {{ old('status') == "ongoing" ? 'selected' : '' }}>
-                                    Ongoing 
-                                </option>
-                                <option value="completed" {{ old('status') == "completed" ? 'selected' : '' }}>
-                                    Completed 
-                                </option>
-                               
-                            </select>
-                        </div>
-                        <div class="mb-3" id="toDateDiv" style="display:none;">
-                            <label for="endDate" class="form-label">To Date<span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="endDate" name="endDate" value="{{old('endDate')}}">
-                        </div>
-
-                        <!-- Submit Button -->
-                        <button class="btn btn-primary" type="submit">ASSIGN</button> 
-                    </form>
                 </div>
             </div>
         </div>
+
+
     </div>
 </div>
 @endsection
 
 @section('custom-scripts')
 <script>
-    $(document).ready(function() {
-        $('.select2').select2();
-    });
+$(document).ready(function() {
+    $('.select2').select2();
+});
 </script>
 <script>
-        function toggleDiv() {
-            var selectedValue = document.getElementById("tutorStatus").value;
-            var div = document.getElementById("toDateDiv");
+function toggleDiv() {
+    var selectedValue = document.getElementById("tutorStatus").value;
+    var div = document.getElementById("toDateDiv");
 
-            if (selectedValue === "completed") {
-                div.style.display = "block"; // Show div
-            } else {
-                div.style.display = "none"; // Hide div
-            }
-        }
-    </script>
+    if (selectedValue === "completed") {
+        div.style.display = "block"; // Show div
+    } else {
+        div.style.display = "none"; // Hide div
+    }
+}
+</script>
 @endsection
