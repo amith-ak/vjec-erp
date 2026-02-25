@@ -25,6 +25,7 @@ class BatchBranchController extends Controller
     }
     public function store(Request $request)
     {
+        
         $request->validate([
             'academic_batch_id' => ['required', 'exists:academic_batches,id'],
             'branch_id' => ['required', 'exists:branches,id'],
