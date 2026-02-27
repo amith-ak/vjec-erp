@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('code');
             $table->string('title');
             $table->string('abbreviation')->nullable();
+            $table->string('slot')->nullable();
 
             // Foreign Keys
             $table->foreignId('scheme_id')

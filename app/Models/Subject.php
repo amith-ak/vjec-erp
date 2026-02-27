@@ -10,6 +10,7 @@ class Subject extends Model
         'code',
         'title',
         'abbreviation',
+        'slot',
         'scheme_id',
         'subject_types_id',
         'subject_category_id',
@@ -41,6 +42,11 @@ class Subject extends Model
     public function subjectCategory()
     {
         return $this->belongsTo(SubjectCategory::class, 'subject_category_id');
+    }
+
+    public function modules()
+    {
+        return $this->hasMany(SubjectModule::class);
     }
 
     /*

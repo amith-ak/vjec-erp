@@ -49,7 +49,7 @@ use App\Http\Controllers\Public\VacancyController;
 use App\Models\Candidate;
 use App\Models\EmployeeLeaveApprover;
 use App\Http\Controllers\BiometricPushController;
-use App\Http\Controllers\ESSLController;
+// use App\Http\Controllers\ESSLController;
 use App\Http\Controllers\Admin\SalaryAttendanceController;
 use App\Http\Controllers\Employee\AdmissionManagementController;
 use App\Http\Controllers\Employee\AttendanceController;
@@ -61,6 +61,7 @@ use App\Http\Controllers\Admin\BatchBranchSemesterController;
 use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
 use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
 use App\Http\Controllers\Admin\Subjects\SubjectController;
+use App\Http\Controllers\Admin\Subjects\SubjectModuleController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -105,8 +106,8 @@ Route::post('admission/enquiry', [AdmissionController::class, 'storeStep1'])->na
 Route::get('admission/step1/success/{id}', [AdmissionController::class, 'step1Success'])->name('step1.success');
 
 
-Route::match(['GET', 'POST'], '/iclock/cdata', [ESSLController::class, 'handlePush']);
-Route::any('/iclock/cdata', [BiometricPushController::class, 'handle']);
+// Route::match(['GET', 'POST'], '/iclock/cdata', [ESSLController::class, 'handlePush']);
+// Route::any('/iclock/cdata', [BiometricPushController::class, 'handle']);
 
 
 
@@ -459,6 +460,15 @@ Route::middleware(['web'])->group(function () {
             Route::get('/compsensatoryRequest/single/{id}', [App\Http\Controllers\Employee\LeaveManagementController::class, 'singleCompOffs'])->name('compo-off.single');
             Route::post('/compsensatoryRequest/toggle/{id}', [App\Http\Controllers\Employee\LeaveManagementController::class, 'changeCompStatus'])->name('compOff.toggle');
             Route::post('/compsensatoryRequest/reject/{id}', [App\Http\Controllers\Employee\LeaveManagementController::class, 'storerejectCompOff'])->name('compOff-Request.reject');
+            
+           Route::resource('degree-semesters', DegreeSemesterController::class);
+           Route::post('degree-semesters/toggle-status',[DegreeSemesterController::class, 'toggleStatus'])->name('degree-semesters.toggle-status');
+           Route::resource('subject-types', SubjectTypeController::class)->names('admin.subject-types');
+           Route::resource('subject-categories', SubjectCategoryController::class)->names('admin.subject-categories');
+           Route::resource('subjects', SubjectController::class);
+           Route::post('subjects/toggle-status', [SubjectController::class,'toggleStatus'])->name('subjects.toggleStatus');
+           Route::resource('subjects.modules',SubjectModuleController::class)->names('subject-modules');
+           
 
 
             //employees compensatory leave request for approval
