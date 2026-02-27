@@ -59,8 +59,8 @@
                         </div>
 
                         <div class="offcanvas-body">
-                            <form class="pt-0" method="POST"
-                                action="{{ route('batch-tutor.store',$batch->id) }}" enctype="multipart/form-data">
+                            <form class="pt-0" method="POST" action="{{ route('batch-tutor.store',$batch->id) }}"
+                                enctype="multipart/form-data">
                                 @csrf
 
                                 @if ($errors->any())
@@ -76,8 +76,8 @@
                                 <!-- Course Dropdown -->
                                 <div class="mb-3">
                                     <label for="course" class="form-label">Course</label>
-                                    <select id="course" class="select2 form-select" name="course">
-                                        <option value="">--Select Course--  </option>
+                                    <select id="course" class="select2 form-select" name="course"   required>
+                                        <option value="">--Select Course-- </option>
                                         <option value="bTech" {{ old('course') == "bTech" ? 'selected' : '' }}>B.Tech
                                         </option>
                                         <option value="mTech" {{ old('course') == "mTech" ? 'selected' : '' }}>M.Tech
@@ -89,7 +89,7 @@
                                 <!-- Staff Dropdown -->
                                 <div class="mb-3">
                                     <label for="employee_id" class="form-label">Staff</label>
-                                    <select id="employee_id" class="select2 form-select" name="employee_id">
+                                    <select id="employee_id" class="select2 form-select" name="employee_id" required>
                                         <option value="">--Select Staff--</option>
                                         @foreach ($employees as $employee)
                                         @unless(App\Models\Tutor::where('employee_id', $employee->id)->exists())
@@ -107,7 +107,7 @@
                                 <!-- Branch Dropdown -->
                                 <div class="mb-3">
                                     <label for="branch_id" class="form-label">Branch</label>
-                                    <select id="branch_id" class="select2 form-select" name="branch_id">
+                                    <select id="branch_id" class="select2 form-select" name="branch_id" required>
                                         <option value="">--Select Branch--</option>
                                         @foreach ($branches as $branch)
                                         <option value="{{ $branch->id }}"
@@ -119,7 +119,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="department_id" class="form-label">Department</label>
-                                    <select id="department_id" class="select2 form-select" name="department_id">
+                                    <select id="department_id" class="select2 form-select" name="department_id" required>
                                         <option value="">--Select Department--</option>
                                         @foreach ($departments as $department)
                                         <option value="{{ $department->id }}"
@@ -133,7 +133,7 @@
                                 <!-- Semester Dropdown -->
                                 <div class="mb-3">
                                     <label for="semester" class="form-label">Semester</label>
-                                    <select id="semester" class="select2 form-select" name="semester">
+                                    <select id="semester" class="select2 form-select" name="semester" required>
                                         <option value="">--Select Semester--</option>
                                         @for ($i = 1; $i <= 8; $i++) <option value="{{ $i }}"
                                             {{ old('semester') == $i ? 'selected' : '' }}>
@@ -146,7 +146,7 @@
                                     <label for="startDate" class="form-label">From Date<span
                                             class="text-danger">*</span></label>
                                     <input type="date" class="form-control" id="startDate" name="startDate"
-                                        value="{{old('startDate')}}">
+                                        value="{{old('startDate')}}" required>
                                 </div>
                                 <div class="mb-3">
                                     <label for="status" class="form-label">Status</label>
@@ -165,11 +165,17 @@
                                     <label for="endDate" class="form-label">To Date<span
                                             class="text-danger">*</span></label>
                                     <input type="date" class="form-control" id="endDate" name="endDate"
-                                        value="{{old('endDate')}}">
+                                        value="{{old('endDate')}}" required>
                                 </div>
 
                                 <!-- Submit Button -->
-                                <button class="btn btn-primary" type="submit">ASSIGN</button>
+
+                                <div class="col-sm-12 d-flex justify-content-end">
+                                    <button type="button" data-bs-dismiss="offcanvas"
+                                        class="btn btn-secondary ">Cancel</button>
+                                    <button class="btn btn-primary ms-2" type="submit">ASSIGN</button>
+
+                                </div>
                             </form>
                         </div>
                     </div>
