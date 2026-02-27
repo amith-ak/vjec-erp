@@ -137,7 +137,7 @@
             <h6 class="mb-0">Existing Semesters</h6>
         </div>
         <div class="card-body p-0">
-            <table class="table table-bordered mb-0">
+            <table class="table table-bordered mb-0 table-responsive">
                 <thead>
                     <tr>
                         <th>#</th>

@@ -122,11 +122,10 @@ class BatchController extends Controller
     public function storeassignedBranch(Request $request, $id)
     {
         $batch = AcademicBatch::findOrFail($id);
-
         $request->validate([
             'branchId' => 'required|array',
             'branchId.*' => 'exists:branches,id',
-            'division' => 'required|string|max:255',
+            'division' => 'required|alpha|max:255',
             'sanctionedCount' => 'required|integer|min:1',
         ]);
 
@@ -304,7 +303,16 @@ class BatchController extends Controller
         return view('admin.batch.edit-batch-tutor',compact('batch','tutor','branches','employees','departments'));
      
     }
-    
+    public function deleteTutor($id)
+    {
+        $tutor = Tutor::findOrFail($id);
+
+        $tutor->delete();
+
+        Alert::success('Success', 'Tutor deleted successfully');
+
+        return back();
+    }
     public function updateTutors(Request $request,$id)
     {
         $tutor  =  Tutor::find($id);
