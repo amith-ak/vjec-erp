@@ -25,6 +25,7 @@ return new class () extends Migration {
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->foreignId('rack_id')->nullable()->constrained()->onDelete('set null');
             $table->string('model_no')->nullable();
+            $table->foreignId('bin_id')->nullable();
             $table->timestamps();
         });
     }

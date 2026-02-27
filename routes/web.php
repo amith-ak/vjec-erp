@@ -532,6 +532,9 @@ Route::middleware(['web'])->group(function () {
             Route::post('/stock/items/store-ajax', [App\Http\Controllers\Employee\PurchaseController::class, 'storeItemAjax'])->name('items.store.ajax');
             Route::resource('/stock/assignments', App\Http\Controllers\Employee\ItemAssignmentController::class);
 
+            Route::resource('/stock/items', App\Http\Controllers\Employee\ItemController::class);
+            Route::patch('items/{id}/toggle-status', [App\Http\Controllers\Employee\ItemController::class, 'toggleStatus'])->name('items.toggle-status');
+            
             // Material Request & Purchase Request
             Route::resource('material-requests', App\Http\Controllers\Employee\MaterialRequestController::class);
             Route::resource('purchase-requests', App\Http\Controllers\Employee\PurchaseRequestController::class);

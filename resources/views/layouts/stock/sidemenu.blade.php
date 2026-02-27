@@ -185,6 +185,16 @@
             </a>
         </li>
 
+       <li class="menu-item">
+            <a href="{{ route('items.index') }}" class="menu-link">
+                <i class="fa fa-clipboard-list" aria-hidden="true"></i>
+                &nbsp;
+                <div data-i18n="Item" style="color: #121212!important;">
+                    <strong style="color: #121212!important;">Items</strong>
+                </div>
+            </a>
+        </li>
+
 
 
     </ul>
