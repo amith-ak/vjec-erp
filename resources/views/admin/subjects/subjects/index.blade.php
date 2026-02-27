@@ -13,6 +13,9 @@
 .switch-toggle-slider {
     pointer-events: none !important;
 }
+.swal-btn {
+    min-width: 140px;
+}
 </style>
 
 <div class="container-xxl flex-grow-1 container-p-y">
@@ -32,12 +35,20 @@
                 </li>
             </ol>
         </nav>
-
-        <a href="{{ route('subjects.create') }}" class="btn btn-primary btn-sm">
-            <i class="icon-base ti tabler-plus me-1"></i>
-            Add New
+        <a href="{{ route('subjects.index') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="icon-base ti tabler-chevron-left me-1"></i> Back
         </a>
+        
     </div>
+
+    <div class="row">
+        <div class="col-md-12 m-1 ">
+            <a class="btn btn-info" href="{{route('subjects.create')}}" style="float:right;"> Add New </a>
+        </div>
+    </div>
+    {{-- @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif --}}
 
     {{-- DataTable --}}
     <div class="card">
@@ -51,7 +62,7 @@
                             <th>Title</th>
                             <th>Scheme</th>
                             <th>Type</th>
-                            <th>Category</th>
+                            {{-- <th>Category</th> --}}
                             <th>Credit</th>
                             <th>Status</th>
                             <th>Action</th>
@@ -91,7 +102,7 @@ $(document).ready(function() {
             { data: 'title' },
             { data: 'scheme' },
             { data: 'type' },
-            { data: 'category' },
+            // { data: 'category' },
             { data: 'credit' },
             { data: 'status_toggle', orderable:false, searchable:false },
             { data: 'action', orderable:false, searchable:false },
@@ -146,6 +157,36 @@ document.addEventListener('change', function(e) {
         alert('Status not saved in database');
     })
     .finally(() => toggle.disabled = false);
+
+});
+
+/* SweetAlert Delete Confirmation */
+document.addEventListener('click', function (e) {
+
+    if (!e.target.classList.contains('btn-delete')) return;
+
+    const button = e.target;
+    const form = button.closest('.delete-form');
+
+    Swal.fire({
+        title: 'Are you sure?',
+        text: 'Deleting this subject will also delete all related modules and sub-modules. This action cannot be undone.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Confirm',
+        cancelButtonText: 'Cancel',
+        reverseButtons: true,
+
+        buttonsStyling: false,
+        customClass: {
+            confirmButton: 'btn btn-danger swal-btn',
+            cancelButton: 'btn btn-secondary me-2 swal-btn'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
+    });
 
 });
 </script>
