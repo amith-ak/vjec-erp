@@ -42,7 +42,21 @@
             <form action="{{ route('scheme.update', $scheme) }}" method="POST">
                 @csrf
                 @method('PUT')
-
+                
+                <div class="mb-3">
+                    <label for="degree_id" class="form-label">Degree<span class="text-danger">*</span></label>
+                    <select name="degree_id" id="degree_id" class="form-select" required>
+                        <option value="">-- Select Degree --</option>
+                        @foreach($degrees as $degree)
+                            <option value="{{ $degree->id }}" {{ old('degree_id', $scheme->degree_id) == $degree->id ? 'selected' : '' }}>
+                                {{ $degree->title }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('degree_id')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
+                </div>
                 <div class="mb-3">
                     <label class="form-label">Title</label>
                     <input type="text" class="form-control" name="title" value="{{ old('title', $scheme->title) }}">
@@ -50,13 +64,16 @@
 
                 <div class="mb-4">
                     <label class="form-label">Effective Year</label>
-                    <input type="text" class="form-control" name="effectiveYear"
+                    <input type="number" class="form-control" name="effectiveYear"
                         value="{{ old('effectiveYear', $scheme->effectiveYear) }}">
+                    @error('effectiveYear')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
 
-                    <button type="submit" class="btn btn-primary me-2">UPDATE</button>
                     <a href="{{ route('scheme.index') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary me-2">UPDATE</button>
                 </div>
             </form>
 

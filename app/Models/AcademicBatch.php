@@ -33,7 +33,7 @@ class AcademicBatch extends Model
      */
     public function scheme()
     {
-        return $this->belongsTo(Scheme::class);
+        return $this->belongsTo(Scheme::class, 'scheme_id');
     }
      public function batchBranches()
     {

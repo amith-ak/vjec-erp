@@ -3,7 +3,7 @@
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="row mb-3">
         <div class="col-md-8">
-           <nav aria-label="breadcrumb">
+            <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item">
                         <a href="{{ url('admin/configurations') }}">
@@ -31,65 +31,148 @@
             <h5 class="card-title mb-0">Edit Batch</h5>
         </div>
         <div class="card-body">
-            <form action="{{ route('batches.update',$batch->id) }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('batches.update', $batch->id) }}" method="POST" class="pt-0">
                 @csrf
-                <input name="_method" type="hidden" value="PUT">
+                @method('PUT')
+
                 @if ($errors->any())
-                <div class="alert alert-warning" role="alert">
-                    <ul>
+                <div class="alert alert-warning">
+                    <ul class="mb-0">
                         @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                         @endforeach
                     </ul>
                 </div>
                 @endif
-                <div class="mb-3">
-                    <label class="form-label">Scheme <span class="text-danger">*</span>
-                    </label>
 
-                    <select name="scheme_id" class="form-select" required>
-                        <option value="">-- Select Scheme --</option>
-
-                        @foreach($schemes as $scheme)
-                        <option value="{{ $scheme->id }}"
-                            {{ old('scheme_id', $batch->scheme_id ?? '') == $scheme->id ? 'selected' : '' }}>
-                            {{ $scheme->title }}
+                {{-- Degree --}}
+                <div class="mb-3"> <label class="form-label"> Degree <span class="text-danger">*</span> </label>
+                    <select name="degree_id" id="degree_id" class="form-select select2Basic" required>
+                        <option value="">-- Select Degree --</option>
+                        @foreach($degrees as $degree)
+                        <option value="{{ $degree->id }}"
+                            {{ old('degree_id', $batch->scheme->degree_id) == $degree->id ? 'selected' : '' }}>
+                            {{ $degree->title }}
                         </option>
                         @endforeach
                     </select>
                 </div>
 
+                {{-- Scheme --}}
                 <div class="mb-3">
-                    <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="title" name="title" value="{{$batch->title}}" >
+                    <label class="form-label">
+                        Scheme <span class="text-danger">*</span>
+                    </label>
+                    <select name="scheme_id" id="scheme_id" class="form-select select2Basic" required>
+                        <option value="">-- Select Scheme --</option>
+                    </select>
                 </div>
 
+                {{-- Title --}}
+                <div class="mb-3">
+                    <label class="form-label">
+                        Title <span class="text-danger">*</span>
+                    </label>
+
+                    <input type="text" class="form-control" name="title" value="{{ old('title', $batch->title) }}"
+                        required>
+                </div>
+                {{-- Dates --}}
                 <div class="row mb-4">
                     <div class="col-md-6">
-                        <label for="startDate" class="form-label">
+                        <label class="form-label">
                             Start Date <span class="text-danger">*</span>
                         </label>
-                        <input type="date" class="form-control" id="startDate" name="startDate"
-                            value="{{ old('startDate', optional($batch->startDate)->format('Y-m-d')) }}">
+
+                        <input type="date" class="form-control" name="startDate"
+                            value="{{ old('startDate', \Carbon\Carbon::parse($batch->startDate)->format('Y-m-d')) }}">
                     </div>
 
                     <div class="col-md-6">
-                        <label for="endDate" class="form-label">
+                        <label class="form-label">
                             End Date <span class="text-danger">*</span>
                         </label>
-                        <input type="date" class="form-control" id="endDate" name="endDate"
-                            value="{{ old('endDate', optional($batch->endDate)->format('Y-m-d')) }}">
+
+                        <input type="date" class="form-control" name="endDate"
+                            value="{{ old('endDate', \Carbon\Carbon::parse($batch->endDate)->format('Y-m-d')) }}">
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end gap-2 mt-3">
+                {{-- Actions --}}
+                <div class="d-flex justify-content-end gap-2">
                     <a href="{{ route('batches.index') }}" class="btn btn-secondary">Cancel</a>
                     <button type="submit" class="btn btn-primary">Update</button>
-                    
                 </div>
-
             </form>
         </div>
     </div>
 </div>
 @endsection
+@push('scripts')
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
+<script>
+$(document).ready(function () {
+
+    // Init Degree select2 ONCE
+    $('#degree_id').select2({ width: '100%' });
+
+    const oldDegreeId = "{{ old('degree_id', optional($batch->scheme)->degree_id) }}";
+    const oldSchemeId = "{{ old('scheme_id', $batch->scheme_id) }}";
+
+    // Load schemes on page load
+    if (oldDegreeId) {
+        loadSchemes(oldDegreeId, oldSchemeId);
+    }
+
+    // Degree change
+    $('#degree_id').on('change', function () {
+        loadSchemes($(this).val(), null);
+    });
+
+    function loadSchemes(degreeId, selectedSchemeId) {
+
+        const schemeSelect = $('#scheme_id');
+
+        // 🔥 DESTROY select2 before modifying options
+        if (schemeSelect.hasClass("select2-hidden-accessible")) {
+            schemeSelect.select2('destroy');
+        }
+
+        schemeSelect.empty().append('<option value="">-- Select Scheme --</option>');
+
+        if (!degreeId) {
+            schemeSelect.select2({ width: '100%' });
+            return;
+        }
+
+        $.ajax({
+            url: "{{ route('admin.get.schemes', ':id') }}".replace(':id', degreeId),
+            type: 'GET',
+            success: function (data) {
+
+                $.each(data, function (i, scheme) {
+                    schemeSelect.append(
+                        $('<option>', {
+                            value: scheme.id,
+                            text: scheme.title
+                        })
+                    );
+                });
+
+                // Re-init select2 AFTER options exist
+                schemeSelect.select2({ width: '100%' });
+
+                // Set old scheme
+                if (selectedSchemeId) {
+                    schemeSelect.val(selectedSchemeId).trigger('change');
+                }
+            },
+            error: function () {
+                schemeSelect.append('<option value="">No schemes found</option>');
+                schemeSelect.select2({ width: '100%' });
+            }
+        });
+    }
+});
+</script>
+@endpush

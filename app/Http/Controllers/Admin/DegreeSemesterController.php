@@ -14,12 +14,12 @@ class DegreeSemesterController extends Controller
 {
 
 
-public function index(Request $request)
-{
-   $degreeSemesters = DegreeSemester::with(['degree', 'semester'])->get();
+    public function index(Request $request)
+    {
+    $degreeSemesters = DegreeSemester::with(['degree', 'semester'])->get();
 
-    return view('admin.degreeSemesters.index', compact('degreeSemesters'));
-}
+        return view('admin.degreeSemesters.index', compact('degreeSemesters'));
+    }
 
  
     public function create()

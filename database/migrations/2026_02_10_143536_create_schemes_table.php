@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('schemes', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('degree_id')->constrained('degrees')->onDelete('cascade');
             $table->string('title');
             $table->year('effectiveYear');
             $table->tinyInteger('status');

@@ -17,5 +17,9 @@ class Qualification extends Model
     {
         return $this->hasMany(Job::class, 'qualifications_id', 'id');
     }
+    public function degrees()
+    {
+        return $this->hasMany(Degree::class, 'qualification_id', 'id');
+    }
 
 }

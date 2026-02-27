@@ -1,17 +1,5 @@
 @extends('layouts.admin.app')
 @section('content')
-<style>
-/* .modern-card:hover {
-    transform: translateY(-2px);
-    transition: 0.2s ease;
-} */
-
-/* .modern-card {
-    box-shadow:
-        0 10px 25px rgba(0, 0, 0, 0.2),
-        0 4px 10px rgba(0, 0, 0, 0.2);
-} */
-</style>
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="row mb-3">
         <div class="col-md-12">
@@ -134,28 +122,84 @@
                 </div>
                 <div class="card-body">
                     <table class="table table-bordered table-responsive">
+                        <tr>
+                            <th>#</th>
+                            <th>Branch</th>
+                            <th>Division</th>
+                            <th>Action</th>
+                        </tr>
                         @foreach($batch_branches as $key=>$batch_branch)
                         <tr>
                             <td>{{ $key + 1 }}</td>
-                            <td>{{ $batch_branch->viewBranch->title }} - {{ $batch_branch->division }}</td>
+                            <td>{{ $batch_branch->viewBranch->title }} </td>
+                            <td> {{ $batch_branch->division }}</td>
                             <td>
-                                <a href="url('')"></a>
 
+                                <a class="btn btn-sm btn-primary " data-bs-toggle="collapse"
+                                    href="#collapse{{ $batch_branch->id }}" role="button" aria-expanded="false">
+                                    View
+                                </a>
+                                <input type="hidden" id="updateBranchRoute"
+                                    value="{{ route('batch.branch.update', ':id') }}">
+                                <a href="#" class="btn btn-info btn-sm edit-branch-btn mb-1" data-bs-toggle="modal"
+                                    data-bs-target="#editBranchModal" data-id="{{ $batch_branch->id }}"
+                                    data-division="{{ $batch_branch->division }}"
+                                    data-sanctioned="{{ $batch_branch->sanctionedCount }}">
+                                    <i class="icon-base ti tabler-edit"></i> Edit
+                                </a>
+                                <div class="modal fade" id="editBranchModal" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <form method="POST" id="editBranchForm">
+                                            @csrf
+                                            @method('PUT')
+
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Edit Branch</h5>
+                                                    <button type="button" class="btn-close"
+                                                        data-bs-dismiss="modal"></button>
+                                                </div>
+
+                                                <div class="modal-body">
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Division</label>
+                                                        <input type="text" class="form-control" name="division"
+                                                            id="editDivision" required>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Sanctioned Count</label>
+                                                        <input type="number" class="form-control" name="sanctionedCount"
+                                                            id="editSanctioned" required>
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="modal-footer">
+                                                    <button type="submit" class="btn btn-primary">
+                                                        Update
+                                                    </button>
+                                                    <button type="button" class="btn btn-secondary"
+                                                        data-bs-dismiss="modal">
+                                                        Cancel
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
                                 <a href="{{ url('admin/batch/branch/delete/'.$batch_branch->id) }}"
                                     class="btn btn-sm btn-danger "
                                     onclick="return confirm('Are you sure you want to delete this branch from the batch?')">
                                     <i class="icon-base ti tabler-trash"></i>
                                 </a>
 
-                                <a class="btn btn-sm btn-primary " data-bs-toggle="collapse"
-                                    href="#collapse{{ $batch_branch->id }}" role="button" aria-expanded="false">
-                                    View
-                                </a>
                             </td>
                         </tr>
 
                         <tr class="collapse" id="collapse{{ $batch_branch->id }}">
-                            <td colspan="3">
+                            <td colspan="4">
                                 <div class="card modern-card border-1 rounded-3">
                                     <div class="card-body">
                                         <div class="row align-items-center">
@@ -217,12 +261,6 @@
 <script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
 
 <script>
-// $(document).ready(function() {
-//     $('.select2Basic').select2({
-//         width: '100%',
-//         allowClear: true
-//     })
-// });
 document.addEventListener('click', function(event) {
 
     // all open collapses
@@ -257,11 +295,30 @@ document.addEventListener('DOMContentLoaded', function() {
 
 });
 </script>
-@if ($errors->any())
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    new bootstrap.Offcanvas('#addBranchCanvas').show();
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('.edit-branch-btn').forEach(button => {
+        button.addEventListener('click', function () {
+
+            const id = this.dataset.id;
+            const division = this.dataset.division;
+            const sanctioned = this.dataset.sanctioned;
+
+            // Fill inputs
+            document.getElementById('editDivision').value = division;
+            document.getElementById('editSanctioned').value = sanctioned;
+
+            // Build update URL
+            let route = document.getElementById('updateBranchRoute').value;
+            route = route.replace(':id', id);
+
+            // Set form action
+            document.getElementById('editBranchForm').action = route;
+        });
+    });
+
 });
 </script>
-@endif
+
 @endsection

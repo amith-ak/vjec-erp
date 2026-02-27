@@ -22,4 +22,13 @@ class Degree extends Model
     {
         return $this->hasMany(Branch::class, 'degree_id');
     }
+    public function schemes()
+    {
+        return $this->hasMany(Scheme::class, 'degree_id');
+    }
+    public function qualification()
+    {
+        return $this->belongsTo(Qualification::class, 'qualification_id', 'id');
+    }
+    
 }
