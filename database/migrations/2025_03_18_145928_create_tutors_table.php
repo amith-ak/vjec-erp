@@ -26,6 +26,8 @@ return new class extends Migration
             $table->foreign('employee_id')
                 ->references('id')->on('employees')
                 ->onDelete('cascade'); 
+                
+            $table->string('tutor_type')->nullable();
             $table->date('fromDate')->nullable(); 
             $table->date('toDate')->nullable(); 
             $table->unsignedBigInteger('batchId')->nullable();

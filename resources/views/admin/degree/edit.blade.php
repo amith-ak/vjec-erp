@@ -84,4 +84,13 @@
 @endsection
 
 @section('custom-scripts')
+
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
+<script>
+    $(document).ready(function(){
+            $('#qualification_id').select2({
+        width: '100%'
+    });
+    });
+</script>
 @endsection

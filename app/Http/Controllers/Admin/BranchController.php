@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BatchBranch;
 use App\Models\Branch;
 use App\Models\Degree;
 use Illuminate\Http\Request;
@@ -15,8 +16,8 @@ class BranchController extends Controller
     public function index()
     {
         $branches = Branch::with('degree')->get();
-
-        return view('admin.branch.index', compact('branches'));
+        $degrees = Degree::where('status', 1)->get();
+        return view('admin.branch.index', compact('branches','degrees'));
     }
 
   
@@ -109,13 +110,28 @@ class BranchController extends Controller
             return response()->json(['success' => true]);
         }
   
-        public function destroy($id)
-        {
-            $branch = Branch::findOrFail($id);
-            $branch->delete();
-                Alert::success('Success', 'Branch deleted successfully');
-                return redirect('admin/branches');
-        }
+    public function destroy($id)
+{
+    $branch = Branch::findOrFail($id);
+
+    // Check if any active batch is using this branch
+    $hasActiveBatches = BatchBranch::where('branch_id', $branch->id)
+        ->whereHas('academicBatch', function($query) {
+            $query->where('status', 1); // assuming 'status' marks active/inactive batch
+        })
+        ->exists();
+
+    if ($hasActiveBatches) {
+        Alert::error('Error', 'Cannot delete this branch. Active batches exist.');
+        return redirect('admin/branches');
+    }
+
+    // Safe to delete
+    $branch->delete();
+
+    Alert::success('Success', 'Branch deleted successfully');
+    return redirect('admin/branches');
+}
 
 
 

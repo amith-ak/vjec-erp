@@ -39,4 +39,8 @@ class AcademicBatch extends Model
     {
         return $this->hasMany(BatchBranch::class, 'academic_batch_id');
     }
+    public function degree()
+    {
+        return $this->belongsTo(Degree::class);
+    }
 }

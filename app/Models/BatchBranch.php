@@ -48,6 +48,10 @@ class BatchBranch extends Model
                     ->where('status', 1);
     }
 
+     public function students()
+    {
+        return $this->hasMany(BatchBranchSemester::class, 'batch_branch_id');
+    }
     //  AUTO CASCADE DELETE
     protected static function booted()
     {

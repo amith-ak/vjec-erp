@@ -1,5 +1,19 @@
 @extends('layouts.admin.app')
 @section('content')
+<style>
+.switch {
+    cursor: pointer !important;
+}
+
+.switch-input {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+}
+
+.switch-toggle-slider {
+    pointer-events: none !important;
+}
+</style>
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <nav aria-label="breadcrumb">
@@ -104,11 +118,27 @@
     </div>
 
     <!-- customers List Table -->
+
+
+    @if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    @endif
+
+    @if(session('info'))
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        {{ session('info') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    @endif
     <div class="row">
         <div class="col-xl-12 ">
             <div class="card">
                 <div class="card-body">
                     <div class="card-datatable table-responsive pt-0">
+
                         <table class="datatables-basic table border-top" id="batchTable">
                             <thead>
                                 <tr>
@@ -127,7 +157,6 @@
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $batch->title }}</td>
-                                    <!-- <td> <span class="badge bg-success-label me-1">{{ $batch->scheme->title ?? 'N/A' }}</span></td> -->
                                     <td>
                                         <span class="badge bg-label-primary">
                                             {{ optional($batch->scheme)->title ?? 'N/A' }}
@@ -143,18 +172,39 @@
                                         {{ \Carbon\Carbon::parse($batch->endDate)->format('d-m-Y') }}
                                     </td>
 
+
                                     <td>
-                                        @if($batch->status == 1)
-                                        <span class="badge bg-label-success me-1">Active</span>
-                                        @else
-                                        <span class="badge bg-label-warning me-1">Inactive</span>
-                                        @endif
+                                        <div class="d-inline-flex">
+                                            <label class="switch switch-success gap-2 mb-0">
+                                                <input type="checkbox" class="switch-input batch-toggle"
+                                                    data-id="{{ $batch->id }}" data-target="status-{{ $batch->id }}"
+                                                    {{ $batch->status ? 'checked' : '' }}>
+
+                                                <span class="switch-toggle-slider">
+                                                    <span class="switch-on"></span>
+                                                    <span class="switch-off"></span>
+                                                </span>
+
+                                                <span id="status-{{ $batch->id }}"
+                                                    class="switch-label {{ $batch->status ? 'text-success' : 'text-warning' }}">
+                                                    {{ $batch->status ? 'Active' : 'Inactive' }}
+                                                </span>
+                                            </label>
+                                        </div>
                                     </td>
                                     <td>
                                         <a href="{{ route('batches.edit', $batch->id) }}"
                                             class="btn btn-primary btn-sm mb-1">Edit</a>
+                                        <form action="{{ route('batch.semesters.addAll', $batch->id) }}" method="POST"
+                                            style="display:inline;"
+                                            onsubmit="return confirm('Add all semesters to all branches?')">
+                                            @csrf
+                                            <button type="submit" class="btn btn-success btn-sm mb-1">
+                                                Add Semesters
+                                            </button>
+                                        </form>
                                         <a href="{{ route('batches.show', $batch->id) }}"
-                                            class="btn btn-primary btn-sm mb-1">View Batch</a>
+                                            class="btn btn-primary btn-sm mb-1"> Batch</a>
                                         <a href="{{ route('batches.tutors', $batch->id) }}"
                                             class="btn btn-primary btn-sm mb-1">Tutors</a>
                                         <form action="{{ route('batches.destroy', $batch->id) }}" method="POST"
@@ -236,6 +286,73 @@ $(document).on('change', '#degree_id', function() {
     } else {
         schemeSelect.html('<option value="">-- Select Scheme --</option>');
     }
+});
+
+/* STOP DataTables from hijacking switch clicks */
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('batch-toggle')) {
+        e.stopPropagation();
+    }
+});
+
+/* Toggle status */
+document.addEventListener('change', function (e) {
+
+    if (!e.target.classList.contains('batch-toggle')) return;
+
+    const toggle = e.target;
+    const id = toggle.dataset.id;
+    const status = toggle.checked ? 1 : 0;
+    const label = document.getElementById(toggle.dataset.target);
+
+    // optimistic UI
+    label.textContent = status ? 'Active' : 'Inactive';
+    label.classList.remove('text-success', 'text-warning');
+    label.classList.add(status ? 'text-success' : 'text-warning');
+
+    toggle.disabled = true;
+
+    fetch("{{ route('batches.toggleStatus') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json", // ✅ CRITICAL
+            "X-CSRF-TOKEN": document
+                .querySelector('meta[name="csrf-token"]')
+                .getAttribute('content')
+        },
+        body: JSON.stringify({ id, status })
+    })
+    .then(async res => {
+
+        // 🛡️ avoid JSON crash
+        const contentType = res.headers.get("content-type");
+        let data = {};
+
+        if (contentType && contentType.includes("application/json")) {
+            data = await res.json();
+        }
+
+        if (!res.ok) {
+            throw new Error(data.message || 'Status update failed');
+        }
+
+        return data;
+    })
+    .catch(err => {
+        // rollback
+        toggle.checked = !status;
+        label.textContent = status ? 'Inactive' : 'Active';
+        label.classList.remove('text-success', 'text-warning');
+        label.classList.add(status ? 'text-warning' : 'text-success');
+
+         Swal.fire({
+        icon: 'error',
+        title: 'Oops!',
+        text: err.message || 'Something went wrong',
+    });
+    })
+    .finally(() => toggle.disabled = false);
 });
 </script>
 @endsection

@@ -45,7 +45,7 @@
                 
                 <div class="mb-3">
                     <label for="degree_id" class="form-label">Degree<span class="text-danger">*</span></label>
-                    <select name="degree_id" id="degree_id" class="form-select" required>
+                    <select name="degree_id" id="degree_id" class="form-select select2Basic" required>
                         <option value="">-- Select Degree --</option>
                         @foreach($degrees as $degree)
                             <option value="{{ $degree->id }}" {{ old('degree_id', $scheme->degree_id) == $degree->id ? 'selected' : '' }}>
@@ -81,4 +81,14 @@
     </div>
 
 </div>
+@endsection
+@section('scripts')
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
+<script>
+    $(document).ready(function(){
+            $('#degree_id').select2({
+        width: '100%'
+    });
+    })
+</script>
 @endsection

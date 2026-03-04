@@ -53,7 +53,7 @@
                 <!-- Degree -->
                 <div class="mb-3">
                     <label class="form-label">Degree <span class="text-danger">*</span></label>
-                    <select name="degree_id" class="form-select" required>
+                    <select name="degree_id" id="degree_id" class="form-select" required>
                         <option value="">-- Select Degree --</option>
                         @foreach($degrees as $degree)
                         <option value="{{ $degree->id }}"
@@ -67,7 +67,7 @@
                 <!-- Semester -->
                 <div class="mb-3">
                     <label class="form-label">Semester <span class="text-danger">*</span></label>
-                    <select name="semester_id" class="form-select" required>
+                    <select name="semester_id" id="semester_id" class="form-select" required>
                         <option value="">-- Select Semester --</option>
                         @foreach($semesters as $semester)
                         <option value="{{ $semester->id }}"
@@ -78,7 +78,6 @@
                     </select>
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
-
                     <button type="submit" class="btn btn-primary">UPDATE</button>
                     <a href="{{ route('degree-semesters.index') }}" class="btn btn-secondary">Cancel</a>
                 </div>
@@ -86,4 +85,18 @@
         </div>
     </div>
 </div>
+@endsection
+@section('custom-scripts')
+
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
+<script>
+$(document).ready(function() {
+    $('#degree_id').select2({
+        width: '100%'
+    });
+    $('#semester_id').select2({
+        width: '100%'
+    });
+});
+</script>
 @endsection

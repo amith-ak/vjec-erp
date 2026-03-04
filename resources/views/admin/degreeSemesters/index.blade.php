@@ -1,19 +1,19 @@
 @extends('layouts.admin.app')
 @section('content')
 <style>
-/* Fix blocked cursor & banned icon */
-.switch {
-    cursor: pointer !important;
-}
+    /* Fix blocked cursor & banned icon */
+    .switch {
+        cursor: pointer !important;
+    }
 
-.switch-input {
-    pointer-events: auto !important;
-    cursor: pointer !important;
-}
+    .switch-input {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+    }
 
-.switch-toggle-slider {
-    pointer-events: none !important;
-}
+    .switch-toggle-slider {
+        pointer-events: none !important;
+    }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
 
@@ -32,9 +32,49 @@
 
     <div class="row mb-2">
         <div class="col-md-12">
-            <a class="btn btn-info float-end" href="{{ route('degree-semesters.create') }}">
+            <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas"
+                data-bs-target="#addDegreeSemesterCanvas">
                 Add New
             </a>
+        </div>
+    </div>
+
+    <div class="offcanvas offcanvas-end {{ $errors->any() ? 'show' : '' }}" id="addDegreeSemesterCanvas" tabindex="-1"
+        style="{{ $errors->any() ? 'visibility:visible;' : '' }}">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title">Assign Semester </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+
+        <div class="offcanvas-body">
+
+            <form action="{{ route('degree-semesters.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+           
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">Degree</label>
+                    <select name="degree_id" id="degree_id" class="form-select select2Basic" required>
+                        <option value="">-- Select Degree --</option>
+                        @foreach($degrees as $degree)
+                        <option value="{{ $degree->id }}">{{ $degree->title }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-12 mb-4">
+                    <label class="form-label">Semester</label>
+                    <select name="semester_id" id="semester_id" class="form-select select2Basic" required>
+                        <option value="">-- Select Semester --</option>
+                        @foreach($semesters as $semester)
+                        <option value="{{ $semester->id }}">{{ $semester->title }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a href="{{ route('degree-semesters.index') }}" class="btn btn-secondary">Back</a>
+                    <button type="submit" class="btn btn-primary">SAVE </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -107,77 +147,88 @@
 </div>
 @endsection
 @section('scripts')
-<script>
-$(document).ready(function() {
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
 
-    // DataTable (client-side)
-    $('#degreeSemesterTable').DataTable({
-        paging: true,
-        searching: true,
-        ordering: true,
-        pageLength: 20,
-        lengthMenu: [10, 20, 50, 100],
-        info: false,
-        columnDefs: [{
-            targets: [0, 3, 4],
-            orderable: false
-        }]
+<script>
+    $(document).ready(function() {
+
+        document.addEventListener('shown.bs.offcanvas', function(event) {
+            const offcanvas = event.target;
+
+            $(offcanvas).find('.select2Basic').select2({
+                width: '100%',
+                dropdownParent: $(offcanvas),
+                allowClear: true,
+            });
+        });
+        // DataTable (client-side)
+        $('#degreeSemesterTable').DataTable({
+            paging: true,
+            searching: true,
+            ordering: true,
+            pageLength: 20,
+            lengthMenu: [10, 20, 50, 100],
+            info: false,
+            columnDefs: [{
+                targets: [0, 3, 4],
+                orderable: false
+            }]
+        });
+
     });
 
-});
+    /* STOP DataTables from hijacking switch clicks */
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('degree-semester-toggle')) {
+            e.stopPropagation();
+        }
+    });
 
-/* STOP DataTables from hijacking switch clicks */
-document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('degree-semester-toggle')) {
+    /* Toggle status */
+    document.addEventListener('change', function(e) {
+
+        if (!e.target.classList.contains('degree-semester-toggle')) return;
+
         e.stopPropagation();
-    }
-});
 
-/* Toggle status */
-document.addEventListener('change', function(e) {
+        const toggle = e.target;
+        const id = toggle.dataset.id;
+        const status = toggle.checked ? 1 : 0;
+        const label = document.getElementById(toggle.dataset.target);
 
-    if (!e.target.classList.contains('degree-semester-toggle')) return;
+        // UI update
+        label.textContent = status ? 'Active' : 'Inactive';
+        label.classList.remove('text-success', 'text-warning');
+        label.classList.add(status ? 'text-success' : 'text-warning');
 
-    e.stopPropagation();
+        toggle.disabled = true;
 
-    const toggle = e.target;
-    const id = toggle.dataset.id;
-    const status = toggle.checked ? 1 : 0;
-    const label = document.getElementById(toggle.dataset.target);
-
-    // UI update
-    label.textContent = status ? 'Active' : 'Inactive';
-    label.classList.remove('text-success', 'text-warning');
-    label.classList.add(status ? 'text-success' : 'text-warning');
-
-    toggle.disabled = true;
-
-    fetch("{{ route('degree-semesters.toggle-status') }}", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": document
-                    .querySelector('meta[name="csrf-token"]')
-                    .getAttribute('content')
-            },
-            body: JSON.stringify({
-                id,
-                status
+        fetch("{{ route('degree-semesters.toggle-status') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": document
+                        .querySelector('meta[name="csrf-token"]')
+                        .getAttribute('content')
+                },
+                body: JSON.stringify({
+                    id,
+                    status
+                })
             })
-        })
-        .then(res => {
-            if (!res.ok) throw new Error();
-        })
-        .catch(() => {
-            // rollback
-            toggle.checked = !status;
-            label.textContent = status ? 'Inactive' : 'Active';
-            label.classList.remove('text-success', 'text-warning');
-            label.classList.add(status ? 'text-warning' : 'text-success');
-            alert('Status not saved in database');
-        })
-        .finally(() => toggle.disabled = false);
+            .then(res => {
+                if (!res.ok) throw new Error();
+            })
+            .catch(() => {
+                // rollback
+                toggle.checked = !status;
+                label.textContent = status ? 'Inactive' : 'Active';
+                label.classList.remove('text-success', 'text-warning');
+                label.classList.add(status ? 'text-warning' : 'text-success');
+                alert('Status not saved in database');
+            })
+            .finally(() => toggle.disabled = false);
 
-});
+    });
 </script>
 @endsection

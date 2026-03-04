@@ -16,9 +16,10 @@ class DegreeSemesterController extends Controller
 
     public function index(Request $request)
     {
-    $degreeSemesters = DegreeSemester::with(['degree', 'semester'])->get();
-
-        return view('admin.degreeSemesters.index', compact('degreeSemesters'));
+        $degreeSemesters = DegreeSemester::with(['degree', 'semester'])->get();
+        $degrees   = Degree::where('status', 1)->get();
+        $semesters = Semester::all();
+        return view('admin.degreeSemesters.index', compact('degreeSemesters','degrees','semesters'));
     }
 
  

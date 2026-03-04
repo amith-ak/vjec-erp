@@ -2,19 +2,19 @@
 
 @section('content')
 <style>
-/* Fix blocked cursor & banned icon */
-.switch {
-    cursor: pointer !important;
-}
+    /* Fix blocked cursor & banned icon */
+    .switch {
+        cursor: pointer !important;
+    }
 
-.switch-input {
-    pointer-events: auto !important;
-    cursor: pointer !important;
-}
+    .switch-input {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+    }
 
-.switch-toggle-slider {
-    pointer-events: none !important;
-}
+    .switch-toggle-slider {
+        pointer-events: none !important;
+    }
 </style>
 <div class="container-xxl container-p-y">
     <div class="row mb-3">
@@ -30,14 +30,8 @@
                         <li class="breadcrumb-item">
                             <a href="{{ route('batches.index') }}">AcademicBatches</a>
                         </li>
-
-                        <li class="breadcrumb-item">
-                            <a href="{{ route('batches.show', $batchBranch->academic_batch_id) }}"> BATCH :
-                                {{$batchBranch->academicBatch->title}}</a>
-                        </li>
-
                         <li class="breadcrumb-item active" aria-current="page">
-                            Add Semester
+                            Branch Details
                         </li>
                     </ol>
                 </nav>
@@ -67,6 +61,12 @@
 
             {{-- Text --}}
             <div class="d-flex  align-items-center gap-4 w-100">
+                <div class="d-flex flex-column gap-1 ps-5">
+                    <small class="text-uppercase text-dark fw-semibold">Degree</small>
+                    <h5 class="fw-bold mb-0">
+                        {{ $batchBranch->academicBatch->scheme->degree->title ?? 'N/A' }}
+                    </h5>
+                </div>
 
                 <div class="d-flex flex-column gap-1 ps-5">
                     <small class="text-uppercase text-dark fw-semibold">Batch</small>
@@ -93,43 +93,7 @@
 
         </div>
     </div>
-    <div class="card mb-4">
 
-
-        <div class="card-body">
-            <form method="POST" action="{{ route('batch.semester.store', $batchBranch->id) }}">
-                @csrf
-
-                <div class="row mb-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Semester Name</label>
-                        <select name="semester_id" class="form-control select2Basic" required>
-                            <option value="">-- Select Semester --</option>
-                            @foreach($allSemesters as $semester)
-                            <option value="{{ $semester->id }}">
-                                {{ $semester->title }}
-                            </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Start Date</label>
-                        <input type="date" name="fromDate" class="form-control" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">End Date</label>
-                        <input type="date" name="toDate" class="form-control" required>
-                    </div>
-                </div>
-
-                <button class="btn btn-primary">ADD SEMESTER</button>
-                <a href="{{ route('batches.show', $batchBranch->academic_batch_id) }}"
-                    class="btn btn-secondary">Back</a>
-            </form>
-        </div>
-    </div>
 
     {{-- Semester List --}}
     <div class="card">
@@ -142,7 +106,8 @@
                     <tr>
                         <th>#</th>
                         <th>Semester</th>
-                        <th>Duration</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
                         <th>Status</th>
                         <th>Action</th>
                     </tr>
@@ -153,10 +118,22 @@
                         <td>{{ $key + 1 }}</td>
                         <td>{{ $item->semester->title }}</td>
                         <td>
+                            @if ($item->fromDate)
                             {{ \Carbon\Carbon::parse($item->fromDate)->format('d M Y') }}
-                            -
-                            {{ \Carbon\Carbon::parse($item->toDate)->format('d M Y') }}
+                            @else
+                            <span class="text-muted">—</span>
+                            @endif
                         </td>
+
+                        {{-- End Date --}}
+                        <td>
+                            @if ($item->toDate)
+                            {{ \Carbon\Carbon::parse($item->toDate)->format('d M Y') }}
+                            @else
+                            <span class="text-muted">—</span>
+                            @endif
+                        </td>
+
                         <td>
                             <div class="d-inline-flex">
                                 <label class="switch switch-success gap-2 mb-0">
@@ -178,9 +155,9 @@
                         </td>
                         <td>
                             <input type="hidden" id="updateRoute" value="{{ route('batch.semester.update', ':id') }}">
-                            <a href="#" class="btn btn-primary btn-sm edit-semester-btn mb-1" data-bs-toggle="modal"
+                            <a href="#" class="btn btn-primary btn-sm edit-semester-btn m-1" data-bs-toggle="modal"
                                 data-bs-target="#basicModal" data-id="{{ $item->id }}"
-                                data-semester="{{ $item->semester_id }}"
+                                data-semester-title="{{ $item->semester->title }}"
                                 data-from="{{ $item->fromDate?->format('Y-m-d') }}"
                                 data-to="{{ $item->toDate?->format('Y-m-d') }}">
                                 Edit
@@ -217,11 +194,7 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">Semester</label>
-                        <select name="semester_id" id="edit_semester_id" class="form-control select2Basic2">
-                            @foreach($allSemesters as $sem)
-                            <option value="{{ $sem->id }}">{{ $sem->title }}</option>
-                            @endforeach
-                        </select>
+                        <input type="text" class="form-control" id="edit_semester_title" readonly>
                     </div>
 
                     <div class="row g-3">
@@ -253,93 +226,95 @@
 <script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
 
 <script>
-$(document).ready(function() {
-    // Normal page select2
-    $('.select2Basic').select2({
-        width: '100%',
-        allowClear: true
-    });
-
-    // Modal select2 (IMPORTANT)
-    $('#basicModal').on('shown.bs.modal', function() {
-        $('.select2Basic2').select2({
+    $(document).ready(function() {
+        // Normal page select2
+        $('.select2Basic').select2({
             width: '100%',
-            dropdownParent: $('#basicModal'),
             allowClear: true
         });
+
+        // Modal select2 (IMPORTANT)
+        $('#basicModal').on('shown.bs.modal', function() {
+            $('.select2Basic2').select2({
+                width: '100%',
+                dropdownParent: $('#basicModal'),
+                allowClear: true
+            });
+        });
+
     });
 
-});
+    /* STOP DataTables from hijacking switch clicks */
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('semester-toggle')) {
+            e.stopPropagation();
+        }
+    });
 
-/* STOP DataTables from hijacking switch clicks */
-document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('semester-toggle')) {
+    /* Toggle status */
+    document.addEventListener('change', function(e) {
+
+        if (!e.target.classList.contains('semester-toggle')) return;
+
         e.stopPropagation();
-    }
-});
 
-/* Toggle status */
-document.addEventListener('change', function(e) {
+        const toggle = e.target;
+        const id = toggle.dataset.id;
+        const status = toggle.checked ? 1 : 0;
+        const label = document.getElementById(toggle.dataset.target);
 
-    if (!e.target.classList.contains('semester-toggle')) return;
+        // UI update
+        label.textContent = status ? 'Active' : 'Inactive';
+        label.classList.remove('text-success', 'text-warning');
+        label.classList.add(status ? 'text-success' : 'text-warning');
 
-    e.stopPropagation();
+        toggle.disabled = true;
 
-    const toggle = e.target;
-    const id = toggle.dataset.id;
-    const status = toggle.checked ? 1 : 0;
-    const label = document.getElementById(toggle.dataset.target);
-
-    // UI update
-    label.textContent = status ? 'Active' : 'Inactive';
-    label.classList.remove('text-success', 'text-warning');
-    label.classList.add(status ? 'text-success' : 'text-warning');
-
-    toggle.disabled = true;
-
-    fetch("{{ route('semesters.toggleStatus') }}", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": document
-                    .querySelector('meta[name="csrf-token"]')
-                    .getAttribute('content')
-            },
-            body: JSON.stringify({
-                id,
-                status
+        fetch("{{ route('semesters.toggleStatus') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": document
+                        .querySelector('meta[name="csrf-token"]')
+                        .getAttribute('content')
+                },
+                body: JSON.stringify({
+                    id,
+                    status
+                })
             })
-        })
-        .then(res => {
-            if (!res.ok) throw new Error();
-        })
-        .catch(() => {
-            // rollback
-            toggle.checked = !status;
-            label.textContent = status ? 'Inactive' : 'Active';
-            label.classList.remove('text-success', 'text-warning');
-            label.classList.add(status ? 'text-warning' : 'text-success');
-            alert('Status not saved in database');
-        })
-        .finally(() => toggle.disabled = false);
+            .then(res => {
+                if (!res.ok) throw new Error();
+            })
+            .catch(() => {
+                // rollback
+                toggle.checked = !status;
+                label.textContent = status ? 'Inactive' : 'Active';
+                label.classList.remove('text-success', 'text-warning');
+                label.classList.add(status ? 'text-warning' : 'text-success');
+                alert('Status not saved in database');
+            })
+            .finally(() => toggle.disabled = false);
 
-});
+    });
 
-$(document).on('click', '.edit-semester-btn', function () {
+    $(document).on('click', '.edit-semester-btn', function() {
 
-    let id       = $(this).data('id');
-    let semester = $(this).data('semester');
-    let fromDate = $(this).data('from');
-    let toDate   = $(this).data('to');
+        let id = $(this).data('id');
+        let semesterTitle = $(this).data('semester-title');
+        let fromDate = $(this).data('from');
+        let toDate = $(this).data('to');
 
-    $('#editSemesterForm').attr(
-        'action',
-        "{{ route('batch.semester.update', ':id') }}".replace(':id', id)
-    );
+        // set form action
+        $('#editSemesterForm').attr(
+            'action',
+            "{{ route('batch.semester.update', ':id') }}".replace(':id', id)
+        );
 
-    $('#edit_semester_id').val(semester).trigger('change');
-    $('#edit_fromDate').val(fromDate);
-    $('#edit_toDate').val(toDate);
-});
+        // set values
+        $('#edit_semester_title').val(semesterTitle);
+        $('#edit_fromDate').val(fromDate);
+        $('#edit_toDate').val(toDate);
+    });
 </script>
 @endsection

@@ -34,9 +34,47 @@
     </nav>
     <div class="row">
         <div class="col-md-12 m-1 ">
-            <a class="btn btn-info" href="{{ route('semesters.create') }}" style="float:right;"> Add New </a>
+            <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addSemesterCanvas">
+                Add New
+            </a>
         </div>
 
+    </div>
+    <div class="offcanvas offcanvas-end {{ $errors->any() ? 'show' : '' }}" id="addSemesterCanvas" tabindex="-1"
+        style="{{ $errors->any() ? 'visibility:visible;' : '' }}">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title">Add Semester</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+
+        <div class="offcanvas-body">
+
+            <form action="{{ route('semesters.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                @if ($errors->any())
+                <div class="alert alert-warning" role="alert">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
+
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="title" name="title" value="{{old('title')}}" required>
+                </div>
+                <div class="mb-4">
+                    <label for="code" class="form-label">Code<span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="code" name="code" value="{{old('code')}}" required>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a href="{{ route('semesters.index') }}" class="btn btn-secondary">Back</a>
+                    <button type="submit" class="btn btn-primary me-2">SAVE </button>
+                </div>
+            </form>
+        </div>
     </div>
 
 
@@ -92,6 +130,8 @@
 </div>
 @endsection
 @section('scripts')
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
+
 <script>
 $(document).ready(function() {
     $('#semestersTable').DataTable({
