@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Degree;
 use App\Models\Qualification;
 use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -15,102 +16,98 @@ class QualificationController extends Controller
      */
     public function Index(Request $request)
     {
-        if ($request->ajax()) {
-            $qualifications = Qualification ::all();
-            $modelname = 'Qualification';
-            
-            return DataTables::of($qualifications)
-                ->addIndexColumn()
-                ->addColumn('title', function ($qualification) {
-                    return $qualification->title;
-                })
-                ->addColumn('status', function($row) use ($modelname) {
-                    $checked = $row->status == 1 ? 'checked' : '';
-                    $statusText = $row->status == 1 ? 'Active' : 'Inactive';
+        $qualifications = Qualification::all();
 
-                    return '<div class="demo-vertical-spacing">
-                                <label class="switch">
-                                    <input type="checkbox" data-model="'.$modelname.'" class="switch-input is-valid status-toggle" data-id="'.$row->id.'" '.$checked.'>
-                                    <span class="switch-toggle-slider">
-                                        <span class="switch-on"></span>
-                                        <span class="switch-off"></span>
-                                    </span>
-                                    <span class="switch-label">'.$statusText.'</span>
-                                </label>
-                            </div>';
-                })
-                ->addColumn('action', function ($employee) {
-                    $btn = '<a href="'.route('employees.edit', $employee->id).'" class="editBranch btn btn-primary btn-sm">Edit</a>';
-                    $btn .= '<a href="'.route('employees.show', $employee->id).'" class="btn btn-primary btn-sm">View</a>';
-                    return $btn;
-                })
-                ->rawColumns(['status', 'action'])
-                ->make(true);
-        } else {
-            $qualifications = Qualification::all();
-        }
-        
         return view('admin.qualifications.index', compact('qualifications'));
     }
+    public function toggleStatus(Request $request)
+    {
+        $request->validate([
+            'id'     => 'required|exists:qualifications,id',
+            'status' => 'required|boolean'
+        ]);
 
+        // If trying to INACTIVATE (status = 0)
+        if ($request->status == 0) {
+
+            $hasActiveDegree = Degree::where('qualification_id', $request->id)
+                ->where('status', 1)
+                ->exists();
+
+            if ($hasActiveDegree) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot inactivate qualification. Active degrees are linked to this qualification.'
+                ], 422);
+            }
+        }
+
+        Qualification::where('id', $request->id)
+            ->update(['status' => $request->status]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status updated successfully'
+        ]);
+    }
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
         return view('admin.qualifications.create');
-  
     }
 
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-{
-
-    $request->validate([
-        'title'             => 'required|string|max:200|unique:branches',
-                
-    ]);
-    $requests = [
-        'title'            =>  $request->title,           
-        'status'           =>  1,   
-    ];
-    Qualification::create($requests);
-    Alert::success('Success', 'Updated Successfully');
-    return redirect()->route('qualifications.index');
-
-}
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
     {
-        //
+
+        $request->validate([
+            'title'             => 'required|string|max:200|unique:branches',
+
+        ]);
+        $requests = [
+            'title'            =>  $request->title,
+            'status'           =>  1,
+        ];
+        Qualification::create($requests);
+        Alert::success('Success', 'Qualification Added Successfully');
+        return redirect()->route('qualifications.index');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+   public function update(Request $request, Qualification $qualification)
     {
-        //
-    }
+        $request->validate([
+            'title' => 'required|string|max:255',
+        ]);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+        $qualification->update([
+            'title' => $request->title,
+        ]);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+        Alert::success('Success', 'Qualification updated successfully');
+
+        return back(); // stays on same page (modal friendly)
+    }
+    public function destroy(Qualification $qualification)
     {
-        //
+        $isUsed = Degree::where('qualification_id', $qualification->id)
+            ->where('status', 1)
+            ->exists();
+
+        if ($isUsed) {
+            Alert::warning(
+                'Action Blocked',
+                'Cannot delete this qualification. Active degrees are linked.'
+            );
+            return back();
+        }
+
+        $qualification->delete();
+
+        Alert::success('Success', 'Qualification deleted successfully');
+        return back();
     }
 }

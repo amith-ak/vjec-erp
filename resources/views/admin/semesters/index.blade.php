@@ -70,7 +70,7 @@
                     <input type="text" class="form-control" id="code" name="code" value="{{old('code')}}" required>
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
-                    <a href="{{ route('semesters.index') }}" class="btn btn-secondary">Back</a>
+                    <a href="{{ route('semesters.index') }}" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</a>
                     <button type="submit" class="btn btn-primary me-2">SAVE </button>
                 </div>
             </form>

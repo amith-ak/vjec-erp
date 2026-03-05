@@ -140,6 +140,8 @@ Route::middleware(['web'])->group(function () {
 
             /****************************Qualifications creation**************************** */
             Route::resource('/qualifications', QualificationController::class);
+            Route::post('/qualifications/toggle-status', [QualificationController::class, 'toggleStatus'])->name('qualifications.toggleStatus');
+    
             /****************************Degree creation**************************** */
             Route::resource('/degree', DegreeController::class);
             Route::post('/degree/toggle-status', [DegreeController::class, 'toggleStatus'])->name('degrees.toggleStatus');

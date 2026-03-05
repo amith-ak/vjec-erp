@@ -385,7 +385,7 @@
             <a href="{{url('admin/degree-semesters')}}">
                 <div class="card-body">
                     <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
-                    <p class="icon-name text-capitalize text-truncate mb-0">Degree Semesters</p>
+                    <p class="icon-name text-capitalize text-truncate mb-0">Degree Semester Mapping</p>
                 </div>
             </a>
         </div>

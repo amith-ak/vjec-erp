@@ -25,7 +25,7 @@
             </li>
 
             <li class="breadcrumb-item active" aria-current="page">
-                Degree Semesters
+                Degree Semester Mapping
             </li>
         </ol>
     </nav>

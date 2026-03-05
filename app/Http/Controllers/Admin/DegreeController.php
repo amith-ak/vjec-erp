@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
 use App\Models\Degree;
 use App\Models\Qualification;
 use Illuminate\Http\Request;
@@ -95,15 +96,32 @@ class DegreeController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {
-        $degree = Degree::find($id);
-        if ($degree) {
-            $degree->delete();
-            Alert::success('Success', 'Deleted successfully');
-        } else {
-            Alert::error('Error', 'Degree not found');
-        }
+ public function destroy(string $id)
+{
+    $degree = Degree::find($id);
+
+    if (!$degree) {
+        Alert::error('Error', 'Degree not found');
         return redirect()->route('degree.index');
     }
+
+    // Check if degree is used in any ACTIVE branches
+    $hasActiveBranches = Branch::where('degree_id', $degree->id)
+        ->where('status', 1)
+        ->exists();
+
+    if ($hasActiveBranches) {
+        Alert::warning(
+            'Action Blocked',
+            'Cannot delete this degree. It is assigned to active branches.'
+        );
+        return redirect()->route('degree.index');
+    }
+
+    // Safe to delete
+    $degree->delete();
+
+    Alert::success('Success', 'Degree deleted successfully');
+    return redirect()->route('degree.index');
+}
 }
