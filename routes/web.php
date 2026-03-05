@@ -143,20 +143,28 @@ Route::middleware(['web'])->group(function () {
 
             /****************************Qualifications creation**************************** */
             Route::resource('/qualifications', QualificationController::class);
+            Route::post('/qualifications/toggle-status', [QualificationController::class, 'toggleStatus'])->name('qualifications.toggleStatus');
+    
             /****************************Degree creation**************************** */
             Route::resource('/degree', DegreeController::class);
+            Route::post('/degree/toggle-status', [DegreeController::class, 'toggleStatus'])->name('degrees.toggleStatus');
 
             /****************************Employee types creation**************************** */
             Route::resource('/employeeTypes', EmployeeTypeController::class);
             /**************************** Batches **************************** */
             Route::resource('/batches', BatchController::class);
-            Route::post('/branch/assign/{id}', [App\Http\Controllers\Admin\BatchController::class, 'storeassignedBranch']);
-            Route::get('/batch/branch/delete/{id}', [App\Http\Controllers\Admin\BatchController::class, 'deleteAssignedBranch']);
-            Route::get('/batch/tutors/assign/{id}', [App\Http\Controllers\Admin\BatchController::class, 'viewTutors'])->name('batches.tutors');
-            Route::post('/batch/tutor/assign/{id}', [App\Http\Controllers\Admin\BatchController::class, 'storeAssignedTutor'])->name('batch-tutor.store');
-            Route::get('/batch/tutor/edit/{id}', [App\Http\Controllers\Admin\BatchController::class, 'editTutors'])->name('batch-tutor.edit');
-            Route::post('/batch/tutor/update/{id}', [App\Http\Controllers\Admin\BatchController::class, 'updateTutors'])->name('batch-tutor.update');
-            Route::delete('/batch-tutor/delete/{id}', [App\Http\Controllers\Admin\BatchController::class, 'deleteTutor'])->name('batch-tutor.delete');
+            Route::get('admin/get-schemes/{degree}',[BatchController::class, 'getSchemesByDegree'])->name('admin.get.schemes');
+            Route::post('/batch/{batch}/semesters/add-all',[BatchController::class, 'addAll'])->name('batch.semesters.addAll');
+            Route::get('admin/batch/{id}', [BatchController::class, 'showBranchDetails'])->name('batch.brnachDetails');
+            Route::post('/batches/toggle-status', [BatchController::class, 'batchToggleStatus'])->name('batches.toggleStatus');
+            Route::post('/branch/assign/{id}', [BatchController::class, 'storeassignedBranch']);
+            Route::get('/batch/branch/delete/{id}', [BatchController::class, 'deleteAssignedBranch']);
+            Route::put('/batch/branch/update/{id}',[BatchController::class, 'updateBranch'])->name('batch.branch.update');
+            Route::get('/batch/tutors/assign/{id}', [BatchController::class, 'viewTutors'])->name('batches.tutors');
+            Route::post('/batch/tutor/assign/{id}', [BatchController::class, 'storeAssignedTutor'])->name('batch-tutor.store');
+            Route::get('/batch/tutor/edit/{id}', [BatchController::class, 'editTutors'])->name('batch-tutor.edit');
+            Route::post('/batch/tutor/update/{id}', [BatchController::class, 'updateTutors'])->name('batch-tutor.update');
+            Route::delete('/batch-tutor/delete/{id}', [BatchController::class, 'deleteTutor'])->name('batch-tutor.delete');
             Route::get('admin/batch/semester/create/{batchBranch}', [BatchController::class, 'createSemester'])->name('batch.semester.create');
             Route::post('admin/batch/semester/store/{batchBranch}', [BatchController::class, 'storeSemester'])->name('batch.semester.store');
             Route::post('/semesters/toggle-status', [BatchController::class, 'toggleStatus'])->name('semesters.toggleStatus');

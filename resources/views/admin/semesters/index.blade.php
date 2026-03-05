@@ -16,27 +16,65 @@
 }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
-          <nav aria-label="breadcrumb">
-            <ol class="breadcrumb mb-0">
-                {{-- <li class="breadcrumb-item">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            {{-- <li class="breadcrumb-item">
                     <a href="{{ route('admin.dashboard') }}"><i class="icon-base ti tabler-home me-1"></i>Dashboard</a>
-                </li> --}}
+            </li> --}}
 
-                <li class="breadcrumb-item">
-                    <a href="{{ url('admin/configurations') }}">
-                        <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
-                </li>
+            <li class="breadcrumb-item">
+                <a href="{{ url('admin/configurations') }}">
+                    <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
+            </li>
 
-                <li class="breadcrumb-item active" aria-current="page">
-                    Semesters
-                </li>
-            </ol>
-        </nav>
+            <li class="breadcrumb-item active" aria-current="page">
+                Semesters
+            </li>
+        </ol>
+    </nav>
     <div class="row">
         <div class="col-md-12 m-1 ">
-            <a class="btn btn-info" href="{{ route('semesters.create') }}" style="float:right;"> Add New </a>
+            <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addSemesterCanvas">
+                Add New
+            </a>
         </div>
 
+    </div>
+    <div class="offcanvas offcanvas-end {{ $errors->any() ? 'show' : '' }}" id="addSemesterCanvas" tabindex="-1"
+        style="{{ $errors->any() ? 'visibility:visible;' : '' }}">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title">Add Semester</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+
+        <div class="offcanvas-body">
+
+            <form action="{{ route('semesters.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                @if ($errors->any())
+                <div class="alert alert-warning" role="alert">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
+
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="title" name="title" value="{{old('title')}}" required>
+                </div>
+                <div class="mb-4">
+                    <label for="code" class="form-label">Code<span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="code" name="code" value="{{old('code')}}" required>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a href="{{ route('semesters.index') }}" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</a>
+                    <button type="submit" class="btn btn-primary me-2">SAVE </button>
+                </div>
+            </form>
+        </div>
     </div>
 
 
@@ -61,7 +99,7 @@
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $semester->title }}</td>
                                     <td>{{ $semester->code }}</td>
-                                  
+
                                     <td>
                                         <a href="{{ route('semesters.edit', $semester->id) }}"
                                             class="btn btn-sm btn-primary">Edit</a>
@@ -92,6 +130,8 @@
 </div>
 @endsection
 @section('scripts')
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
+
 <script>
 $(document).ready(function() {
     $('#semestersTable').DataTable({
@@ -105,10 +145,9 @@ $(document).ready(function() {
         pageLength: 20,
         lengthMenu: [10, 20, 50, 100],
 
-        // dom:
-        //     "<'row mb-2'<'col-md-6'l><'col-md-6 text-end'f>>" +
-        //     "rt" +
-        //     "<'row mt-2'<'col-md-6'i><'col-md-6 text-end'p>>",
+        dom: "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
+            "rt" +
+            "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
 
         columnDefs: [{
             targets: [0, 3],

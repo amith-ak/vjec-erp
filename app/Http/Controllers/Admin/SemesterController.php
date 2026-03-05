@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Semester;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class SemesterController extends Controller
@@ -42,9 +43,21 @@ class SemesterController extends Controller
         Alert::success('Success', 'Semester updated successfully');
         return redirect('admin/semesters');
     }
-    public function destroy(Semester $semester)
+   public function destroy(Semester $semester)
     {
+        // Check if this semester is used in any batch_branch_semesters
+        $isUsed = DB::table('batch_branch_semesters')
+            ->where('semester_id', $semester->id)
+            ->exists();
+
+        if ($isUsed) {
+            Alert::error('Error', 'Cannot delete this semester. It is assigned to one or more branches.');
+            return redirect('admin/semesters');
+        }
+
+        // Safe to delete
         $semester->delete();
+
         Alert::success('Success', 'Semester deleted successfully');
         return redirect('admin/semesters');
     }

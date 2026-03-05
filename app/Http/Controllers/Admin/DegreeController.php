@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
 use App\Models\Degree;
 use App\Models\Qualification;
 use Illuminate\Http\Request;
@@ -12,59 +13,27 @@ use Yajra\DataTables\Facades\DataTables;
 class DegreeController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of the resource. 
      */
     public function Index(Request $request)
     {
-        if ($request->ajax()) {
-            $degrees = Degree::with('viewQualification'); // Ensure you're eager loading the relationship
-            $modelname = 'Degree';
-            return DataTables::of($degrees)
-                ->addIndexColumn()
-               
-                ->addColumn('title', function ($degree) {
-                    return $degree->title; // Ensure you return the title field
-                })
-                ->addColumn('qualification', function ($degree) {
-                    return $degree->viewQualification->title ?? 'N/A'; // Access the branch name here
-                })
-                ->addColumn('duration', function ($degree) {
-                    return $degree->duration; // Ensure you return the code field
-                })
-               
-                ->addColumn('status', function($row) use ($modelname) {
-                    $checked    = $row->status == 1 ? 'checked' : '';
-                    $statusText = $row->status == 1 ? 'Active' : 'Inactive';
-
-                    return '<div class="demo-vertical-spacing">
-                                <label class="switch">
-                                    <input type="checkbox" data-model="'.$modelname.'" class="switch-input is-valid status-toggle" data-id="'.$row->id.'" '.$checked.'>
-                                    <span class="switch-toggle-slider">
-                                        <span class="switch-on"></span>
-                                        <span class="switch-off"></span>
-                                    </span>
-                                    <span class="switch-label">'.$statusText.'</span>
-                                </label>
-                            </div>';
-                })
-                ->addColumn('action', function ($degree) {
-                    $btn = '<a href="'.route('degree.edit', $degree->id).'" class="editBranch btn btn-primary btn-sm">Edit</a>';
-                    $btn .= '<a href="'.route('degree.show', $degree->id).'" class="btn btn-primary btn-sm">View</a>';
-                    return $btn;
-                })
-                ->rawColumns(['status', 'action'])
-                ->make(true);
-        }    
-        return view('admin.degree.index');
+    $degrees = Degree::with('qualification')->get();   
+    $qualifications  = Qualification::where('status',1)->get();
+    return view('admin.degree.index',compact('degrees','qualifications'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+  
+    public function toggleStatus(Request $request)
     {
-        $qualifications  = Qualification::where('status',1)->get();
-        return view('admin.degree.create',compact('qualifications'));
+        $request->validate([
+            'id' => 'required|exists:degrees,id',
+            'status' => 'required|boolean'
+        ]);
+
+        Degree::where('id', $request->id)
+            ->update(['status' => $request->status]);
+
+        return response()->json(['success' => true]);
     }
 
     /**
@@ -89,14 +58,7 @@ class DegreeController extends Controller
         return redirect()->route('degree.index');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
+ 
     /**
      * Show the form for editing the specified resource.
      */
@@ -115,9 +77,9 @@ class DegreeController extends Controller
     {
         $degree          =  Degree::find($id);
         $request->validate([
-            'qualification_id' => 'required|exists:qualifications,id',
-            'title'            => 'required|string|max:200|unique:degrees',
-            'duration'         => 'nullable|string|max:200',
+            'qualification_id' => 'exists:qualifications,id',
+            'title'            => 'string|max:200',
+            'duration'         => 'string|max:200',
         ]);
         $degree->update([
             'qualification_id' => $request->qualification_id,
@@ -134,8 +96,32 @@ class DegreeController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {
-        //
+ public function destroy(string $id)
+{
+    $degree = Degree::find($id);
+
+    if (!$degree) {
+        Alert::error('Error', 'Degree not found');
+        return redirect()->route('degree.index');
     }
+
+    // Check if degree is used in any ACTIVE branches
+    $hasActiveBranches = Branch::where('degree_id', $degree->id)
+        ->where('status', 1)
+        ->exists();
+
+    if ($hasActiveBranches) {
+        Alert::warning(
+            'Action Blocked',
+            'Cannot delete this degree. It is assigned to active branches.'
+        );
+        return redirect()->route('degree.index');
+    }
+
+    // Safe to delete
+    $degree->delete();
+
+    Alert::success('Success', 'Degree deleted successfully');
+    return redirect()->route('degree.index');
+}
 }

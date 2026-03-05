@@ -50,31 +50,37 @@
                     </ul>
                 </div>
                 @endif
+                <div class="row">
+                    <div class="col-md-6">
 
-                <div class="mb-3">
-                    <label for="title" class="form-label">
-                        Title
-                    </label>
-                    <input type="text" class="form-control" id="title" name="title"
-                        value="{{ old('title', $semester->title) }}" required>
+                        <label for="title" class="form-label">
+                            Title
+                        </label>
+                        <input type="text" class="form-control" id="title" name="title"
+                            value="{{ old('title', $semester->title) }}" required>
+                    </div>
+                    <div class="col-md-6">
+
+                        <div class="mb-4">
+                            <label for="code" class="form-label">
+                                Code
+                            </label>
+                            <input type="text" class="form-control" id="code" name="code"
+                                value="{{ old('code', $semester->code) }}" required>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="mb-4">
-                    <label for="code" class="form-label">
-                        Code
-                    </label>
-                    <input type="text" class="form-control" id="code" name="code"
-                        value="{{ old('code', $semester->code) }}" required>
-                </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
 
-                    <button type="submit" class="btn btn-primary me-2">
-                        Update
-                    </button>
 
                     <a href="{{ route('semesters.index') }}" class="btn btn-secondary">
                         Cancel
                     </a>
+
+                    <button type="submit" class="btn btn-primary me-2">
+                        Update
+                    </button>
                 </div>
             </form>
         </div>

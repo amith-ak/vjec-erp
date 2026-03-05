@@ -251,7 +251,6 @@ class DepartmentController extends Controller
     public function viewEmployees($id)
     {
         $employees =  Employee::where('department_id',$id)->get();
-        dd($employees);
     } 
 
 }

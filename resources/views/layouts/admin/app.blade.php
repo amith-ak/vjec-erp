@@ -1,20 +1,15 @@
 <!doctype html>
 
-<html
-  lang="en"
-  class=" layout-navbar-fixed layout-menu-fixed layout-compact "
-  dir="ltr"
-  data-skin="default"
-  data-bs-theme="light"
-  data-assets-path="/assets/"
-  data-template="vertical-menu-template">
-  <head>
+<html lang="en" class=" layout-navbar-fixed layout-menu-fixed layout-compact " dir="ltr" data-skin="default"
+    data-bs-theme="light" data-assets-path="/assets/" data-template="vertical-menu-template">
+
+<head>
+
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>VJEC ERP</title>
 
@@ -27,8 +22,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&ampdisplay=swap"
-      rel="stylesheet" />
+        href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&ampdisplay=swap"
+        rel="stylesheet" />
 
     <link rel="stylesheet" href="{{asset('assets/vendor/fonts/iconify-icons.css')}}" />
     <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
@@ -61,7 +56,7 @@
     <link rel="stylesheet" href="{{asset('assets/vendor/css/pages/cards-advance.css')}}" />
 
     <!-- Helpers -->
-    
+
     <script src="{{asset('assets/vendor/js/helpers.js')}}"></script>
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
 
@@ -71,43 +66,43 @@
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
 
     <script src="{{asset('assets/js/config.js')}}"></script>
-  </head>
+</head>
 
-  <body>
+<body>
     @include('sweetalert::alert')
     <!-- Layout wrapper -->
     <div class="layout-wrapper layout-content-navbar  ">
-      <div class="layout-container">
-        @include('layouts.admin.sidemenu')
+        <div class="layout-container">
+            @include('layouts.admin.sidemenu')
 
-        <!-- Layout container -->
-        <div class="layout-page">
-          <!-- Navbar -->
-          @include('layouts.admin.navbar')
-          
+            <!-- Layout container -->
+            <div class="layout-page">
+                <!-- Navbar -->
+                @include('layouts.admin.navbar')
 
-          <!-- / Navbar -->
 
-          <!-- Content wrapper -->
-          <div class="content-wrapper">
-            <!-- Content -->
-            @yield('content')
-            <!-- / Content -->
+                <!-- / Navbar -->
 
-            @include('layouts.admin.footer')
+                <!-- Content wrapper -->
+                <div class="content-wrapper">
+                    <!-- Content -->
+                    @yield('content')
+                    <!-- / Content -->
 
-            <div class="content-backdrop fade"></div>
-          </div>
-          <!-- Content wrapper -->
+                    @include('layouts.admin.footer')
+
+                    <div class="content-backdrop fade"></div>
+                </div>
+                <!-- Content wrapper -->
+            </div>
+            <!-- / Layout page -->
         </div>
-        <!-- / Layout page -->
-      </div>
 
-      <!-- Overlay -->
-      <div class="layout-overlay layout-menu-toggle"></div>
+        <!-- Overlay -->
+        <div class="layout-overlay layout-menu-toggle"></div>
 
-      <!-- Drag Target Area To SlideIn Menu On Small Screens -->
-      <div class="drag-target"></div>
+        <!-- Drag Target Area To SlideIn Menu On Small Screens -->
+        <div class="drag-target"></div>
     </div>
     <!-- / Layout wrapper -->
 
@@ -128,7 +123,7 @@
 
     <script src="{{asset('assets/vendor/js/menu.js')}}"></script>
 
- 
+
 
     <!-- endbuild -->
     <!-- Vendors JS -->
@@ -146,36 +141,39 @@
     <!-- Main JS -->
     
     <script src="{{asset('assets/js/main.js')}}"></script>
- 
+
 
     <!-- Page JS -->
     {{-- <script src="{{asset('assets/js/dashboards-analytics.js')}}"></script> --}}
 
     {{-- Sweetalert2 --}}
     @if(session('success'))
-      <script>
-      document.addEventListener('DOMContentLoaded', function () {
-          Swal.fire({
-              icon: 'success',
-              title: 'Success',
-              text: "{{ session('success') }}",
-              confirmButtonColor: '#696cff'
-          });
-      });
-      </script>
-      @endif
-
-      @if(session('error'))
-      <script>
-      document.addEventListener('DOMContentLoaded', function () {
-          Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: "{{ session('error') }}",
-              confirmButtonColor: '#ff3e1d'
-          });
-      });
-      </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: "{{ session('success') }}",
+            confirmButtonColor: '#696cff'
+        });
+    });
+    </script>
     @endif
-  </body>
+
+    @if(session('error'))
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: "{{ session('error') }}",
+            confirmButtonColor: '#ff3e1d'
+        });
+    });
+    </script>
+
+    @endif
+    @stack('scripts')
+</body>
+
 </html>

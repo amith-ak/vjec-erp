@@ -1,95 +1,150 @@
 @extends('layouts.admin.app')
+
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
+
+    {{-- Breadcrumb --}}
     <div class="row mb-3">
         <div class="col-md-8">
-           <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item">
-                        <a href="{{ url('admin/configurations') }}">
-                            <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
-                    </li>
-
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('batches.index') }}">Batches</a>
-                    </li>
-
-                    <li class="breadcrumb-item active" aria-current="page">
-                        Edit
-                    </li>
-                </ol>
-            </nav>
-        </div>
-        <div class="col-md-4 text-end">
-            <a class="btn btn-info mb-2" href="{{ url('admin/configurations') }}">
-                Configurations
-            </a>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="{{ url('admin/configurations') }}">Configurations</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ route('batches.index') }}">Batches</a>
+                </li>
+                <li class="breadcrumb-item active">Edit</li>
+            </ol>
         </div>
     </div>
+
+    {{-- Card --}}
     <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0">Edit Batch</h5>
+            <h5 class="mb-0">Edit Batch</h5>
         </div>
+
         <div class="card-body">
-            <form action="{{ route('batches.update',$batch->id) }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('batches.update', $batch->id) }}" method="POST">
                 @csrf
-                <input name="_method" type="hidden" value="PUT">
+                @method('PUT')
+
+                {{-- Errors --}}
                 @if ($errors->any())
-                <div class="alert alert-warning" role="alert">
-                    <ul>
+                <div class="alert alert-warning">
+                    <ul class="mb-0">
                         @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                         @endforeach
                     </ul>
                 </div>
                 @endif
+
+                {{-- Degree --}}
                 <div class="mb-3">
-                    <label class="form-label">Scheme <span class="text-danger">*</span>
-                    </label>
-
-                    <select name="scheme_id" class="form-select" required>
-                        <option value="">-- Select Scheme --</option>
-
-                        @foreach($schemes as $scheme)
-                        <option value="{{ $scheme->id }}"
-                            {{ old('scheme_id', $batch->scheme_id ?? '') == $scheme->id ? 'selected' : '' }}>
-                            {{ $scheme->title }}
+                    <label class="form-label">Degree</label>
+                    <select name="degree_id" id="degree_id" class="form-select select2Basic" required>
+                        <option value="">-- Select Degree --</option>
+                        @foreach ($degrees as $degree)
+                        <option value="{{ $degree->id }}"
+                            {{ old('degree_id', $batch->scheme->degree_id) == $degree->id ? 'selected' : '' }}>
+                            {{ $degree->title }}
                         </option>
                         @endforeach
                     </select>
                 </div>
 
+                {{-- Scheme --}}
                 <div class="mb-3">
-                    <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="title" name="title" value="{{$batch->title}}" >
+                    <label class="form-label">
+                        Scheme
+                    </label>
+
+                    <select name="scheme_id" id="scheme_id" class="form-select select2Basic" required>
+                        <option value="{{ $batch->scheme->id }}" selected>
+                            {{ $batch->scheme->title }}
+                        </option>
+                    </select>
                 </div>
 
+                {{-- Title --}}
+                <div class="mb-3">
+                    <label class="form-label">Title </label>
+                    <input type="text" name="title" class="form-control" value="{{ old('title', $batch->title) }}"
+                        required>
+                </div>
+
+                {{-- Dates --}}
                 <div class="row mb-4">
                     <div class="col-md-6">
-                        <label for="startDate" class="form-label">
-                            Start Date <span class="text-danger">*</span>
-                        </label>
-                        <input type="date" class="form-control" id="startDate" name="startDate"
-                            value="{{ old('startDate', optional($batch->startDate)->format('Y-m-d')) }}">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" name="startDate" class="form-control"
+                            value="{{ old('startDate', \Carbon\Carbon::parse($batch->startDate)->format('Y-m-d')) }}">
                     </div>
 
                     <div class="col-md-6">
-                        <label for="endDate" class="form-label">
-                            End Date <span class="text-danger">*</span>
-                        </label>
-                        <input type="date" class="form-control" id="endDate" name="endDate"
-                            value="{{ old('endDate', optional($batch->endDate)->format('Y-m-d')) }}">
+                        <label class="form-label">End Date</label>
+                        <input type="date" name="endDate" class="form-control"
+                            value="{{ old('endDate', \Carbon\Carbon::parse($batch->endDate)->format('Y-m-d')) }}">
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end gap-2 mt-3">
+                {{-- Actions --}}
+                <div class="d-flex justify-content-end gap-2">
                     <a href="{{ route('batches.index') }}" class="btn btn-secondary">Cancel</a>
                     <button type="submit" class="btn btn-primary">Update</button>
-                    
                 </div>
-
             </form>
         </div>
     </div>
 </div>
 @endsection
+@push('scripts')
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
+
+<script>
+$(document).ready(function() {
+
+    $('#degree_id').select2({
+        width: '100%'
+    });
+    $('#scheme_id').select2({
+        width: '100%'
+    });
+
+    $(document).on('change.select2', '#degree_id', function() {
+
+        let degreeId = $(this).val();
+        let schemeSelect = $('#scheme_id');
+
+        schemeSelect.select2('destroy');
+        schemeSelect.empty().append('<option value="">-- Select Scheme --</option>');
+
+        if (!degreeId) {
+            schemeSelect.select2({
+                width: '100%'
+            });
+            return;
+        }
+
+        $.get("{{ route('admin.get.schemes', ':degree') }}".replace(':degree', degreeId),
+            function(schemes) {
+
+                console.log('Schemes:', schemes);
+
+                $.each(schemes, function(i, scheme) {
+                    schemeSelect.append(
+                        `<option value="${scheme.id}">${scheme.title}</option>`
+                    );
+                });
+
+                schemeSelect.select2({
+                    width: '100%'
+                });
+            }
+        );
+    });
+
+});
+</script>
+@endpush
