@@ -31,7 +31,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Subject Types</h5>
             <a href="{{ route('admin.subject-types.create') }}" class="btn btn-primary btn-sm">
-                Add Subject Type
+                Add Subject Type 
             </a>
         </div>
 

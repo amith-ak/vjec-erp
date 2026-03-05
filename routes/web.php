@@ -481,13 +481,7 @@ Route::middleware(['web'])->group(function () {
             
            Route::resource('degree-semesters', DegreeSemesterController::class);
            Route::post('degree-semesters/toggle-status',[DegreeSemesterController::class, 'toggleStatus'])->name('degree-semesters.toggle-status');
-           Route::resource('subject-types', SubjectTypeController::class)->names('admin.subject-types');
-           Route::resource('subject-categories', SubjectCategoryController::class)->names('admin.subject-categories');
-           Route::resource('subjects', SubjectController::class);
-           Route::post('subjects/toggle-status', [SubjectController::class,'toggleStatus'])->name('subjects.toggleStatus');
-           Route::resource('subjects.modules',SubjectModuleController::class)->names('subject-modules');
-           
-
+          
 
             //employees compensatory leave request for approval
             Route::get('/compensatory-leave', [App\Http\Controllers\Employee\LeaveController::class, 'viewCompensatory'])->name('compensatory-leave.requests');
