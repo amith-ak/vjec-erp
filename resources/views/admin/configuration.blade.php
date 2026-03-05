@@ -365,14 +365,14 @@
                 </div>
             </a>
         </div>
-        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+        <!-- <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/scheme')}}">
                 <div class="card-body">
                     <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Schemes</p>
                 </div>
             </a>
-        </div>
+        </div> -->
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/semesters')}}">
                 <div class="card-body">
@@ -385,11 +385,11 @@
             <a href="{{url('admin/degree-semesters')}}">
                 <div class="card-body">
                     <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
-                    <p class="icon-name text-capitalize text-truncate mb-0">Degree Semesters</p>
+                    <p class="icon-name text-capitalize text-truncate mb-0">Degree Semester Mapping</p>
                 </div>
             </a>
         </div>
-        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+        <!-- <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/batch-branches')}}">
                 <div class="card-body">
                     <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
@@ -404,7 +404,7 @@
                     <p class="icon-name text-capitalize mb-0">Batch Branch Semesters</p>
                 </div>
             </a>
-        </div>
+        </div> -->
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{ url('admin/subject-types') }}">
                 <div class="card-body">

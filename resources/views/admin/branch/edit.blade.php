@@ -45,7 +45,7 @@
                     <label class="form-label">Degree
                     </label>
 
-                    <select name="degree_id" class="form-select" required>
+                    <select name="degree_id"  id="degree_id" class="form-select select2Basic" required>
                         <option value="">-- Select Degree --</option>
 
                         @foreach($degrees as $degree)
@@ -70,11 +70,22 @@
                         value="{{$branch->establishedDate}}">
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
-                    <button type="submit" class="btn btn-primary me-2">UPDATE </button>
                     <a href="{{ route('branches.index') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary me-2">UPDATE </button>
+
                 </div>
             </form>
         </div>
     </div>
 </div>
+@endsection
+@section('scripts')
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
+<script>
+    $(document).ready(function(){
+            $('#degree_id').select2({
+        width: '100%'
+    });
+    });
+</script>
 @endsection

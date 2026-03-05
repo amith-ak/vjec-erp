@@ -21,9 +21,8 @@ class BatchBranchSemester extends Model
 
     protected $casts = [
         'fromDate' => 'date',
-        'toDate'   => 'date'
+        'toDate'   => 'date',
     ];
-    
 
     /* ========================
      | Relationships
@@ -31,13 +30,11 @@ class BatchBranchSemester extends Model
 
     public function batchBranch()
     {
-        return $this->belongsTo(BatchBranch::class);
+        return $this->belongsTo(BatchBranch::class, 'batch_branch_id');
     }
 
     public function semester()
     {
-        return $this->belongsTo(Semester::class);
+        return $this->belongsTo(Semester::class, 'semester_id');
     }
-
-  
 }

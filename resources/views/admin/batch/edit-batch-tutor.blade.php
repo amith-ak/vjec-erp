@@ -70,12 +70,7 @@
 
                         <!-- Course Dropdown -->
                         <div class="mb-3">
-                            <label for="course" class="form-label">Course</label>
-                            <select id="course" class="select2 form-select" name="course">
-                                <option value="bTech" {{ $tutor->course == "bTech" ? 'selected' : '' }}>B.Tech</option>
-                                <option value="mTech" {{ $tutor->course  == "mTech" ? 'selected' : '' }}>M.Tech</option>
-                                <option value="mba" {{ $tutor->course  == "mba" ? 'selected' : '' }}>MBA</option>
-                            </select>
+                           <input type="hidden" name="course" value="{{$tutor->course}}">
                         </div>
 
                         <!-- Staff Dropdown -->

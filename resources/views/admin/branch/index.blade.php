@@ -41,9 +41,56 @@
 
     <div class="row">
         <div class="col-md-12 m-1 ">
-            <a class="btn btn-info" href="{{route('branches.create')}}" style="float:right;"> Add New </a>
+              <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addBranchCanvas">
+                Add New
+            </a>
         </div>
 
+    </div>
+
+    <div class="offcanvas offcanvas-end {{ $errors->any() ? 'show' : '' }}" id="addBranchCanvas" tabindex="-1"
+        style="{{ $errors->any() ? 'visibility:visible;' : '' }}">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title">Add Branch</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+
+        <div class="offcanvas-body">
+            <form action="{{ route('branches.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+
+                <div class="mb-3">
+                    <label class="form-label">Degree<span class="text-danger">*</span></label>
+                    <select name="degree_id" class="form-select select2Basic" required>
+                        <option value="">-- Select Degree --</option>
+
+                        @foreach($degrees as $degree)
+                        <option value="{{ $degree->id }}">
+                            {{ $degree->title }}
+                        </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="title" name="title" value="{{old('title')}}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="code" class="form-label">Branch code<span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="code" name="code" value="{{old('code')}}" required>
+                </div>
+                <div class="mb-4">
+                    <label for="branch" class="form-label">Established date<span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="establishedDate" name="establishedDate"
+                        value="{{old('establishedDate')}}">
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
+                    <button type="submit" class="btn btn-primary me-2">Save</button>
+                </div>
+
+            </form>
+        </div>
     </div>
 
     <!-- customers List Table -->
@@ -93,14 +140,14 @@
                                     </td>
                                     <td>
                                         <a href="{{ route('branches.edit', $branch->id) }}"
-                                            class="btn btn-sm btn-primary">Edit</a>
+                                            class="btn btn-sm btn-primary m-1">Edit</a>
 
                                         <form action="{{ route('branches.destroy', $branch->id) }}" method="POST"
                                             style="display:inline;">
                                             @csrf
                                             @method('DELETE')
                                             <button class="btn btn-sm btn-danger"
-                                                onclick="return confirm('Delete this branch?')">
+                                                onclick="return confirm('Do you really want to delete this branch?')">
                                                 Delete
                                             </button>
                                         </form>
@@ -124,8 +171,19 @@
 
 @endsection
 @section('custom-scripts')
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
+
 <script type="text/javascript">
 $(document).ready(function() {
+    document.addEventListener('shown.bs.offcanvas', function(event) {
+        const offcanvas = event.target;
+
+        $(offcanvas).find('.select2Basic').select2({
+            width: '100%',
+            dropdownParent: $(offcanvas),
+            allowClear: true,
+        });
+    });
     $('#branchesTable').DataTable({
         paging: true,
         searching: true,

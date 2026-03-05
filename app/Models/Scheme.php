@@ -13,10 +13,19 @@ class Scheme extends Model
         'title',
         'effectiveYear',
         'status',
+        'degree_id',
     ];
 
     public function academicBatches()
     {
         return $this->hasMany(AcademicBatch::class);
+    }
+    public function degree()
+    {
+        return $this->belongsTo(Degree::class);
+    }
+    public function batches()
+    {
+        return $this->hasMany(AcademicBatch::class, 'scheme_id');
     }
 }
