@@ -131,14 +131,14 @@
                           <span class="dropdown-shortcuts-icon rounded-circle mb-3">
                             <i class="icon-base ti tabler-calendar icon-26px text-heading"></i>
                           </span>
-                          <a href="app-calendar.html" class="stretched-link">Calendar</a>
+                          <a href="#" class="stretched-link">Calendar</a>
                           <small>Appointments</small>
                         </div>
                         <div class="dropdown-shortcuts-item col">
                           <span class="dropdown-shortcuts-icon rounded-circle mb-3">
                             <i class="icon-base ti tabler-file-dollar icon-26px text-heading"></i>
                           </span>
-                          <a href="app-invoice-list.html" class="stretched-link">Invoice App</a>
+                          <a href="#" class="stretched-link">Invoice App</a>
                           <small>Manage Accounts</small>
                         </div>
                       </div>
