@@ -68,4 +68,9 @@ class Item extends Model
                     ->withPivot('quantity', 'rate', 'amount')
                     ->withTimestamps();
     }
+
+     public function bin()
+    {
+        return $this->belongsTo(Bin::class, 'bin_id');
+    }
 }
