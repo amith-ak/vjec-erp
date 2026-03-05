@@ -8,13 +8,18 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
+
                 <li class="breadcrumb-item">
-                    <a href="{{ route('subjects.index') }}">
-                        <i class="icon-base ti tabler-book me-1"></i>
-                        Subjects
-                    </a>
+                    <a href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
                 </li>
-                <li class="breadcrumb-item active">Edit</li>
+
+                <li class="breadcrumb-item" aria-current="page">
+                    <a href="{{ route('subjects.index') }}"> Subjects</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    Edit
+                </li>
             </ol>
         </nav>
 
@@ -29,42 +34,13 @@
         </div>
 
         <div class="card-body">
-            <form action="{{ route('subjects.update', $subject->id) }}"
-                  method="POST"
+            <form action="{{ route('subjects.update', $subject->id) }}" 
+                  method="POST" 
                   enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
                 <div class="row g-3">
-
-                    {{-- Code --}}
-                    <div class="col-md-4">
-                        <label class="form-label">Subject Code *</label>
-                        <input type="text"
-                               name="code"
-                               class="form-control @error('code') is-invalid @enderror"
-                               value="{{ old('code', $subject->code) }}">
-                        @error('code') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-
-                    {{-- Title --}}
-                    <div class="col-md-8">
-                        <label class="form-label">Title *</label>
-                        <input type="text"
-                               name="title"
-                               class="form-control @error('title') is-invalid @enderror"
-                               value="{{ old('title', $subject->title) }}">
-                        @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-
-                    {{-- Abbreviation --}}
-                    <div class="col-md-4">
-                        <label class="form-label">Abbreviation</label>
-                        <input type="text"
-                               name="abbreviation"
-                               class="form-control"
-                               value="{{ old('abbreviation', $subject->abbreviation) }}">
-                    </div>
 
                     {{-- Scheme --}}
                     <div class="col-md-4">
@@ -79,6 +55,44 @@
                             @endforeach
                         </select>
                     </div>
+
+                    {{-- Code --}}
+                    <div class="col-md-4">
+                        <label class="form-label">Subject Code *</label>
+                        <input type="text" name="code"
+                               class="form-control @error('code') is-invalid @enderror"
+                               value="{{ old('code', $subject->code) }}">
+                        @error('code') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    {{-- Slot --}}
+                    <div class="col-md-4">
+                        <label class="form-label">Slot</label>
+                        <input type="text" name="slot"
+                               class="form-control"
+                               value="{{ old('slot', $subject->slot) }}">
+                    </div>
+
+                    {{-- Title --}}
+                    <div class="col-md-8">
+                        <label class="form-label">Title *</label>
+                        <input type="text" name="title"
+                               class="form-control @error('title') is-invalid @enderror"
+                               value="{{ old('title', $subject->title) }}">
+                        @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    {{-- Abbreviation --}}
+                    <div class="col-md-4">
+                        <label class="form-label">Abbreviation</label>
+                        <input type="text" name="abbreviation"
+                               class="form-control"
+                               value="{{ old('abbreviation', $subject->abbreviation) }}">
+                    </div>
+
+                    
+
+                    
 
                     {{-- Type --}}
                     <div class="col-md-4">
@@ -108,66 +122,56 @@
                         </select>
                     </div>
 
-                    {{-- Credit --}}
-                    <div class="col-md-2">
+                    {{-- Credit (Dropdown like Create) --}}
+                    <div class="col-md-4">
                         <label class="form-label">Credit</label>
-                        <input type="number"
-                               name="credit"
-                               min="0"
-                               class="form-control"
-                               value="{{ old('credit', $subject->credit) }}">
+                        <select name="credit" class="form-select">
+                            @for($i = 0; $i <= 10; $i++)
+                                <option value="{{ $i }}"
+                                    {{ old('credit', $subject->credit) == $i ? 'selected' : '' }}>
+                                    {{ $i }}
+                                </option>
+                            @endfor
+                        </select>
                     </div>
 
                     {{-- CIE --}}
-                    <div class="col-md-2">
-                        <label class="form-label">CIE Marks</label>
-                        <input type="number"
-                               name="cie"
-                               min="0"
+                    <div class="col-md-4">
+                        <label class="form-label">Internal Evaluation Marks</label>
+                        <input type="number" name="cie" min="0"
                                class="form-control"
                                value="{{ old('cie', $subject->cie) }}">
                     </div>
 
                     {{-- ESE --}}
-                    <div class="col-md-2">
-                        <label class="form-label">ESE Marks</label>
-                        <input type="number"
-                               name="ese"
-                               min="0"
+                    <div class="col-md-4">
+                        <label class="form-label">End Semester Examination Marks</label>
+                        <input type="number" name="ese" min="0"
                                class="form-control"
                                value="{{ old('ese', $subject->ese) }}">
                     </div>
 
                     {{-- Hours --}}
-                    <div class="col-md-2">
+                    <div class="col-md-4">
                         <label class="form-label">Hours</label>
-                        <input type="number"
-                               name="hours"
-                               min="0"
+                        <input type="number" name="hours" min="0"
                                class="form-control"
                                value="{{ old('hours', $subject->hours) }}">
                     </div>
 
-                    {{-- Split --}}
-                    <div class="col-md-2 d-flex align-items-end">
-                        <div class="form-check">
-                            <input type="hidden" name="split" value="0">
-                            <input class="form-check-input"
-                                   type="checkbox"
-                                   name="split"
-                                   value="1"
-                                   {{ old('split', $subject->split) ? 'checked' : '' }}>
-                            <label class="form-check-label">
-                                Split Subject
-                            </label>
-                        </div>
+                    {{-- Split (Dropdown like Create) --}}
+                    <div class="col-md-4">
+                        <label class="form-label">Split Subject</label>
+                        <select name="split" class="form-select">
+                            <option value="0" {{ old('split', $subject->split) == 0 ? 'selected' : '' }}>No</option>
+                            <option value="1" {{ old('split', $subject->split) == 1 ? 'selected' : '' }}>Yes</option>
+                        </select>
                     </div>
 
                     {{-- Syllabus --}}
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label">Syllabus (PDF)</label>
-                        <input type="file"
-                               name="syllabus"
+                        <input type="file" name="syllabus"
                                class="form-control @error('syllabus') is-invalid @enderror"
                                accept="application/pdf">
 
@@ -185,32 +189,17 @@
                         @error('syllabus') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
-                    {{-- Status --}}
-                    <div class="col-md-3 d-flex align-items-end">
-                        <div class="form-check">
-                            <input type="hidden" name="status" value="0">
-                            <input class="form-check-input"
-                                   type="checkbox"
-                                   name="status"
-                                   value="1"
-                                   {{ old('status', $subject->status) ? 'checked' : '' }}>
-                            <label class="form-check-label">
-                                Active
-                            </label>
-                        </div>
-                    </div>
-
                 </div>
 
-                <div class="mt-4">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="icon-base ti tabler-device-floppy me-1"></i>
-                        Update
-                    </button>
-
+                {{-- Buttons aligned like Create --}}
+                <div class="mt-4 d-flex justify-content-end gap-2">
                     <a href="{{ route('subjects.index') }}" class="btn btn-outline-secondary">
                         Cancel
                     </a>
+                    <button type="submit" class="btn btn-primary">
+                        {{-- <i class="icon-base ti tabler-device-floppy me-1"></i> --}}
+                        Update
+                    </button>
                 </div>
 
             </form>

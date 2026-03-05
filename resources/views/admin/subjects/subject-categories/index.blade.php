@@ -42,7 +42,7 @@
                         <th>#</th>
                         <th>Title</th>
                         <th>Status</th>
-                        <th width="100">Actions</th>
+                        <th width="150">Actions</th>
                     </tr>
                 </thead>
                 <tbody>

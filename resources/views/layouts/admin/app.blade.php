@@ -46,7 +46,7 @@
     <!-- endbuild -->
 
     {{-- <link rel="stylesheet" href="{{asset('assets/vendor/libs/apex-charts/apex-charts.css')}}" /> --}}
-    <link rel="stylesheet" href="{{asset('assets/vendor/libs/swiper/swiper.css')}}" />
+    {{-- <link rel="stylesheet" href="{{asset('assets/vendor/libs/swiper/swiper.css')}}" /> --}}
     <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}" />
     <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}" />
     <link rel="stylesheet" href="{{asset('assets/vendor/fonts/flag-icons.css')}}" />
@@ -128,12 +128,19 @@
     <!-- endbuild -->
     <!-- Vendors JS -->
     {{-- <script src="{{asset('assets/vendor/libs/apex-charts/apexcharts.js')}}"></script> --}}
-    <script src="{{asset('assets/vendor/libs/swiper/swiper.js')}}"></script>
+    {{-- <script src="{{asset('assets/vendor/libs/swiper/swiper.js')}}"></script> --}}
     <script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+    <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
     @yield('scripts')
     <!-- <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.js')}}" /> -->
+    <script>
+    $(document).ready(function() {
+        $('.select2').select2();
+        });
+    </script>
     @yield('custom-scripts')
     <!-- Main JS -->
+    
     <script src="{{asset('assets/js/main.js')}}"></script>
 
 
