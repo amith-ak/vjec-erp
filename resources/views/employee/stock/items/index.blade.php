@@ -1,27 +1,33 @@
 @extends('layouts.stock.app')
 
 @section('content')
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between mb-3">
-        <h4>Items Management</h4>
+<div class="container-xxl flex-grow-1 container-p-y">
+    <!-- Header with Breadcrumb -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">Items Management</h4>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active">Items Management</li>
+                </ol>
+            </nav>
+        </div>
         <a href="{{ route('items.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus me-2"></i>Add New Item
+            <i class="bi bi-plus-circle me-1">+</i> Add New Item
         </a>
     </div>
 
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+        <div class="alert alert-success alert-dismissible" role="alert">
+            {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
     <!-- Filter Section -->
     <div class="card mb-4">
-        <div class="card-header bg-white">
-            <h5 class="mb-0">
-                <i class="fas fa-filter me-2"></i>Filter Items
-            </h5>
+        <div class="card-header">
+            <h5 class="card-title mb-0">Filter Items</h5>
         </div>
         <div class="card-body">
             <form method="GET" action="{{ route('items.index') }}" id="filterForm">
@@ -31,7 +37,7 @@
                         <label class="form-label">Search</label>
                         <div class="input-group">
                             <span class="input-group-text bg-white">
-                                <i class="fas fa-search text-muted"></i>
+                                <i class="bi bi-search text-muted"></i>
                             </span>
                             <input type="text" 
                                    name="search" 
@@ -90,15 +96,28 @@
                         </select>
                     </div>
 
+                    <!-- Brand Filter -->
+                    <div class="col-md-4">
+                        <label class="form-label">Brand</label>
+                        <select name="brand" class="form-select select2-filter">
+                            <option value="">All Brands</option>
+                            @foreach($brands as $brand)
+                                <option value="{{ $brand->id }}" {{ request('brand') == $brand->id ? 'selected' : '' }}>
+                                    {{ $brand->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
                     <!-- Filter Actions -->
                     <div class="col-12 mt-3">
                         <hr class="my-3">
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-filter me-2"></i>Apply Filters
+                                <i class="bi bi-filter me-2"></i>Apply Filters
                             </button>
                             <a href="{{ route('items.index') }}" class="btn btn-secondary">
-                                <i class="fas fa-undo me-2"></i>Reset Filters
+                                <i class="bi bi-arrow-counterclockwise me-2"></i>Reset Filters
                             </a>
                         </div>
                     </div>
@@ -108,39 +127,30 @@
     </div>
 
     <!-- Active Filters -->
-    @if(request()->anyFilled(['search', 'asset_type', 'Subcategory', 'status', 'min_stock', 'max_stock', 'supplier', 'date_from', 'date_to']))
+    @if(request()->anyFilled(['search', 'asset_type', 'Subcategory', 'status', 'supplier', 'brand']))
     <div class="mb-3">
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <span class="text-muted">Active Filters:</span>
             @if(request('search'))
-                <span class="badge bg-info text-white">Search: {{ request('search') }}</span>
+                <span class="badge bg-label-info">Search: {{ request('search') }}</span>
             @endif
             @if(request('asset_type'))
-                <span class="badge bg-info text-white">Asset Type: {{ $assetTypes->find(request('asset_type'))->name ?? '' }}</span>
+                <span class="badge bg-label-info">Asset Type: {{ $assetTypes->find(request('asset_type'))->name ?? '' }}</span>
             @endif
             @if(request('Subcategory'))
-                <span class="badge bg-info text-white">Sub-Category: {{ $SubCategories->find(request('Subcategory'))->name ?? '' }}</span>
+                <span class="badge bg-label-info">Sub-Category: {{ $SubCategories->find(request('Subcategory'))->name ?? '' }}</span>
             @endif
             @if(request('status'))
-                <span class="badge bg-info text-white">Status: {{ ucfirst(request('status')) }}</span>
-            @endif
-            @if(request('min_stock'))
-                <span class="badge bg-info text-white">Min Stock: {{ request('min_stock') }}</span>
-            @endif
-            @if(request('max_stock'))
-                <span class="badge bg-info text-white">Max Stock: {{ request('max_stock') }}</span>
+                <span class="badge bg-label-info">Status: {{ ucfirst(request('status')) }}</span>
             @endif
             @if(request('supplier'))
-                <span class="badge bg-info text-white">Supplier: {{ $suppliers->find(request('supplier'))->name ?? '' }}</span>
+                <span class="badge bg-label-info">Supplier: {{ $suppliers->find(request('supplier'))->name ?? '' }}</span>
             @endif
-            @if(request('date_from'))
-                <span class="badge bg-info text-white">From: {{ request('date_from') }}</span>
-            @endif
-            @if(request('date_to'))
-                <span class="badge bg-info text-white">To: {{ request('date_to') }}</span>
+            @if(request('brand'))
+                <span class="badge bg-label-info">Brand: {{ $brands->find(request('brand'))->name ?? '' }}</span>
             @endif
             <a href="{{ route('items.index') }}" class="text-danger">
-                <i class="fas fa-times-circle"></i> Clear all
+                <i class="bi bi-x-circle"></i> Clear all
             </a>
         </div>
     </div>
@@ -148,87 +158,99 @@
 
     <!-- Items Table -->
     <div class="card">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead class="bg-light">
-                        <tr>
-                            <th width="50">#</th>
-                            <th>Item Name</th>
-                            <th>Model No.</th>
-                            <th>Item Code</th>
-                            <th>Asset Type</th>
-                            <th>Sub-Category</th>
-                            <th class="text-center">Stock Count</th>
-                            <th class="text-center">Status</th>
-                            <th width="150">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($items as $lab)
-                        <tr>
-                            <td>{{ $loop->index + 1 }}</td>
-                            <td>
-                                <strong>{{ $lab->item_name }}</strong>
-                                @if($lab->description)
-                                    <br><small class="text-muted">{{ Str::limit($lab->description, 50) }}</small>
-                                @endif
-                            </td>
-                            <td>{{ $lab->model_no ?? '-' }}</td>
-                            <td>
-                                {{ $lab->item_code ?? '-' }}
-                            </td>
-                            <td>
-                                <span class="badge bg-light text-dark">{{ $lab->assetType->name ?? '-' }}</span>
-                            </td>
-                            <td>{{ $lab->subCategory->name ?? '-' }}</td>
-                            <td class="text-center">
-                                @php
-                                    $stockClass = $lab->current_stock_count <= 5 ? 'danger' : ($lab->current_stock_count <= 10 ? 'warning' : 'success');
-                                @endphp
-                                <span class="badge bg-{{ $stockClass }} text-white">
-                                    {{ $lab->current_stock_count }}
-                                </span>
-                            </td>
-                            <td class="text-center">
-                                <span class="badge bg-{{ $lab->status == 'active' ? 'success' : 'secondary' }} px-3 py-2">
-                                    <i class="fas fa-{{ $lab->status == 'active' ? 'check-circle' : 'minus-circle' }} me-1"></i>
-                                    {{ ucfirst($lab->status) }}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="btn-group" role="group">
-                                    <a href="{{ route('items.edit', $lab->id) }}" class="btn btn-sm btn-warning" title="Edit">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <a href="{{ route('items.show', $lab->id) }}" class="btn btn-sm btn-info" title="View">
-                                        <i class="fas fa-eye"></i>
-                                    </a>
-                                    <form action="{{ route('items.destroy', $lab->id) }}" method="POST" class="d-inline" 
-                                          onsubmit="return confirm('Are you sure you want to delete this item?')">
-                                        @csrf @method('DELETE')
-                                        <button class="btn btn-sm btn-danger" title="Delete">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="9" class="text-center py-4">
-                                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
-                                <h5 class="text-muted">No items found</h5>
-                                <p class="text-muted">Try adjusting your filters or add a new item.</p>
-                                <a href="{{ route('items.create') }}" class="btn btn-primary">
-                                    <i class="fas fa-plus me-2"></i>Add New Item
+        <div class="card-header">
+            <h5 class="card-title mb-0">Items List</h5>
+        </div>
+        <div class="card-datatable table-responsive">
+            <table class="datatables-items table border-top">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Item Name</th>
+                        <th>Model No.</th>
+                        <th>Item Code</th>
+                        <th>Asset Type</th>
+                        <th>Sub-Category</th>
+                        <th class="text-center">Stock Count</th>
+                        <th class="text-center">Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($items as $index => $lab)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>
+                            <strong>{{ $lab->item_name }}</strong>
+                            @if($lab->description)
+                                <br><small class="text-muted">{{ Str::limit($lab->description, 50) }}</small>
+                            @endif
+                        </td>
+                        <td>{{ $lab->model_no ?? '-' }}</td>
+                        <td>{{ $lab->item_code ?? '-' }}</td>
+                        <td>
+                            <span class="badge bg-label-dark">{{ $lab->assetType->name ?? '-' }}</span>
+                        </td>
+                        <td>{{ $lab->subCategory->name ?? '-' }}</td>
+                        <td class="text-center">
+                            @php
+                                $stockClass = $lab->current_stock_count <= 5 ? 'danger' : ($lab->current_stock_count <= 10 ? 'warning' : 'success');
+                            @endphp
+                            <span class="badge bg-label-{{ $stockClass }}">
+                                {{ $lab->current_stock_count }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            @if($lab->status == 'active')
+                                <span class="badge bg-label-success">Active</span>
+                            @else
+                                <span class="badge bg-label-secondary">Inactive</span>
+                            @endif
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <!-- Edit Button -->
+                                <a href="{{ route('items.edit', $lab->id) }}" 
+                                   class="btn btn-sm btn-warning" 
+                                   title="Edit">
+                                    <i class="icon-base ti tabler-edit">Edit</i>
                                 </a>
-                            </td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                
+                                <!-- View Button -->
+                                <a href="{{ route('items.show', $lab->id) }}" 
+                                   class="btn btn-sm btn-info" 
+                                   title="View">
+                                    <i class="icon-base ti tabler-eye">View</i>
+                                </a>
+                                
+                                <!-- Delete Form -->
+                                <form action="{{ route('items.destroy', $lab->id) }}" 
+                                      method="POST" 
+                                      class="d-inline"
+                                      onsubmit="return confirm('Are you sure you want to delete this item?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                                        <i class="icon-base ti tabler-trash">Delete</i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="9" class="text-center py-4">
+                            <i class="bi bi-box-seam fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No items found</h5>
+                            <p class="text-muted">Try adjusting your filters or add a new item.</p>
+                            <a href="{{ route('items.create') }}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-1">+</i> Add New Item
+                            </a>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
@@ -244,15 +266,6 @@
     
     .table td {
         vertical-align: middle;
-    }
-    
-    .btn-group .btn {
-        margin-right: 2px;
-        border-radius: 4px !important;
-    }
-    
-    .btn-group .btn:last-child {
-        margin-right: 0;
     }
     
     .card-header {
@@ -282,10 +295,6 @@
         font-weight: 500;
     }
     
-    .pagination {
-        margin-bottom: 0;
-    }
-    
     .select2-container--default .select2-selection--single {
         height: 38px;
         border: 1px solid #d2d6da;
@@ -295,35 +304,49 @@
     .select2-container--default .select2-selection--single .select2-selection__rendered {
         line-height: 36px;
     }
+    
+    .d-flex.gap-1 {
+        gap: 0.25rem;
+    }
 </style>
 @endpush
 
 @push('scripts')
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 <script>
-    $(document).ready(function() {
-        // Initialize Select2 for filters
-        $('.select2-filter').select2({
-            width: '100%',
-            allowClear: true,
-            placeholder: 'All',
-            minimumResultsForSearch: 8
-        });
-
-        // Auto-submit filters on change (optional - uncomment if needed)
-        // $('.select2-filter, select[name="status"]').on('change', function() {
-        //     $('#filterForm').submit();
-        // });
-    });
-
-
-    // Keyboard shortcut for search focus
-    document.addEventListener('keydown', function(e) {
-        if (e.ctrlKey && e.key === '/') {
-            e.preventDefault();
-            document.querySelector('input[name="search"]').focus();
+$(function() {
+    // Initialize DataTable
+    $('.datatables-items').DataTable({
+        pageLength: 10,
+        responsive: true,
+        order: [[0, 'asc']],
+        language: {
+            search: 'Search Items:',
+            lengthMenu: 'Show _MENU_ entries',
+            info: 'Showing _START_ to _END_ of _TOTAL_ items',
+            infoEmpty: 'Showing 0 to 0 of 0 items',
+            infoFiltered: '(filtered from _MAX_ total items)',
+            zeroRecords: 'No matching items found'
         }
     });
+
+    // Initialize Select2 for filters
+    $('.select2-filter').select2({
+        width: '100%',
+        allowClear: true,
+        placeholder: 'All',
+        minimumResultsForSearch: 8
+    });
+});
+
+// Keyboard shortcut for search focus
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === '/') {
+        e.preventDefault();
+        document.querySelector('input[name="search"]').focus();
+    }
+});
 </script>
 @endpush

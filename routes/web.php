@@ -577,6 +577,11 @@ Route::middleware(['web'])->group(function () {
             Route::get('/api/subcategories/{categoryId}', [App\Http\Controllers\Employee\ApiController::class, 'getSubcategories']);
             Route::get('/api/items/{subcategoryId}', [App\Http\Controllers\Employee\ApiController::class, 'getItems']);
             Route::get('/api/stock-count/{itemId}', [App\Http\Controllers\Employee\ApiController::class, 'getStockCount']);
+            
+            Route::resource('/brands', App\Http\Controllers\Employee\BrandController::class);
+                           
+            
+            });
         });
     });
     Route::middleware(['auth', 'applicant'])->group(function () {
