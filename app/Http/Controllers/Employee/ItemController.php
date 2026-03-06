@@ -17,18 +17,21 @@ use App\Models\Rack;
 use App\Models\Bin;
 use App\Models\Supplier;
 use App\Models\SubCategory;
+use App\Models\Brand;
 
 class ItemController extends Controller
 {
   public function index(Request $request)
 {
-    $assetTypes = AssetType::all();
-    $SubCategories = SubCategory::all();
-    $mesurements = Measurement::all();
-    $taxes = TaxTitle::all();
-    $racks = Rack::all(); // Fixed variable name
-    $bins = Bin::all();
-    $suppliers = Supplier::all();
+    $assetTypes = AssetType::where('status', 'active')->get();
+    $SubCategories = SubCategory::where('status', 'active')->get();
+    $mesurements = Measurement::where('status', 'active')->get();
+    $taxes = TaxTitle::where('status', 'active')->get();
+    $racks = Rack::where('status', 'active')->get();
+    $bins = Bin::where('status', 'active')->get();
+    $suppliers = Supplier::where('status', 'active')->get();
+    $brands = Brand::where('status', 'active')->get();
+
 
     // Start query with relationships
     $query = Item::with(['assetType', 'category', 'subCategory', 'measurement', 'tax', 'supplier', 'rack', 'bin']);
@@ -97,6 +100,10 @@ class ItemController extends Controller
         $query->whereDate('created_at', '<=', $request->date_to);
     }
 
+    if ($request->filled('brand')) {
+        $query->where('brand_id', $request->brand);
+    }
+
     // Get results with pagination
     $items = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
 
@@ -108,21 +115,23 @@ class ItemController extends Controller
         'taxes', 
         'racks', 
         'bins', 
-        'suppliers'
+        'suppliers',
+        'brands'
     ));
 }
 
     public function create()
     {
-        $assetTypes = AssetType::all();
-        $SubCategories = SubCategory::all();
-        $mesurements = Measurement::all();
-        $taxes = TaxTitle::all();
-        $raks = Rack::all();
-        $bins = Bin::all();
-        $suppliers = Supplier::all();
+        $assetTypes = AssetType::where('status', 'active')->get();
+        $SubCategories = SubCategory::where('status', 'active')->get();
+        $mesurements = Measurement::where('status', 'active')->get();
+        $taxes = TaxTitle::where('status', 'active')->get();
+        $raks = Rack::where('status', 'active')->get();
+        $bins = Bin::where('status', 'active')->get();
+        $suppliers = Supplier::where('status', 'active')->get();
+        $brands = Brand::where('status', 'active')->get();
 
-        return view('employee.stock.items.create',compact('assetTypes','SubCategories','mesurements','taxes','raks','bins','suppliers'));
+        return view('employee.stock.items.create',compact('assetTypes','SubCategories','mesurements','taxes','raks','bins','suppliers','brands'));
     }
 
     public function store(Request $request)
@@ -139,7 +148,8 @@ class ItemController extends Controller
           "tax_id" => "required|exists:tax_titles,id",
           "bin_id" => "required|exists:bins,id",
           "status" => "required|string|in:active,inactive",
-          "description" => "nullable|string|max:1000"
+          "description" => "nullable|string|max:1000",
+          "brand_id" => "nullable|exists:brands,id"
         ]);
 
         $item = new Item();
@@ -147,6 +157,7 @@ class ItemController extends Controller
         $item->item_code = $request->itemCode;
         $item->model_no = $request->model_no;
         $item->current_stock_count = $request->no_of_items;
+        $item->total_stock_count = $request->no_of_items;
         $item->asset_type_id = $request->asset_type_id;
         $item->sub_category_id = $request->sub_category_id;
 
@@ -160,6 +171,7 @@ class ItemController extends Controller
         $item->bin_id = $request->bin_id;
         $item->status = $request->status;
         $item->description = $request->description;
+        $item->brand_id = $request->brand_id;
         $item->save();
 
 
@@ -169,15 +181,16 @@ class ItemController extends Controller
     public function edit($id)
 {
     $item = Item::findOrFail($id);
-    $assetTypes = AssetType::all();
-    $SubCategories = SubCategory::all();
-    $mesurements = Measurement::all();
-    $taxes = TaxTitle::all();
-    $raks = Rack::all();
-    $bins = Bin::all();
-    $suppliers = Supplier::all();
+    $assetTypes = AssetType::where('status', 'active')->get();
+    $SubCategories = SubCategory::where('status', 'active')->get();
+    $mesurements = Measurement::where('status', 'active')->get();
+    $taxes = TaxTitle::where('status', 'active')->get();
+    $raks = Rack::where('status', 'active')->get();
+    $bins = Bin::where('status', 'active')->get();
+    $suppliers = Supplier::where('status', 'active')->get();
+    $brands = Brand::where('status', 'active')->get();
 
-    return view('employee.stock.items.edit', compact('item', 'assetTypes', 'SubCategories', 'mesurements', 'taxes', 'raks', 'bins', 'suppliers'));
+    return view('employee.stock.items.edit', compact('item', 'assetTypes', 'SubCategories', 'mesurements', 'taxes', 'raks', 'bins', 'suppliers', 'brands'));
 }
 
 public function update(Request $request, $id)
@@ -194,7 +207,8 @@ public function update(Request $request, $id)
         "tax_id" => "required|exists:tax_titles,id",
         "bin_id" => "required|exists:bins,id",
         "status" => "required|string|in:active,inactive",
-        "description" => "nullable|string|max:1000"
+        "description" => "nullable|string|max:1000",
+        "brand_id" => "nullable|exists:brands,id"
     ]);
 
     $item = Item::findOrFail($id);
@@ -202,18 +216,18 @@ public function update(Request $request, $id)
     $item->item_code = $request->itemCode;
     $item->model_no = $request->model_no;
     $item->current_stock_count = $request->no_of_items;
+    $item->total_stock_count = $request->no_of_items;
     $item->asset_type_id = $request->asset_type_id;
     $item->sub_category_id = $request->sub_category_id;
-
     $subCategory = SubCategory::find($request->sub_category_id);
     $item->category_id = $subCategory->id;
-
     $item->measurement_id = $request->measurement_id;
     $item->supplier_id = $request->supplier_id;
     $item->tax_id = $request->tax_id;
     $item->bin_id = $request->bin_id;
     $item->status = $request->status;
     $item->description = $request->description;
+    $item->brand_id = $request->brand_id;
     $item->save();
 
     return redirect()->route('items.index')->with('success', 'Item updated successfully.');
@@ -229,7 +243,8 @@ public function show($id)
         'supplier',
         'tax',
         'rack',
-        'bin'
+        'bin',
+        'brand'
     ])->findOrFail($id);
     
     return view('employee.stock.items.show', compact('item'));

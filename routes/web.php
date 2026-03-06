@@ -517,7 +517,7 @@ Route::middleware(['web'])->group(function ()
             // Material Request & Purchase Request
             Route::resource('material-requests', App\Http\Controllers\Employee\MaterialRequestController::class);
             Route::resource('purchase-requests', App\Http\Controllers\Employee\PurchaseRequestController::class);
-
+        
             Route::get('approvals', [App\Http\Controllers\Employee\ApprovalController::class,'index'])->name('approvals.index');
             Route::post('approvals/{id}/approve', [App\Http\Controllers\Employee\ApprovalController::class,'approve'])->name('approvals.approve');
             Route::post('approvals/{id}/reject', [App\Http\Controllers\Employee\ApprovalController::class,'reject'])->name('approvals.reject');
@@ -534,11 +534,9 @@ Route::middleware(['web'])->group(function ()
             Route::get('/api/subcategories/{categoryId}', [App\Http\Controllers\Employee\ApiController::class, 'getSubcategories']);
             Route::get('/api/items/{subcategoryId}', [App\Http\Controllers\Employee\ApiController::class, 'getItems']);
             Route::get('/api/stock-count/{itemId}', [App\Http\Controllers\Employee\ApiController::class, 'getStockCount']);
-
             
-
-                        
-                
+            Route::resource('/brands', App\Http\Controllers\Employee\BrandController::class);
+                           
             
             });
         });
