@@ -602,4 +602,3 @@ Route::middleware(['web'])->group(function () {
             Route::post('/declarationForm/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'declaFormSubmission']);
         });
     });
-});
