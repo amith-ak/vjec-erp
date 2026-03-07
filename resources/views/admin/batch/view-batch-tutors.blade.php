@@ -111,30 +111,20 @@
                                         @endforeach
                                     </select>
                                 </div>
+
                                 <div class="mb-3">
                                     <label for="department_id" class="form-label">Department</label>
                                     <select id="department_id" class="select2Basic form-select" name="department_id"
                                         required>
                                         <option value="">--Select Department--</option>
-                                        @foreach ($departments as $department)
-                                        <option value="{{ $department->id }}"
-                                            {{ old('department_id') == $department->id ? 'selected' : '' }}>
-                                            {{ $department->title }}
-                                        </option>
-                                        @endforeach
                                     </select>
                                 </div>
-
+                                <input type="hidden" id="batch_id" value="{{ $batch->id }}">
                                 <!-- Semester Dropdown -->
                                 <div class="mb-3">
                                     <label for="semester" class="form-label">Semester</label>
                                     <select id="semester" class="select2Basic form-select" name="semester" required>
                                         <option value="">--Select Semester--</option>
-                                        @for ($i = 1; $i <= 8; $i++) <option value="{{ $i }}"
-                                            {{ old('semester') == $i ? 'selected' : '' }}>
-                                            Semester {{ $i }}
-                                            </option>
-                                            @endfor
                                     </select>
                                 </div>
                                 <div class="mb-3">
@@ -244,16 +234,20 @@
                                                         <span class="badge bg-success">Ongoing</span>
                                                     </td>
                                                     <td>
-                                                        <a href="{{url('admin/batch/tutor/edit/'.$tutor->id)}}"><i
-                                                                class="icon-base ti tabler-edit"></i></a>
+                                                        <a href="{{ route('employees.show', $tutor->viewEmployee->id) }}"
+                                                            class="btn btn-sm btn-primary m-1">
+                                                            View
+                                                        </a>
+                                                        <a href="{{url('admin/batch/tutor/edit/'.$tutor->id)}}"
+                                                            class="btn btn-info btn-sm m-1">Edit</a>
                                                         <form action="{{ route('batch-tutor.delete', $tutor->id) }}"
                                                             method="POST" style="display:inline">
                                                             @csrf
                                                             @method('DELETE')
 
-                                                            <button type="submit" class="btn btn-link p-0"
+                                                            <button type="submit" class="btn btn-sm btn-danger m-1"
                                                                 onclick="return confirm('Are you sure you want to delete this tutor?')">
-                                                                <i class="icon-base ti tabler-trash text-danger"></i>
+                                                                Delete
                                                             </button>
                                                         </form>
                                                     </td>
@@ -342,6 +336,8 @@ $(document).ready(function() {
         });
     });
 
+
+});
     // toggle button
     function toggleDiv() {
         var selectedValue = document.getElementById("tutorStatus").value;
@@ -353,6 +349,66 @@ $(document).ready(function() {
             div.style.display = "none"; // Hide div
         }
     }
+</script>
+<script>
+$('#branch_id').change(function() {
+
+    let branch_id = $(this).val();
+
+    $.ajax({
+
+        url: "/admin/departments-by-branch/" + branch_id,
+        type: "GET",
+
+        success: function(data) {
+
+
+            $('#department_id').html('<option value="">--Select Department--</option>');
+
+            data.forEach(function(department) {
+
+                $('#department_id').append(
+                    `<option value="${department.id}">${department.title}</option>`
+                );
+
+            });
+
+        }
+
+    });
+
+});
+
+$('#branch_id').change(function() {
+
+    let branch_id = $(this).val();
+    let batch_id = $('#batch_id').val();
+
+    if (branch_id) {
+
+        $.ajax({
+
+            url: "/admin/semesters-by-branch/" + batch_id + "/" + branch_id,
+            type: "GET",
+
+            success: function(data) {
+                $('#semester').html('<option value="">--Select Semester--</option>');
+
+                data.forEach(function(item) {
+
+                    $('#semester').append(
+                        `<option value="${item.id}">${item.title}</option>`
+                    );
+
+                });
+
+            }
+
+        });
+
+    }
+
 });
 </script>
+
 @endsection

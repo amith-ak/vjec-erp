@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('tutors', function (Blueprint $table) {
             $table->id();
-            $table->string('semester')->nullable();
+            $table->integer('semester_id')->nullable();
             $table->unsignedBigInteger('department_id')->nullable();
             $table->foreign('department_id')
                 ->references('id')->on('departments')

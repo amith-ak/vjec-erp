@@ -95,27 +95,85 @@ class BatchController extends Controller
     /**
      * Store a newly created resource in storage.
      */
+
+
     public function store(Request $request)
     {
-
+        //  Basic validation
         $request->validate([
-            'scheme_id' => 'required',
-            'title' => 'required|string|max:200',
+            'scheme_id' => 'required|exists:schemes,id',
+            'title'     => [
+                'required',
+                'string',
+                'max:200',
+                // allows 2012-2013 or 2012 - 2013
+                'regex:/^\d{4}\s*-\s*\d{4}$/'
+            ],
             'startDate' => 'required|date',
-            'endDate'   => 'required|date',
+            'endDate'   => 'required|date|after:startDate',
         ]);
-        $requests = [
-            'scheme_id'      =>  $request->scheme_id,
-            'title'          =>  $request->title,
-            'startDate'      =>  $request->startDate,
-            'endDate'        =>  $request->endDate,
-            'status'         =>  1,
-        ];
-        AcademicBatch::create($requests);
+
+        // Get degree duration via scheme
+        $scheme = Scheme::with('degree')->findOrFail($request->scheme_id);
+
+        if (!$scheme->degree) {
+            return back()->withErrors([
+                'scheme_id' => 'Selected scheme has no degree assigned.'
+            ])->withInput();
+        }
+
+        $degreeDuration = (int) $scheme->degree->duration; // years
+
+        //  Extract years from title
+        preg_match('/(\d{4})\s*-\s*(\d{4})/', $request->title, $matches);
+        $startYear = (int) $matches[1];
+        $endYear   = (int) $matches[2];
+
+        // Title year difference check
+        if (($endYear - $startYear) !== $degreeDuration) {
+            return back()->withErrors([
+                'title' => "Title years must match degree duration of {$degreeDuration} years."
+            ])->withInput();
+        }
+
+        //  Date parsing
+        $startDate = Carbon::parse($request->startDate);
+        $endDate   = Carbon::parse($request->endDate);
+
+        // Validate title years match start/end dates
+        if ($startYear !== (int) $startDate->year) {
+            return back()->withErrors([
+                'title' => 'Title start year must match start date year.'
+            ])->withInput();
+        }
+
+        if ($endYear !== (int) $endDate->year) {
+            return back()->withErrors([
+                'title' => 'Title end year must match end date year.'
+            ])->withInput();
+        }
+
+        //  Validate DATE difference matches degree duration
+        $yearDiff = $startDate->diffInYears($endDate);
+
+        if ($yearDiff !== $degreeDuration) {
+            return back()->withErrors([
+                'endDate' => "Date range must be exactly {$degreeDuration} years as per degree duration."
+            ])->withInput();
+        }
+
+        //  Create batch
+        AcademicBatch::create([
+            'scheme_id' => $request->scheme_id,
+            'title'     => $request->title,
+            'startDate' => $request->startDate,
+            'endDate'   => $request->endDate,
+            'status'    => 1,
+        ]);
+
         Alert::success('Success', 'Batch Created Successfully');
         return redirect('admin/batches');
     }
-
     /**
      * Display the specified resource.
      */
@@ -125,9 +183,11 @@ class BatchController extends Controller
 
         //  get degree id from batch scheme
         $degreeId = $batch->scheme->degree_id;
-
+        $degree = $batch->scheme->degree;
         //  only branches of this degree
-        $branches = Branch::where('degree_id', $degreeId)->get();
+        $branches = Branch::where('degree_id', $degreeId)
+            ->where('status', 1)
+            ->get();
 
         $batch_branches = BatchBranch::where('academic_batch_id', $id)
             ->orderBy('created_at', 'asc')
@@ -137,12 +197,12 @@ class BatchController extends Controller
 
         return view(
             'admin.batch.single-batch',
-            compact('batch', 'batch_branches', 'branches', 'degrees')
+            compact('batch', 'batch_branches', 'branches', 'degrees', 'degree')
         );
     }
     public function addAll(AcademicBatch $batch)
     {
-        // 1️⃣ Validate batch → scheme → degree
+        //  Validate batch → scheme → degree
         if (!$batch->scheme || !$batch->scheme->degree_id) {
             return back()->with(
                 'error',
@@ -152,7 +212,7 @@ class BatchController extends Controller
 
         $degreeId = $batch->scheme->degree_id;
 
-        // 2️⃣ Check branches
+        //  Check branches
         $batchBranches = BatchBranch::where(
             'academic_batch_id',
             $batch->id
@@ -165,7 +225,7 @@ class BatchController extends Controller
             );
         }
 
-        // 3️⃣ Degree → semester mapping must exist
+        //  Degree → semester mapping must exist
         $degreeSemesterQuery = DegreeSemester::where('degree_id', $degreeId)
             ->where('status', 1);
 
@@ -180,7 +240,7 @@ class BatchController extends Controller
         $semesterIds   = $degreeSemesterQuery->pluck('semester_id');
         $totalSemesters = $semesterIds->count();
 
-        // 4️⃣ 🔥 CHECK: are semesters already added for ALL branches?
+        //  CHECK: are semesters already added for ALL branches?
         $allAlreadyAdded = true;
 
         foreach ($batchBranches as $branch) {
@@ -204,7 +264,7 @@ class BatchController extends Controller
             );
         }
 
-        // 5️⃣ Assign missing semesters only
+        //  Assign missing semesters only
         foreach ($batchBranches as $branch) {
             foreach ($semesterIds as $semesterId) {
                 BatchBranchSemester::updateOrCreate(
@@ -233,6 +293,7 @@ class BatchController extends Controller
 
     public function update(Request $request, AcademicBatch $batch)
     {
+        //  Basic validation
         $request->validate([
             'degree_id' => 'required|exists:degrees,id',
             'scheme_id' => [
@@ -240,11 +301,67 @@ class BatchController extends Controller
                 Rule::exists('schemes', 'id')
                     ->where('degree_id', $request->degree_id),
             ],
-            'title'     => 'required|string|max:255',
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+                // allows 2012-2013 OR 2012 - 2013
+                'regex:/^\d{4}\s*-\s*\d{4}$/'
+            ],
             'startDate' => 'required|date',
             'endDate'   => 'required|date|after:startDate',
         ]);
 
+        //  Get degree duration via scheme
+        $scheme = Scheme::with('degree')->findOrFail($request->scheme_id);
+
+        if (!$scheme->degree) {
+            return back()->withErrors([
+                'scheme_id' => 'Selected scheme has no degree assigned.'
+            ])->withInput();
+        }
+
+        $degreeDuration = (int) $scheme->degree->duration; // years
+
+        // Extract years from title
+        preg_match('/(\d{4})\s*-\s*(\d{4})/', $request->title, $matches);
+        $startYear = (int) $matches[1];
+        $endYear   = (int) $matches[2];
+
+        // Title year difference validation
+        if (($endYear - $startYear) !== $degreeDuration) {
+            return back()->withErrors([
+                'title' => "Title years must match degree duration of {$degreeDuration} years."
+            ])->withInput();
+        }
+
+        // Date parsing
+        $startDate = Carbon::parse($request->startDate);
+        $endDate   = Carbon::parse($request->endDate);
+
+        // Title year must match start & end dates
+        if ($startYear !== (int) $startDate->year) {
+            return back()->withErrors([
+                'title' => 'Title start year must match start date year.'
+            ])->withInput();
+        }
+
+        if ($endYear !== (int) $endDate->year) {
+            return back()->withErrors([
+                'title' => 'Title end year must match end date year.'
+            ])->withInput();
+        }
+
+        // Date difference must match degree duration
+        $yearDiff = $startDate->diffInYears($endDate);
+
+        if ($yearDiff !== $degreeDuration) {
+            return back()->withErrors([
+                'endDate' => "Date range must be exactly {$degreeDuration} years as per degree duration."
+            ])->withInput();
+        }
+
+        //  Update batch
         $batch->update([
             'scheme_id' => $request->scheme_id,
             'title'     => $request->title,
@@ -258,49 +375,58 @@ class BatchController extends Controller
     public function storeassignedBranch(Request $request, $id)
     {
         $batch = AcademicBatch::findOrFail($id);
+
         $request->validate([
-            'branchId' => 'required',
+            'branchId' => 'required|array',
             'branchId.*' => 'exists:branches,id',
-            'division' => 'required|alpha|max:255',
-            'sanctionedCount' => 'required|integer|min:1',
+            'division' => 'required|array',
+            'division.*' => ['required', 'regex:/^[A-Z]$/'],
+            'sanctionedCount' => 'required|array',
+            'sanctionedCount.*' => 'required|integer|min:10',
         ]);
 
+        foreach ($request->branchId as $key => $branchId) {
 
-        //  CHECK: same batch + branch + division
-        $exists = BatchBranch::where('academic_batch_id', $batch->id)
-            ->where('branch_id', $request->branchId)
-            ->where('division', $request->division)
-            ->exists();
+            $division = $request->division[$key];
+            $count = $request->sanctionedCount[$key];
 
-        if ($exists) {
-            Alert::error(
-                'Duplicate Entry',
-                'Division "' . $request->division . '" already exists for this branch in this batch.'
-            );
-            return back()->withInput();
+            // Check duplicate for batch + branch + division
+            $exists = BatchBranch::where('academic_batch_id', $batch->id)
+                ->where('branch_id', $branchId)
+                ->where('division', $division)
+                ->exists();
+
+            if ($exists) {
+                Alert::error(
+                    'Duplicate Entry',
+                    'Division "' . $division . '" already exists for this branch in this batch.'
+                );
+                return back()->withInput();
+            }
+
+            BatchBranch::create([
+                'academic_batch_id' => $batch->id,
+                'branch_id' => $branchId,
+                'division' => $division,
+                'sanctionedCount' => $count,
+                'startYear' => Carbon::parse($batch->startDate)->year,
+                'endYear'   => Carbon::parse($batch->endDate)->year,
+                'status'    => 1,
+            ]);
         }
 
-        // Create new record
-        BatchBranch::create([
-            'academic_batch_id' => $batch->id,
-            'branch_id' => $request->branchId,
-            'division' => $request->division,
-            'sanctionedCount' => $request->sanctionedCount,
-            'startYear' => Carbon::parse($batch->startDate)->year,
-            'endYear'   => Carbon::parse($batch->endDate)->year,
-            'status'    => 1,
-        ]);
-
-
-        Alert::success('Success', 'Batch Assigned Successfully');
+        Alert::success('Success', 'Branches Assigned Successfully');
         return redirect('admin/batches/' . $batch->id);
     }
     public function updateBranch(Request $request, $id)
     {
         $request->validate([
             'branch_id' => 'required|exists:branches,id',
-            'division' => 'required|string|max:255',
-            'sanctionedCount' => 'required|integer|min:1',
+            'division' => ['required', 'regex:/^[A-Z]$/'],
+            'sanctionedCount' => 'required|integer|min:10',
+        ], [
+            'division.regex' => 'Division must be a single capital letter like A, B, or C.',
+            'sanctionedCount.min' => 'Sanctioned count must be at least 10 .'
         ]);
 
         $batchBranch = BatchBranch::findOrFail($id);
@@ -316,14 +442,14 @@ class BatchController extends Controller
             'message' => 'Branch updated successfully'
         ]);
     }
-      public function deleteAssignedBranch($id)
+    public function deleteAssignedBranch($id)
     {
         $batchBranch = BatchBranch::findOrFail($id);
 
         // Check if any active students exist in this branch
-         $activeStudents = Student::where('branch_id', $batchBranch->id)
-        ->where('status', 'active')
-        ->exists();
+        $activeStudents = Student::where('branch_id', $batchBranch->id)
+            ->where('status', 'active')
+            ->exists();
         if ($activeStudents > 0) {
             // Show error alert and do NOT delete
             Alert::error('Error', 'Cannot delete this branch. Active students exist.');
@@ -394,12 +520,38 @@ class BatchController extends Controller
     public function viewTutors($id)
     {
         $batch       =  AcademicBatch::find($id);
+           //  get degree id from batch scheme
+        $degreeId = $batch->scheme->degree_id;
+        $degree = $batch->scheme->degree;
+        //  only branches of this degree
+        $branches = Branch::where('degree_id', $degreeId)
+            ->where('status', 1)
+            ->get();
         $employees   =  Employee::all();
-        $branches    =  Branch::all();
-        $departments =  Department::all();
         $tutors      =  Tutor::where('batchId', $batch->id)->where('status', "ongoing")->get();
         $prev_tutors =  Tutor::where('batchId', $batch->id)->where('status', "completed")->get();
-        return view('admin.batch.view-batch-tutors', compact('batch', 'tutors', 'branches', 'employees', 'departments', 'prev_tutors'));
+        return view('admin.batch.view-batch-tutors', compact('batch', 'tutors', 'branches', 'employees', 'prev_tutors'));
+    }
+    public function getDepartments($branch_id)
+    {
+        $departments = Department::where('branch_id', $branch_id)
+            ->where('status', 1)
+            ->get();
+
+        return response()->json($departments);
+    }
+    public function getSemesters($batch_id, $branch_id)
+    {
+        $semesters = BatchBranchSemester::join('batch_branches', 'batch_branches.id', '=', 'batch_branch_semesters.batch_branch_id')
+            ->join('semesters', 'semesters.id', '=', 'batch_branch_semesters.semester_id')
+            ->where('batch_branches.academic_batch_id', $batch_id)
+            ->where('batch_branches.branch_id', $branch_id)
+            ->select('semesters.id', 'semesters.title')
+            ->orderBy('semesters.id')
+            ->distinct()
+            ->get();
+
+        return response()->json($semesters);
     }
     public function storeAssignedTutor(Request $request, $id)
     {
@@ -428,20 +580,16 @@ class BatchController extends Controller
     {
         $tutor  =  Tutor::find($id);
         $batch  =  AcademicBatch::find($tutor->batchId);
+        
+        //  get degree id from batch scheme
+        $degreeId = $batch->scheme->degree_id;
+        $degree = $batch->scheme->degree;
+        //  only branches of this degree
+        $branches = Branch::where('degree_id', $degreeId)
+            ->where('status', 1)
+            ->get();
         $employees   =  Employee::all();
-        $branches    =  Branch::all();
-        $departments = Department::all();
-        return view('admin.batch.edit-batch-tutor', compact('batch', 'tutor', 'branches', 'employees', 'departments'));
-    }
-    public function deleteTutor($id)
-    {
-        $tutor = Tutor::findOrFail($id);
-
-        $tutor->delete();
-
-        Alert::success('Success', 'Tutor deleted successfully');
-
-        return back();
+        return view('admin.batch.edit-batch-tutor', compact('batch', 'tutor', 'branches', 'employees'));
     }
     public function updateTutors(Request $request, $id)
     {
@@ -450,13 +598,13 @@ class BatchController extends Controller
         $request->validate([
             'employee_id'   =>  'required|numeric',
             'branch_id'     =>  'required|numeric',
-            'semester'      =>  'required|numeric',
+            'semester_id'      =>  'required|numeric',
         ]);
         $tutor->batchId        =  $batch->id;
         $tutor->employee_id    =  $request->employee_id;
         $tutor->department_id  =  $request->department_id;
         $tutor->branch_id      =  $request->branch_id;
-        $tutor->semester       =  $request->semester;
+        $tutor->semester_id    =  $request->semester_id;
         $tutor->fromDate       =  $request->startDate;
         $tutor->toDate         =  $request->endDate;
         $tutor->status         =  $request->status;
@@ -466,6 +614,16 @@ class BatchController extends Controller
         return redirect('admin/batch/tutors/assign/' . $tutor->batchId);
     }
 
+    public function deleteTutor($id)
+    {
+        $tutor = Tutor::findOrFail($id);
+
+        // $tutor->delete();
+
+        Alert::success('Success', 'Tutor deleted successfully');
+
+        return back();
+    }
     /**
      * Remove the specified resource from storage.
      */
@@ -482,10 +640,16 @@ class BatchController extends Controller
         $hasActiveBranches = BatchBranch::where('academic_batch_id', $batch->id)
             ->where('status', '1')
             ->exists();
-        if ($hasActiveStudents || $hasActiveBranches) {
+
+        // Check tutors with ongoing or completed status
+        $hasTutors = Tutor::where('batchId', $batch->id)
+            ->whereIn('status', ['ongoing', 'completed'])
+            ->exists();
+
+        if ($hasActiveStudents || $hasActiveBranches || $hasTutors) {
             Alert::warning(
                 'Cannot Delete',
-                'This batch has active students or active branches'
+                'This batch has active students, active branches, or assigned tutors.'
             );
             return back();
         }

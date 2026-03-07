@@ -58,6 +58,7 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\DegreeSemesterController;
 use App\Http\Controllers\Admin\BatchBranchController;
 use App\Http\Controllers\Admin\BatchBranchSemesterController;
+use App\Http\Controllers\Admin\PhDSpecializationController;
 use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
 use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
 use App\Http\Controllers\Admin\Subjects\SubjectController;
@@ -146,6 +147,10 @@ Route::middleware(['web'])->group(function () {
             Route::resource('/degree', DegreeController::class);
             Route::post('/degree/toggle-status', [DegreeController::class, 'toggleStatus'])->name('degrees.toggleStatus');
 
+            /****************************PhD Specialization creation**************************** */
+            Route::resource('/phDSpecialization', PhDSpecializationController::class);
+            Route::post('phDSpecialization/toggle-status', [PhDSpecializationController::class, 'toggleStatus'])->name('phDSpecialization.toggle-status');
+
             /****************************Employee types creation**************************** */
             Route::resource('/employeeTypes', EmployeeTypeController::class);
             /**************************** Batches **************************** */
@@ -158,6 +163,8 @@ Route::middleware(['web'])->group(function () {
             Route::get('/batch/branch/delete/{id}', [BatchController::class, 'deleteAssignedBranch']);
             Route::put('/batch/branch/update/{id}',[BatchController::class, 'updateBranch'])->name('batch.branch.update');
             Route::get('/batch/tutors/assign/{id}', [BatchController::class, 'viewTutors'])->name('batches.tutors');
+            Route::get('/departments-by-branch/{branch_id}', [BatchController::class, 'getDepartments'])->name('admin.departments.by.branch');
+            Route::get('/semesters-by-branch/{batch_id}/{branch_id}', [BatchController::class, 'getSemesters'])->name('admin.semesters.by.branch');
             Route::post('/batch/tutor/assign/{id}', [BatchController::class, 'storeAssignedTutor'])->name('batch-tutor.store');
             Route::get('/batch/tutor/edit/{id}', [BatchController::class, 'editTutors'])->name('batch-tutor.edit');
             Route::post('/batch/tutor/update/{id}', [BatchController::class, 'updateTutors'])->name('batch-tutor.update');

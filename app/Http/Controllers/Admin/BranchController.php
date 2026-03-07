@@ -111,27 +111,27 @@ class BranchController extends Controller
         }
   
     public function destroy($id)
-{
-    $branch = Branch::findOrFail($id);
+    {
+        $branch = Branch::findOrFail($id);
 
-    // Check if any active batch is using this branch
-    $hasActiveBatches = BatchBranch::where('branch_id', $branch->id)
-        ->whereHas('academicBatch', function($query) {
-            $query->where('status', 1); // assuming 'status' marks active/inactive batch
-        })
-        ->exists();
+        // Check if any active batch is using this branch
+        $hasActiveBatches = BatchBranch::where('branch_id', $branch->id)
+            ->whereHas('academicBatch', function($query) {
+                $query->where('status', 1); // assuming 'status' marks active/inactive batch
+            })
+            ->exists();
 
-    if ($hasActiveBatches) {
-        Alert::error('Error', 'Cannot delete this branch. Active batches exist.');
+        if ($hasActiveBatches) {
+            Alert::error('Error', 'Cannot delete this branch. Active batches exist.');
+            return redirect('admin/branches');
+        }
+
+        // Safe to delete
+        $branch->delete();
+
+        Alert::success('Success', 'Branch deleted successfully');
         return redirect('admin/branches');
     }
-
-    // Safe to delete
-    $branch->delete();
-
-    Alert::success('Success', 'Branch deleted successfully');
-    return redirect('admin/branches');
-}
 
 
 

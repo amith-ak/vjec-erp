@@ -13,7 +13,11 @@
                 <li class="breadcrumb-item">
                     <a href="{{ route('batches.index') }}">Batches</a>
                 </li>
-                <li class="breadcrumb-item active">Edit</li>
+                
+                <li class="breadcrumb-item">
+                    <a href="{{ route('batches.index') }}">{{$batch -> title}}</a>
+                </li>
+                <li class="breadcrumb-item active">Update</li>
             </ol>
         </div>
     </div>
@@ -21,26 +25,13 @@
     {{-- Card --}}
     <div class="card">
         <div class="card-header">
-            <h5 class="mb-0">Edit Batch</h5>
+            <h5 class="mb-0">Update Batch</h5>
         </div>
 
         <div class="card-body">
             <form action="{{ route('batches.update', $batch->id) }}" method="POST">
                 @csrf
                 @method('PUT')
-
-                {{-- Errors --}}
-                @if ($errors->any())
-                <div class="alert alert-warning">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-                @endif
-
-                {{-- Degree --}}
                 <div class="mb-3">
                     <label class="form-label">Degree</label>
                     <select name="degree_id" id="degree_id" class="form-select select2Basic" required>
@@ -52,9 +43,11 @@
                         </option>
                         @endforeach
                     </select>
+                    @error('degree_id')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
                 </div>
 
-                {{-- Scheme --}}
                 <div class="mb-3">
                     <label class="form-label">
                         Scheme
@@ -65,31 +58,39 @@
                             {{ $batch->scheme->title }}
                         </option>
                     </select>
+                    @error('scheme_id')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
                 </div>
 
-                {{-- Title --}}
                 <div class="mb-3">
                     <label class="form-label">Title </label>
                     <input type="text" name="title" class="form-control" value="{{ old('title', $batch->title) }}"
                         required>
+                    @error('title')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
                 </div>
 
-                {{-- Dates --}}
                 <div class="row mb-4">
                     <div class="col-md-6">
                         <label class="form-label">Start Date</label>
                         <input type="date" name="startDate" class="form-control"
                             value="{{ old('startDate', \Carbon\Carbon::parse($batch->startDate)->format('Y-m-d')) }}">
+                        @error('startDate')
+                        <small class="text-danger">{{ $message }}</small>
+                        @enderror
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">End Date</label>
                         <input type="date" name="endDate" class="form-control"
                             value="{{ old('endDate', \Carbon\Carbon::parse($batch->endDate)->format('Y-m-d')) }}">
+                        @error('endDate')
+                        <small class="text-danger">{{ $message }}</small>
+                        @enderror
                     </div>
                 </div>
-
-                {{-- Actions --}}
                 <div class="d-flex justify-content-end gap-2">
                     <a href="{{ route('batches.index') }}" class="btn btn-secondary">Cancel</a>
                     <button type="submit" class="btn btn-primary">Update</button>

@@ -32,7 +32,7 @@ class SchemeController extends Controller
         $request->validate(
             [
                 'degree_id' => 'required|exists:degrees,id',
-                'title' => ['required', 'string', 'max:255', Rule::unique('schemes')->where(function ($query) use ($request) {
+                'title' => ['required', 'string', 'max:255', 'regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s\-]+$/', Rule::unique('schemes')->where(function ($query) use ($request) {
                     return $query->where('degree_id', $request->degree_id);
                 }),],
                 'effectiveYear' => 'required|digits:4|integer|min:1901|max:2155',
@@ -99,11 +99,17 @@ class SchemeController extends Controller
 
     public function update(Request $request, Scheme $scheme)
     {
-        $request->validate(
+      $request->validate(
             [
-                'effectiveYear' => 'digits:4|integer|min:1901|max:2155',
+                'degree_id' => 'required|exists:degrees,id',
+                'title' => ['required', 'string', 'max:255', 'regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s\-]+$/', Rule::unique('schemes')->where(function ($query) use ($request) {
+                    return $query->where('degree_id', $request->degree_id);
+                }),],
+                'effectiveYear' => 'required|digits:4|integer|min:1901|max:2155',
             ],
             [
+                'degree_id.required' => 'The degree field is required.',
+                'degree_id.exists' => 'The selected degree is invalid.',
                 'effectiveYear.digits' => 'Effective year must be a 4-digit year (e.g., 2024).',
                 'effectiveYear.min'    => 'Effective year must be between 1901 and 2155.',
                 'effectiveYear.max'    => 'Effective year must be between 1901 and 2155.',
