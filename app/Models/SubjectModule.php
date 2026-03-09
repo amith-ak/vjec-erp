@@ -21,4 +21,9 @@ class SubjectModule extends Model
     {
         return $this->belongsTo(Subject::class);
     }
+
+    public function subModules()
+    {
+        return $this->hasMany(SubjectSubModule::class);
+    }
 }

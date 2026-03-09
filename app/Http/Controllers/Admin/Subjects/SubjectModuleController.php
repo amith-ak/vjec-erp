@@ -19,7 +19,9 @@ class SubjectModuleController extends Controller
     {
         if ($request->ajax()) {
 
-            $modules = $subject->modules()->orderBy('module_no', 'asc');
+            $modules = $subject->modules()
+    ->with('subModules')
+    ->orderBy('module_no', 'asc');
 
             return DataTables::of($modules)
                 ->addIndexColumn()
@@ -29,6 +31,34 @@ class SubjectModuleController extends Controller
                         ? '<span class="badge bg-label-success">Active</span>'
                         : '<span class="badge bg-label-warning">Inactive</span>';
                 })
+
+                ->addColumn('submodules', function ($row) {
+
+    if ($row->subModules->isEmpty()) {
+        return '<div class="text-muted p-2">No Sub Modules</div>';
+    }
+
+    $html = '<div class="p-3">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead>
+                        <tr>
+                            <th width="120">Sub Module</th>
+                            <th>Title</th>
+                        </tr>
+                    </thead>
+                    <tbody>';
+
+    foreach ($row->subModules as $sub) {
+        $html .= '<tr>
+                    <td>'.$sub->sub_module_no.'</td>
+                    <td>'.$sub->title.'</td>
+                </tr>';
+    }
+
+    $html .= '</tbody></table></div>';
+
+    return $html;
+})
 
                 ->addColumn('action', function ($row) use ($subject) {
                     return '
@@ -51,7 +81,7 @@ class SubjectModuleController extends Controller
                         </form>';
                 })
 
-                ->rawColumns(['status_badge','action'])
+                ->rawColumns(['status_badge','action','submodules'])
                 ->make(true);
         }
 
@@ -80,11 +110,25 @@ class SubjectModuleController extends Controller
             'title'     => 'required|string|max:255',
         ]);
 
-        $subject->modules()->create([
+        $module = $subject->modules()->create([
             'module_no' => $request->module_no,
             'title'     => $request->title,
             'status'    => 1,
         ]);
+
+        if ($request->sub_module_no) {
+
+            foreach ($request->sub_module_no as $index => $subModuleNo) {
+
+                if (!$subModuleNo) continue;
+
+                $module->subModules()->create([
+                    'sub_module_no' => $subModuleNo,
+                    'title' => $request->sub_module_title[$index],
+                    'status' => 1
+                ]);
+            }
+        }
 
         return redirect()
             ->route('subject-modules.index', $subject->id)
@@ -98,8 +142,12 @@ class SubjectModuleController extends Controller
     */
     public function edit(Subject $subject, SubjectModule $module)
     {
-        return view('admin.subjects.modules.edit',
-            compact('subject','module'));
+        $module->load('subModules');
+
+        return view(
+            'admin.subjects.modules.edit',
+            compact('subject','module')
+        );
     }
 
     /*
@@ -107,9 +155,7 @@ class SubjectModuleController extends Controller
     | Update
     |--------------------------------------------------------------------------
     */
-    public function update(Request $request,
-        Subject $subject,
-        SubjectModule $module)
+    public function update(Request $request, Subject $subject, SubjectModule $module)
     {
         $request->validate([
             'module_no' => 'required|integer|min:1',
@@ -117,6 +163,46 @@ class SubjectModuleController extends Controller
         ]);
 
         $module->update($request->only('module_no','title','status'));
+
+        $existingIds = [];
+
+        if ($request->sub_module_no) {
+
+            foreach ($request->sub_module_no as $index => $no) {
+
+                if (!$no) continue;
+
+                $id = $request->sub_module_id[$index] ?? null;
+
+                if ($id) {
+
+                    $sub = $module->subModules()->find($id);
+
+                    if ($sub) {
+                        $sub->update([
+                            'sub_module_no' => $no,
+                            'title' => $request->sub_module_title[$index],
+                        ]);
+
+                        $existingIds[] = $sub->id;
+                    }
+
+                } else {
+
+                    $sub = $module->subModules()->create([
+                        'sub_module_no' => $no,
+                        'title' => $request->sub_module_title[$index],
+                        'status' => 1
+                    ]);
+
+                    $existingIds[] = $sub->id;
+                }
+            }
+        }
+
+        $module->subModules()
+            ->whereNotIn('id', $existingIds)
+            ->delete();
 
         return redirect()
             ->route('subject-modules.index', $subject->id)

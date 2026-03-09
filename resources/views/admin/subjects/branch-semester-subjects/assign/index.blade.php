@@ -3,7 +3,7 @@
 @section('content')
 <style>
 .action-btn {
-    min-width: 75px;   /* adjust if you want wider */
+    min-width: 75px;
     text-align: center;
 }
 .swal-btn {
@@ -215,12 +215,46 @@ $('#branchSemesterSubjectsTable').on('click', '.btn-edit', function () {
     offcanvas.show();
 });
 
+function getExistingSubjects() {
+    let subjects = [];
+
+    $('#branchSemesterSubjectsTable').DataTable().rows().every(function () {
+        let row = this.data();
+
+        // subject id is stored in edit button data-subject
+        let btn = $(row.action);
+        subjects.push(btn.data('subject'));
+    });
+
+    return subjects;
+}
 
 // SUBMIT (CREATE OR UPDATE)
 $('#subjectForm').submit(function(e) {
     e.preventDefault();
 
     let id = $('#record_id').val();
+    let subjectId = $('#subject_id').val();
+    // Skip check if editing same record
+    if (!id) {
+        let existingSubjects = getExistingSubjects();
+
+        if (existingSubjects.includes(parseInt(subjectId))) {
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Subject already assigned',
+                text: 'This subject is already assigned to this semester.',
+                confirmButtonText: 'OK',
+                buttonsStyling: false,
+                customClass: {
+                    confirmButton: 'btn btn-warning swal-btn'
+                }
+            });
+
+            return;
+        }
+    }
     let url;
     let method;
 
