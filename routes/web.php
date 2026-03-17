@@ -58,6 +58,7 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\DegreeSemesterController;
 use App\Http\Controllers\Admin\BatchBranchController;
 use App\Http\Controllers\Admin\BatchBranchSemesterController;
+use App\Http\Controllers\Admin\PhDSpecializationController;
 use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
 use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
 use App\Http\Controllers\Admin\Subjects\SubjectController;
@@ -144,23 +145,29 @@ Route::middleware(['web'])->group(function () {
             /****************************Qualifications creation**************************** */
             Route::resource('/qualifications', QualificationController::class);
             Route::post('/qualifications/toggle-status', [QualificationController::class, 'toggleStatus'])->name('qualifications.toggleStatus');
-    
+
             /****************************Degree creation**************************** */
             Route::resource('/degree', DegreeController::class);
             Route::post('/degree/toggle-status', [DegreeController::class, 'toggleStatus'])->name('degrees.toggleStatus');
+
+            /****************************PhD Specialization creation**************************** */
+            Route::resource('/phDSpecialization', PhDSpecializationController::class);
+            Route::post('phDSpecialization/toggle-status', [PhDSpecializationController::class, 'toggleStatus'])->name('phDSpecialization.toggle-status');
 
             /****************************Employee types creation**************************** */
             Route::resource('/employeeTypes', EmployeeTypeController::class);
             /**************************** Batches **************************** */
             Route::resource('/batches', BatchController::class);
-            Route::get('admin/get-schemes/{degree}',[BatchController::class, 'getSchemesByDegree'])->name('admin.get.schemes');
-            Route::post('/batch/{batch}/semesters/add-all',[BatchController::class, 'addAll'])->name('batch.semesters.addAll');
+            Route::get('admin/get-schemes/{degree}', [BatchController::class, 'getSchemesByDegree'])->name('admin.get.schemes');
+            Route::post('/batch/{batch}/semesters/add-all', [BatchController::class, 'addAll'])->name('batch.semesters.addAll');
             Route::get('admin/batch/{id}', [BatchController::class, 'showBranchDetails'])->name('batch.brnachDetails');
             Route::post('/batches/toggle-status', [BatchController::class, 'batchToggleStatus'])->name('batches.toggleStatus');
             Route::post('/branch/assign/{id}', [BatchController::class, 'storeassignedBranch']);
             Route::get('/batch/branch/delete/{id}', [BatchController::class, 'deleteAssignedBranch']);
-            Route::put('/batch/branch/update/{id}',[BatchController::class, 'updateBranch'])->name('batch.branch.update');
+            Route::put('/batch/branch/update/{id}', [BatchController::class, 'updateBranch'])->name('batch.branch.update');
             Route::get('/batch/tutors/assign/{id}', [BatchController::class, 'viewTutors'])->name('batches.tutors');
+            Route::get('/departments-by-branch/{branch_id}', [BatchController::class, 'getDepartments'])->name('admin.departments.by.branch');
+            Route::get('/semesters-by-branch/{batch_id}/{branch_id}', [BatchController::class, 'getSemesters'])->name('admin.semesters.by.branch');
             Route::post('/batch/tutor/assign/{id}', [BatchController::class, 'storeAssignedTutor'])->name('batch-tutor.store');
             Route::get('/batch/tutor/edit/{id}', [BatchController::class, 'editTutors'])->name('batch-tutor.edit');
             Route::post('/batch/tutor/update/{id}', [BatchController::class, 'updateTutors'])->name('batch-tutor.update');
@@ -196,11 +203,16 @@ Route::middleware(['web'])->group(function () {
             /****************************Department creation**************************** */
 
             Route::resource('/department', DepartmentController::class);
-            Route::get('/department/toggle/{id}', [App\Http\Controllers\Admin\DepartmentController::class, 'toggle'])->name('department.toggle');
+            Route::post('/department/toggle-status', [DepartmentController::class, 'toggleStatus'])->name('department.toggleStatus');
+            // Update existing HOD
+            Route::put('/department/head/update/{id}', [DepartmentController::class, 'updateAssignedHead'])->name('department.saveUpdatedHead');
+            // Route::get('/department/toggle/{id}', [App\Http\Controllers\Admin\DepartmentController::class, 'toggleStatus'])->name('department.toggleStatus');
             Route::get('/department/head/{id}', [App\Http\Controllers\Admin\DepartmentController::class, 'assignHead'])->name('department.head');
+
             Route::post('/department/head/store/{id}', [App\Http\Controllers\Admin\DepartmentController::class, 'storeAssignedHead'])->name('assignedHead.store');
             Route::get('/department/view/head/{id}', [App\Http\Controllers\Admin\DepartmentController::class, 'viewDetails'])->name('department.viewHead');
             Route::post('/department/details/store/{id}', [App\Http\Controllers\Admin\DepartmentController::class, 'storeDetails'])->name('department.details');
+            Route::put('/department/details/store/{id}', [App\Http\Controllers\Admin\DepartmentController::class, 'storeDetails'])->name('department.details');
             Route::get('/department/employees/{id}', [App\Http\Controllers\Admin\DepartmentController::class, 'viewEmployees'])->name('department.employees');
 
 
@@ -244,28 +256,35 @@ Route::middleware(['web'])->group(function () {
             Route::post('/employee/personal/{id}', [App\Http\Controllers\Admin\EmployeeController::class, 'storePersonal'])->name('employeePersonal.store');
             Route::get('/employee/familyUpdate/{id}', [App\Http\Controllers\Admin\EmployeeController::class, 'getMember'])->name('employee.familyUpdate');
             Route::post('/employee/familyUpdate/{id}', [App\Http\Controllers\Admin\EmployeeController::class, 'updateMember'])->name('employeePersonal.update');
-
+            Route::delete('/employee/familyDelete/{id}', [App\Http\Controllers\Admin\EmployeeController::class, 'deleteMember'])->name('employeePersonal.delete');
             /**********************Qualifications******************* */
 
             Route::get('/employee/qualifications/create/{id}', [App\Http\Controllers\Admin\EmployeeQualificationController::class, 'create'])->name('qualifications.create');
-            Route::get('/get-degrees/{qualification_id}', [EmployeeQualificationController::class, 'getDegrees'])->name('getDegrees');
+            Route::get('/get-degrees/{qualification_id}', [EmployeeController::class, 'getDegrees'])->name('getDegrees');
             Route::post('/employee/qualifications/store/{id}', [EmployeeQualificationController::class, 'store'])->name('employeeQualification.store');
             Route::get('/employee/qualification/edit/{id}', [EmployeeQualificationController::class, 'editDegree']);
-
-            Route::post('/employee/qualifications/update/{id}', [EmployeeQualificationController::class, 'update'])->name('employeeQualification.update');
-
+            Route::put('/employee/qualifications/update/{id}', [EmployeeQualificationController::class, 'update'])->name('employeeQualification.update');
+            // Route::delete('/employee/qualificationDelete/{id}', [EmployeeQualificationController::class, 'deleteQualification'])->name('employeeQualification.delete');
+            Route::delete('/employee/qualificationDelete/{id}', [EmployeeQualificationController::class, 'deleteQualification'])->name('employeeQualification.delete');
             /**********************experiences******************* */
+            // Route::resource('employeeExperience', EmployeeExperienceController::class);
             Route::post('/reorder-records', [EmployeeExperienceController::class, 'reorder'])->name('records.reorder');
             Route::post('/employee/experience/store', [EmployeeExperienceController::class, 'store'])->name('employeeExperience.store');
+            Route::get('employeeExperience/{id}/edit', [EmployeeExperienceController::class, 'edit'])->name('employeeExperience.edit');
+            Route::put('experience/update/{id}', [EmployeeExperienceController::class, 'update'])->name('employeeExperience.update');
 
+            Route::delete('/employee/experienceDelete/{id}', [EmployeeExperienceController::class, 'deleteExperience'])->name('employeeExperience.delete');
             Route::get('/employee/experiences/create/{id}', [EmployeeExperienceController::class, 'create'])->name('qualifications.create');
             /**********************publications******************* */
             Route::get('/employee/publications/create/{id}', [EmployeePublicationController::class, 'create'])->name('employeePublications.create');
             Route::post('/employee/publications/store', [EmployeePublicationController::class, 'store'])->name('employeePublications.store');
-            Route::get('/employee/publication/edit/{id}', [EmployeePublicationController::class, 'edit'])->name('employeePublications.edit');
+            Route::get('employee-publications/{employee}/edit', [EmployeePublicationController::class, 'edit'])->name('employeePublications.edit');
+            Route::put('employee-publications/{employee}', [EmployeePublicationController::class, 'update'])->name('employeePublications.update');
+            Route::delete('/employee-publications/{id}', [EmployeePublicationController::class, 'destroy'])->name('employeePublications.destroy');
             /************************** Settings ************************************ */
 
             Route::get('/employee/settings/{id}', [EmployeeSettingsController::class, 'index']);
+            
             Route::get('/employee/leave-set/edit/{id}', [EmployeeSettingsController::class, 'editLeaveSet'])->name('employee-leaveset.edit');
             Route::post('/employee/leave-set/store/{id}', [EmployeeSettingsController::class, 'storeLeaveSet'])->name('employee-leaveset.store');
             Route::post('/employee/roles/assign/{id}', [App\Http\Controllers\Admin\EmployeeSettingsController::class, 'assignRoles'])->name('role.assign');
@@ -601,4 +620,5 @@ Route::middleware(['web'])->group(function () {
 
             Route::post('/declarationForm/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'declaFormSubmission']);
         });
-    });
+  
+});

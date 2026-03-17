@@ -5,56 +5,34 @@ namespace App\Notifications;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Notifications\Messages\MailMessage;
 
 class EmployeeAccountNotification extends Notification
 {
-    use Queueable;
+    protected $user;
+    protected $password;
 
-    /**
-     * Create a new notification instance.
-     */
-    public function __construct(User $user,$password)
+    public function __construct($user,$password)
     {
-        $this->user     =    $user ;
-        $this->password =    $password ;
-      
-        
+        $this->user = $user;
+        $this->password = $password;
     }
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via(object $notifiable): array
+    public function via($notifiable)
     {
         return ['mail'];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     */
-    public function toMail(object $notifiable): MailMessage
+    public function toMail($notifiable)
     {
-       
-       
         return (new MailMessage)
-            ->from('erp@vjec.ac.in')
-            ->subject('Your Login Details – Welcome to VJEC Family!')            
-            ->markdown('emails.get-credentials',['user'=>$this->user,'password'=>$this->password]);
-    }
-
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
-    public function toArray(object $notifiable): array
-    {
-        return [
-            //
-        ];
+            ->subject('Employee Account Created')
+            ->greeting('Hello '.$this->user->name)
+            ->line('Your employee account has been created.')
+            ->line('Username: '.$this->user->email)
+            ->line('Password: '.$this->password)
+            ->action('Login Here', url('/login'))
+            ->line('Thank you.');
     }
 }

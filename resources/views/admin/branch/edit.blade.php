@@ -16,7 +16,7 @@
                     </li>
 
                     <li class="breadcrumb-item active" aria-current="page">
-                        Edit
+                        Update
                     </li>
                 </ol>
             </nav>
@@ -31,7 +31,7 @@
 
     <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0">Edit Branch</h5>
+            <h5 class="card-title mb-0">Update Branch</h5>
 
 
         </div>
@@ -45,7 +45,7 @@
                     <label class="form-label">Degree
                     </label>
 
-                    <select name="degree_id"  id="degree_id" class="form-select select2Basic" required>
+                    <select name="degree_id" id="degree_id" class="form-select select2Basic" required>
                         <option value="">-- Select Degree --</option>
 
                         @foreach($degrees as $degree)
@@ -58,11 +58,28 @@
                 </div>
                 <div class="mb-3">
                     <label for="title" class="form-label">Title</label>
-                    <input type="text" class="form-control" id="title" name="title" value="{{$branch->title}}" required>
+
+                    <input type="text" class="form-control @error('title') is-invalid @enderror" id="title" name="title"
+                        value="{{ old('title', $branch->title) }}" required>
+
+                    @error('title')
+                    <div class="invalid-feedback">
+                        {{ $message }}
+                    </div>
+                    @enderror
                 </div>
+
                 <div class="mb-3">
-                    <label for="code" class="form-label">Branch code</label>
-                    <input type="text" class="form-control" id="code" name="code" value="{{$branch->code}}" required>
+                    <label for="code" class="form-label">Branch Code</label>
+
+                    <input type="text" class="form-control @error('code') is-invalid @enderror" id="code" name="code"
+                        value="{{ old('code', $branch->code) }}" required>
+
+                    @error('code')
+                    <div class="invalid-feedback">
+                        {{ $message }}
+                    </div>
+                    @enderror
                 </div>
                 <div class="mb-4">
                     <label for="branch" class="form-label">Established date</label>
@@ -82,10 +99,10 @@
 @section('scripts')
 <script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
 <script>
-    $(document).ready(function(){
-            $('#degree_id').select2({
-        width: '100%'
-    });
+    $(document).ready(function() {
+        $('#degree_id').select2({
+            width: '100%'
+        });
     });
 </script>
 @endsection

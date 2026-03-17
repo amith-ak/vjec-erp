@@ -18,7 +18,7 @@
                         <a href="{{ route('degree-semesters.index') }}"> Degree Semesters</a>
                     </li>
                     <li class="breadcrumb-item active" aria-current="page">
-                        Edit
+                        Update
                     </li>
                 </ol>
             </nav>
@@ -32,7 +32,7 @@
 
     <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0">Edit Degree Semester</h5>
+            <h5 class="card-title mb-0">Update Degree Semester</h5>
         </div>
 
         <div class="card-body">
@@ -78,8 +78,8 @@
                     </select>
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
-                    <button type="submit" class="btn btn-primary">UPDATE</button>
                     <a href="{{ route('degree-semesters.index') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">UPDATE</button>
                 </div>
             </form>
         </div>

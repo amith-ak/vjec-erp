@@ -36,11 +36,15 @@ class BranchController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'degree_id'        => 'required|exists:degrees,id',
-            'title'             => 'required|string|max:200|unique:branches',
-            'code'              => 'required|string|max:200|unique:branches',
+       $request->validate([
+            'degree_id'         => 'required|exists:degrees,id',
+            'title'             => 'required|string|max:200|unique:branches|regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s()]+$/',
+            'code'              => 'required|string|max:200|unique:branches|regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s()]+$/',
             'establishedDate'   => 'required|date',           
+        ],
+        [
+            'title.regex' => 'The title must contain at least one letter.',
+            'code.regex' => 'The title must contain at least one letter.'
         ]);
         $requests = [
             'degree_id'        =>  $request->degree_id,
@@ -54,13 +58,6 @@ class BranchController extends Controller
         return redirect('admin/branches');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-      dd($id);
-    }
 
     /**
      * Show the form for editing the specified resource.
@@ -81,9 +78,13 @@ class BranchController extends Controller
         $branch     =   Branch::find($id);
         $request->validate([
             'degree_id'         => 'required|exists:degrees,id',
-            'title'             => 'required|string|max:200',
-            'code'              => 'required|string|max:200',
+            'title'             => 'required|string|max:200|unique:branches|regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s()]+$/',
+            'code'              => 'required|string|max:200|unique:branches|regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s()]+$/',
             'establishedDate'   => 'required|date',           
+        ],
+        [
+            'title.regex' => 'The title must contain at least one letter.',
+            'code.regex' => 'The title must contain at least one letter.'
         ]);
         $requests = [
             'degree_id'        =>  $request->degree_id,
@@ -111,27 +112,27 @@ class BranchController extends Controller
         }
   
     public function destroy($id)
-{
-    $branch = Branch::findOrFail($id);
+    {
+        $branch = Branch::findOrFail($id);
 
-    // Check if any active batch is using this branch
-    $hasActiveBatches = BatchBranch::where('branch_id', $branch->id)
-        ->whereHas('academicBatch', function($query) {
-            $query->where('status', 1); // assuming 'status' marks active/inactive batch
-        })
-        ->exists();
+        // Check if any active batch is using this branch
+        $hasActiveBatches = BatchBranch::where('branch_id', $branch->id)
+            ->whereHas('academicBatch', function($query) {
+                $query->where('status', 1); // assuming 'status' marks active/inactive batch
+            })
+            ->exists();
 
-    if ($hasActiveBatches) {
-        Alert::error('Error', 'Cannot delete this branch. Active batches exist.');
+        if ($hasActiveBatches) {
+            Alert::error('Error', 'Cannot delete this branch. Active batches exist.');
+            return redirect('admin/branches');
+        }
+
+        // Safe to delete
+        $branch->delete();
+
+        Alert::success('Success', 'Branch deleted successfully');
         return redirect('admin/branches');
     }
-
-    // Safe to delete
-    $branch->delete();
-
-    Alert::success('Success', 'Branch deleted successfully');
-    return redirect('admin/branches');
-}
 
 
 

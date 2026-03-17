@@ -18,7 +18,7 @@
                     </li>
 
                     <li class="breadcrumb-item active" aria-current="page">
-                        Edit
+                        Update
                     </li>
                 </ol>
             </nav>
@@ -35,7 +35,7 @@
     <!-- Card -->
     <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0">Edit Scheme</h5>
+            <h5 class="card-title mb-0">Update Scheme</h5>
         </div>
 
         <div class="card-body">
@@ -59,8 +59,12 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Title</label>
-                    <input type="text" class="form-control" name="title" value="{{ old('title', $scheme->title) }}">
+                    <input type="text" class="form-control" name="title" placeholder="eg: 2012 Scheme" value="{{ old('title', $scheme->title) }}">
                 </div>
+               
+                    @error('title')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
 
                 <div class="mb-4">
                     <label class="form-label">Effective Year</label>

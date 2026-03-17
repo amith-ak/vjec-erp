@@ -1,19 +1,19 @@
 @extends('layouts.admin.app')
 @section('content')
 <style>
-/* Fix blocked cursor & banned icon */
-.switch {
-    cursor: pointer !important;
-}
+    /* Fix blocked cursor & banned icon */
+    .switch {
+        cursor: pointer !important;
+    }
 
-.switch-input {
-    pointer-events: auto !important;
-    cursor: pointer !important;
-}
+    .switch-input {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+    }
 
-.switch-toggle-slider {
-    pointer-events: none !important;
-}
+    .switch-toggle-slider {
+        pointer-events: none !important;
+    }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
     <nav aria-label="breadcrumb">
@@ -51,26 +51,24 @@
 
             <form action="{{ route('semesters.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                @if ($errors->any())
-                <div class="alert alert-warning" role="alert">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-                @endif
 
                 <div class="mb-3">
                     <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="title" name="title" value="{{old('title')}}" required>
+                    @error('title')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
                 </div>
                 <div class="mb-4">
                     <label for="code" class="form-label">Code<span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="code" name="code" value="{{old('code')}}" required>
+                    @error('code')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
-                    <a href="{{ route('semesters.index') }}" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</a>
+                    <a href="{{ route('semesters.index') }}" class="btn btn-secondary"
+                        data-bs-dismiss="offcanvas">Back</a>
                     <button type="submit" class="btn btn-primary me-2">SAVE </button>
                 </div>
             </form>
@@ -133,28 +131,28 @@
 <script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
 
 <script>
-$(document).ready(function() {
-    $('#semestersTable').DataTable({
-        paging: true,
-        searching: true,
-        ordering: true,
+    $(document).ready(function() {
+        $('#semestersTable').DataTable({
+            paging: true,
+            searching: true,
+            ordering: true,
 
-        lengthChange: true,
-        info: false,
+            lengthChange: true,
+            info: false,
 
-        pageLength: 20,
-        lengthMenu: [10, 20, 50, 100],
+            pageLength: 20,
+            lengthMenu: [10, 20, 50, 100],
 
-        dom: "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
-            "rt" +
-            "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
+            dom: "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
+                "rt" +
+                "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
 
-        columnDefs: [{
-            targets: [0, 3],
-            orderable: false
-        }]
+            columnDefs: [{
+                targets: [0, 3],
+                orderable: false
+            }]
+        });
     });
-});
 </script>
 
 @endsection

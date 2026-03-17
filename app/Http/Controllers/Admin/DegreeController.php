@@ -41,10 +41,11 @@ class DegreeController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+       $request->validate([
             'qualification_id' => 'required|exists:qualifications,id',
-            'title'            => 'required|string|max:200|unique:degrees',
-            'duration'         => 'nullable|string|max:200',
+            'title'            => 'required|string|max:200|regex:/^[A-Za-z\s]+$/|unique:degrees,title',
+            'duration'         => 'nullable|integer|min:1|max:5',
+            'degree_type_flag' => 'required|in:0,1',
         ]);
 
         Degree::create([
@@ -52,8 +53,9 @@ class DegreeController extends Controller
             'title'            => $request->title,
             'duration'         => $request->duration,
             'status'           => 1,
-        ]);
+            'degree_type_flag' => $request->degree_type_flag, // 1 = Branches, 0 = Specializations
 
+        ]);
         Alert::success('Success', 'Created successfully');
         return redirect()->route('degree.index');
     }
@@ -77,14 +79,16 @@ class DegreeController extends Controller
     {
         $degree          =  Degree::find($id);
         $request->validate([
-            'qualification_id' => 'exists:qualifications,id',
-            'title'            => 'string|max:200',
-            'duration'         => 'string|max:200',
+            'qualification_id' => 'required|exists:qualifications,id',
+            'title'            => 'required|string|max:200|regex:/^[A-Za-z\s]+$/|unique:degrees,title',
+            'duration'         => 'nullable|integer|min:1|max:5',
+            'degree_type_flag' => 'required|in:0,1',
         ]);
         $degree->update([
             'qualification_id' => $request->qualification_id,
             'title'            => $request->title,
             'duration'         => $request->duration,
+            'degree_type_flag' => $request->degree_type_flag, // 1 = Branches, 0 = Specializations
            
         ]);
         Alert::success('Success', 'Updated successfully');

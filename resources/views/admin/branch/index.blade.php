@@ -1,19 +1,19 @@
 @extends('layouts.admin.app')
 @section('content')
 <style>
-/* Fix blocked cursor & banned icon */
-.switch {
-    cursor: pointer !important;
-}
+    /* Fix blocked cursor & banned icon */
+    .switch {
+        cursor: pointer !important;
+    }
 
-.switch-input {
-    pointer-events: auto !important;
-    cursor: pointer !important;
-}
+    .switch-input {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+    }
 
-.switch-toggle-slider {
-    pointer-events: none !important;
-}
+    .switch-toggle-slider {
+        pointer-events: none !important;
+    }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -41,7 +41,7 @@
 
     <div class="row">
         <div class="col-md-12 m-1 ">
-              <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addBranchCanvas">
+            <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addBranchCanvas">
                 Add New
             </a>
         </div>
@@ -72,12 +72,33 @@
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="title" name="title" value="{{old('title')}}" required>
+                    <label for="title" class="form-label">
+                        Title <span class="text-danger">*</span>
+                    </label>
+
+                    <input type="text" class="form-control @error('title') is-invalid @enderror" id="title" name="title"
+                        value="{{ old('title') }}" required>
+
+                    @error('title')
+                    <div class="invalid-feedback">
+                        {{ $message }}
+                    </div>
+                    @enderror
                 </div>
+
                 <div class="mb-3">
-                    <label for="code" class="form-label">Branch code<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="code" name="code" value="{{old('code')}}" required>
+                    <label for="code" class="form-label">
+                        Branch Code <span class="text-danger">*</span>
+                    </label>
+
+                    <input type="text" class="form-control @error('code') is-invalid @enderror" id="code" name="code"
+                        value="{{ old('code') }}" required>
+
+                    @error('code')
+                    <div class="invalid-feedback">
+                        {{ $message }}
+                    </div>
+                    @enderror
                 </div>
                 <div class="mb-4">
                     <label for="branch" class="form-label">Established date<span class="text-danger">*</span></label>
@@ -174,92 +195,92 @@
 <script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
 
 <script type="text/javascript">
-$(document).ready(function() {
-    document.addEventListener('shown.bs.offcanvas', function(event) {
-        const offcanvas = event.target;
+    $(document).ready(function() {
+        document.addEventListener('shown.bs.offcanvas', function(event) {
+            const offcanvas = event.target;
 
-        $(offcanvas).find('.select2Basic').select2({
-            width: '100%',
-            dropdownParent: $(offcanvas),
-            allowClear: true,
+            $(offcanvas).find('.select2Basic').select2({
+                width: '100%',
+                dropdownParent: $(offcanvas),
+                allowClear: true,
+            });
+        });
+        $('#branchesTable').DataTable({
+            paging: true,
+            searching: true,
+            ordering: true,
+
+            lengthChange: true, // MUST be true
+            info: false, // hide "Showing X to Y..."
+
+            pageLength: 20,
+            lengthMenu: [10, 20, 50, 100], // 👈 IMPORTANT
+
+            dom: "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
+                "rt" +
+                "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
+
+            columnDefs: [{
+                targets: [0, 3],
+                orderable: false
+            }]
         });
     });
-    $('#branchesTable').DataTable({
-        paging: true,
-        searching: true,
-        ordering: true,
 
-        lengthChange: true, // MUST be true
-        info: false, // hide "Showing X to Y..."
 
-        pageLength: 20,
-        lengthMenu: [10, 20, 50, 100], // 👈 IMPORTANT
-
-        dom: "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
-            "rt" +
-            "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
-
-        columnDefs: [{
-            targets: [0, 3],
-            orderable: false
-        }]
+    /* STOP DataTables from hijacking switch clicks */
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('branch-toggle')) {
+            e.stopPropagation();
+        }
     });
-});
 
+    /* Toggle status */
+    document.addEventListener('change', function(e) {
 
-/* STOP DataTables from hijacking switch clicks */
-document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('branch-toggle')) {
+        if (!e.target.classList.contains('branch-toggle')) return;
+
         e.stopPropagation();
-    }
-});
 
-/* Toggle status */
-document.addEventListener('change', function(e) {
+        const toggle = e.target;
+        const id = toggle.dataset.id;
+        const status = toggle.checked ? 1 : 0;
+        const label = document.getElementById(toggle.dataset.target);
 
-    if (!e.target.classList.contains('branch-toggle')) return;
+        // UI update
+        label.textContent = status ? 'Active' : 'Inactive';
+        label.classList.remove('text-success', 'text-warning');
+        label.classList.add(status ? 'text-success' : 'text-warning');
 
-    e.stopPropagation();
+        toggle.disabled = true;
 
-    const toggle = e.target;
-    const id = toggle.dataset.id;
-    const status = toggle.checked ? 1 : 0;
-    const label = document.getElementById(toggle.dataset.target);
-
-    // UI update
-    label.textContent = status ? 'Active' : 'Inactive';
-    label.classList.remove('text-success', 'text-warning');
-    label.classList.add(status ? 'text-success' : 'text-warning');
-
-    toggle.disabled = true;
-
-    fetch("{{ route('branches.toggleStatus') }}", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": document
-                    .querySelector('meta[name="csrf-token"]')
-                    .getAttribute('content')
-            },
-            body: JSON.stringify({
-                id,
-                status
+        fetch("{{ route('branches.toggleStatus') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": document
+                        .querySelector('meta[name="csrf-token"]')
+                        .getAttribute('content')
+                },
+                body: JSON.stringify({
+                    id,
+                    status
+                })
             })
-        })
-        .then(res => {
-            if (!res.ok) throw new Error();
-        })
-        .catch(() => {
-            // rollback
-            toggle.checked = !status;
-            label.textContent = status ? 'Inactive' : 'Active';
-            label.classList.remove('text-success', 'text-warning');
-            label.classList.add(status ? 'text-warning' : 'text-success');
-            alert('Status not saved in database');
-        })
-        .finally(() => toggle.disabled = false);
+            .then(res => {
+                if (!res.ok) throw new Error();
+            })
+            .catch(() => {
+                // rollback
+                toggle.checked = !status;
+                label.textContent = status ? 'Inactive' : 'Active';
+                label.classList.remove('text-success', 'text-warning');
+                label.classList.add(status ? 'text-warning' : 'text-success');
+                alert('Status not saved in database');
+            })
+            .finally(() => toggle.disabled = false);
 
-});
+    });
 </script>
 
 @endsection

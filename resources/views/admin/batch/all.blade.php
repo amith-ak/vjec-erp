@@ -55,15 +55,7 @@
 
             <form action="{{ route('batches.store') }}" method="POST" class="pt-0">
                 @csrf
-                @if ($errors->any())
-                <div class="alert alert-warning" role="alert">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-                @endif
+
                 <div class="mb-3">
                     <label class="form-label">Degree<span class="text-danger">*</span></label>
                     <select name="degree_id" id="degree_id" class="form-select select2Basic" required>
@@ -78,15 +70,19 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Scheme <span class="text-danger">*</span></label>
-                    <select name="scheme_id" id="scheme_id" class="form-select" required>
+                    <select name="scheme_id" id="scheme_id" class="form-select select2Basic" required>
                         <option value="">-- Select Scheme --</option>
                     </select>
                 </div>
 
                 <div class="mb-3">
                     <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="title" name="title" value="{{old('title')}}" required>
+                    <input type="text" class="form-control" id="title" name="title" value="{{old('title')}}" placeholder="eg: 2010-2014" required>
                 </div>
+
+                @error('title')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
 
                 <div class="row mb-4">
                     <div class="col-md-6">
@@ -97,6 +93,9 @@
                             value="{{ old('startDate') }}">
                     </div>
 
+                    @error('startDate')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
                     <div class="col-md-6">
                         <label for="endDate" class="form-label">
                             End Date <span class="text-danger">*</span>
@@ -105,6 +104,10 @@
                             value="{{ old('endDate') }}">
                     </div>
                 </div>
+                
+                    @error('endDate')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
 
                 <div class="d-flex justify-content-end gap-2 mt-3">
                     <a href="{{ route('batches.index') }}" class="btn btn-secondary">Cancel</a>
@@ -204,7 +207,7 @@
                                             </button>
                                         </form>
                                         <a href="{{ route('batches.show', $batch->id) }}"
-                                            class="btn btn-primary btn-sm mb-1"> Batch</a>
+                                            class="btn btn-primary btn-sm mb-1"> View</a>
                                         <a href="{{ route('batches.tutors', $batch->id) }}"
                                             class="btn btn-primary btn-sm mb-1">Tutors</a>
                                         <form action="{{ route('batches.destroy', $batch->id) }}" method="POST"
@@ -296,7 +299,7 @@ document.addEventListener('click', function(e) {
 });
 
 /* Toggle status */
-document.addEventListener('change', function (e) {
+document.addEventListener('change', function(e) {
 
     if (!e.target.classList.contains('batch-toggle')) return;
 
@@ -313,46 +316,49 @@ document.addEventListener('change', function (e) {
     toggle.disabled = true;
 
     fetch("{{ route('batches.toggleStatus') }}", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json", // ✅ CRITICAL
-            "X-CSRF-TOKEN": document
-                .querySelector('meta[name="csrf-token"]')
-                .getAttribute('content')
-        },
-        body: JSON.stringify({ id, status })
-    })
-    .then(async res => {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json", // ✅ CRITICAL
+                "X-CSRF-TOKEN": document
+                    .querySelector('meta[name="csrf-token"]')
+                    .getAttribute('content')
+            },
+            body: JSON.stringify({
+                id,
+                status
+            })
+        })
+        .then(async res => {
 
-        // 🛡️ avoid JSON crash
-        const contentType = res.headers.get("content-type");
-        let data = {};
+            // 🛡️ avoid JSON crash
+            const contentType = res.headers.get("content-type");
+            let data = {};
 
-        if (contentType && contentType.includes("application/json")) {
-            data = await res.json();
-        }
+            if (contentType && contentType.includes("application/json")) {
+                data = await res.json();
+            }
 
-        if (!res.ok) {
-            throw new Error(data.message || 'Status update failed');
-        }
+            if (!res.ok) {
+                throw new Error(data.message || 'Status update failed');
+            }
 
-        return data;
-    })
-    .catch(err => {
-        // rollback
-        toggle.checked = !status;
-        label.textContent = status ? 'Inactive' : 'Active';
-        label.classList.remove('text-success', 'text-warning');
-        label.classList.add(status ? 'text-warning' : 'text-success');
+            return data;
+        })
+        .catch(err => {
+            // rollback
+            toggle.checked = !status;
+            label.textContent = status ? 'Inactive' : 'Active';
+            label.classList.remove('text-success', 'text-warning');
+            label.classList.add(status ? 'text-warning' : 'text-success');
 
-         Swal.fire({
-        icon: 'error',
-        title: 'Oops!',
-        text: err.message || 'Something went wrong',
-    });
-    })
-    .finally(() => toggle.disabled = false);
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops!',
+                text: err.message || 'Something went wrong',
+            });
+        })
+        .finally(() => toggle.disabled = false);
 });
 </script>
 @endsection

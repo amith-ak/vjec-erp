@@ -12,7 +12,8 @@ class Degree extends Model
         'title',
         'qualification_id',
         'duration',
-        'status', // Add any other fields you need to allow mass assignment
+        'status', 
+        'degree_type_flag',
     ];
     public function viewQualification()
     {
@@ -29,6 +30,10 @@ class Degree extends Model
     public function qualification()
     {
         return $this->belongsTo(Qualification::class, 'qualification_id', 'id');
+    }
+    public function phdSpecializations()
+    {
+        return $this->hasMany(PhdSpecialization::class);
     }
     
 }

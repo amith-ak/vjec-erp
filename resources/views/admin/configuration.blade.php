@@ -389,6 +389,15 @@
                 </div>
             </a>
         </div>
+        
+        <!-- <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+            <a href="{{url('admin/phDSpecialization')}}">
+                <div class="card-body">
+                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
+                    <p class="icon-name text-capitalize text-truncate mb-0">PhD Specializations</p>
+                </div>
+            </a>
+        </div> -->
         <!-- <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/batch-branches')}}">
                 <div class="card-body">
