@@ -44,13 +44,13 @@
                         </li>
                     </ol>
                 </nav>
-                <form action="{{ route('batch.semesters.addAll', $batchBranch->academicBatch->id) }}" method="POST" style="display:inline;"
-                    onsubmit="return confirm('Add all semesters to all branches?')">
+                <form action="{{ route('batch.semesters.addAll', $batchBranch->academicBatch->id) }}" method="POST"
+                    style="display:inline;" onsubmit="return confirm('Add all semesters to all branches?')">
                     @csrf
                     <div class="d-flex justify-content-end">
-                    <button type="submit" class="btn btn-primary">
-                        Add Semesters
-                    </button>
+                        <button type="submit" class="btn btn-primary">
+                            Add Semesters
+                        </button>
                     </div>
                 </form>
 
@@ -212,11 +212,17 @@
                         <div class="col-md-6">
                             <label class="form-label">Start Date</label>
                             <input type="date" name="fromDate" id="edit_fromDate" class="form-control">
+                            @error('edit_fromDate')
+                            <small class="text-danger">{{ $message }}</small>
+                            @enderror
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label">End Date</label>
                             <input type="date" name="toDate" id="edit_toDate" class="form-control">
+                             @error('edit_toDate')
+                            <small class="text-danger">{{ $message }}</small>
+                            @enderror
                         </div>
                     </div>
                 </div>

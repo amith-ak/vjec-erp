@@ -8,4 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 class DepartmentDetail extends Model
 {
     use HasFactory;
+     protected $fillable = [
+        'department_id',
+        'phone',
+        'address',
+        'vision',
+        'mission',
+        'longGoals',
+        'shortGoals'
+    ];
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
 }

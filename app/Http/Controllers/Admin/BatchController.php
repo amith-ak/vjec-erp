@@ -505,10 +505,21 @@ class BatchController extends Controller
             'toDate'   => 'required|date|after_or_equal:fromDate',
         ]);
 
-        $batchBranchSemester->update([
-            'fromDate' => $request->fromDate,
-            'toDate'   => $request->toDate,
-        ]);
+         $from = Carbon::parse($request->fromDate);
+         $to   = Carbon::parse($request->toDate);
+
+        // Check 7 months duration
+        if (!$from->copy()->addMonths(7)->equalTo($to)) {
+            return back()->withErrors([
+                'toDate' => 'The semester duration must be exactly 7 months.'
+            ])->withInput();
+        }
+
+    $batchBranchSemester->update([
+        'fromDate' => $request->fromDate,
+        'toDate'   => $request->toDate,
+    ]);
+
 
         Alert::success('Success', 'Semester updated successfully');
 

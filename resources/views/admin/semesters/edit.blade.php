@@ -18,7 +18,7 @@
                     </li>
 
                     <li class="breadcrumb-item active" aria-current="page">
-                        Edit
+                        Update
                     </li>
                 </ol>
             </nav>
@@ -33,23 +33,13 @@
     <!-- Card -->
     <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0">Edit Semester</h5>
+            <h5 class="card-title mb-0">Update Semester</h5>
         </div>
 
         <div class="card-body">
             <form action="{{ route('semesters.update', $semester->id) }}" method="POST">
                 @csrf
                 @method('PUT')
-
-                @if ($errors->any())
-                <div class="alert alert-warning">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-                @endif
                 <div class="row">
                     <div class="col-md-6">
 
@@ -58,6 +48,9 @@
                         </label>
                         <input type="text" class="form-control" id="title" name="title"
                             value="{{ old('title', $semester->title) }}" required>
+                        @error('title')
+                        <small class="text-danger">{{ $message }}</small>
+                        @enderror
                     </div>
                     <div class="col-md-6">
 
@@ -67,6 +60,9 @@
                             </label>
                             <input type="text" class="form-control" id="code" name="code"
                                 value="{{ old('code', $semester->code) }}" required>
+                            @error('code')
+                            <small class="text-danger">{{ $message }}</small>
+                            @enderror
                         </div>
                     </div>
                 </div>

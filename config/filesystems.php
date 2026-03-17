@@ -55,6 +55,7 @@ return [
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
         ],
+        
         'max_upload_size' => env('MAX_UPLOAD_SIZE', 20480), // 20MB
 
     ],

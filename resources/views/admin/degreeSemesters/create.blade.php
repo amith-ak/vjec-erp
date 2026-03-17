@@ -65,9 +65,8 @@
                     </select>
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
-                    <button type="submit" class="btn btn-primary">SAVE </button>
-
                     <a href="{{ route('degree-semesters.index') }}" class="btn btn-secondary">Back</a>
+                    <button type="submit" class="btn btn-primary">SAVE </button>
                 </div>
             </form>
         </div>

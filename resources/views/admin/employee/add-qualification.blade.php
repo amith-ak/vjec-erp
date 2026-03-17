@@ -1,8 +1,41 @@
 @extends('layouts.admin.app')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-    <h4 class="py-3 mb-4"><span class="text-muted fw-light">VJEC /</span> {{$employee->firstName}}@if($employee->middleName)&nbsp;{{$employee->middleName}} @endif @if($employee->lastName)&nbsp;{{$employee->lastName}} @endif/ Qualifications / Create</h4>
-    
+   <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+
+                <li class="breadcrumb-item">
+                    <a href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-settings-cog me-1"></i>
+                        Configurations
+                    </a>
+                </li>
+
+                <li class="breadcrumb-item">
+                    <a href="{{ route('employees.index') }}">
+                        Employees
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="javascript:history.back()">
+                        {{$employee->firstName}} {{$employee->middleName}} {{$employee->lastName}}
+                    </a>
+                </li>
+
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    Qualification
+                </li>
+
+            </ol>
+        </nav>
+        <a class="btn btn-info mb-2" href="{{ url('admin/configurations') }}">
+            Configurations
+        </a>
+
+    </div>
     <div class="card">
         <div class="card-header">
             <h5 class="card-title mb-0">Create Qualification Details </h5>
@@ -101,13 +134,6 @@
                     </div>   
                         
                 </div>
-               
-               
-               
-               
-               
-               
-                
                 <div class="row">
                     <div class="col-sm-6 mb-3">
                             <label class="form-label" for="remarks">Remarks</label>
@@ -121,18 +147,12 @@
                         <input type="file" name="certificate" id="certificate" class="form-control" value="{{old('certificate')}}" aria-label="" /> 
                     </div>                
                     
-                 
-                 
-                   
                    
                 </div>
-               
-                
-               
-               
-                
-                  
-                <button type="submit" class="btn btn-primary">SAVE </button>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
               
             </form>
         </div>

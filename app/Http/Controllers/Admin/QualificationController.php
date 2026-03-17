@@ -64,9 +64,10 @@ class QualificationController extends Controller
     public function store(Request $request)
     {
 
-        $request->validate([
-            'title'             => 'required|string|max:200|unique:branches',
-
+        $request->validateWithBag('createQualification', [
+            'title' => 'required|string|max:200|regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s().&-]+$/'
+        ], [
+            'title.regex' => 'The title must contain at least one letter.'
         ]);
         $requests = [
             'title'            =>  $request->title,
@@ -77,10 +78,12 @@ class QualificationController extends Controller
         return redirect()->route('qualifications.index');
     }
 
-   public function update(Request $request, Qualification $qualification)
+    public function update(Request $request, Qualification $qualification)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'required|string|max:200|unique:branches|regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s()]+$/'
+        ], [
+            'title.regex' => 'The title must contain at least one letter.'
         ]);
 
         $qualification->update([
@@ -89,7 +92,7 @@ class QualificationController extends Controller
 
         Alert::success('Success', 'Qualification updated successfully');
 
-        return back(); // stays on same page (modal friendly)
+        return back()->with('editQualificationId', $qualification->id);
     }
     public function destroy(Qualification $qualification)
     {

@@ -3,14 +3,14 @@
 
 <div class="container-xxl flex-grow-1 container-p-y">
     <h4 class="py-3 mb-4"><span class="text-muted fw-light">VJEC /</span> {{$employee->firstName}}@if($employee->middleName)&nbsp;{{$employee->middleName}} @endif @if($employee->lastName)&nbsp;{{$employee->lastName}} @endif/ Experience / Create</h4>
-   
-        <form method="POST" action="{{ route('employeeExperience.store') }}" enctype="multipart/form-data">
-            @csrf
-            <div id="dynamic-forms-container">
-                <!-- Dynamic Forms -->
-                <div class="form-session">
-                    <h4>Experience Session #<span class="form-count">1</span></h4>
-                    <div class="row">
+
+    <form method="POST" action="{{ route('employeeExperience.store') }}" enctype="multipart/form-data">
+        @csrf
+        <div id="dynamic-forms-container">
+            <!-- Dynamic Forms -->
+            <div class="form-session">
+                <h4>Experience Session #<span class="form-count">1</span></h4>
+                <div class="row">
                     <div class="col-sm-6 mb-3">
                         <input type="hidden" name="employeeId" value="{{$employee->id}}">
                         <label for="organization_1" class="form-label">Organization</label>
@@ -51,34 +51,34 @@
                     </div>
                     <div class="col-sm-6 mb-3">
                         <label for="status_1" class="form-label">Status</label>
-                       
+
                         <select name="forms[0][status]" id="status_1" class="form-select">
                             <option value="" selected disabled>Select status</option>
                             <option value="Ongoing">Ongoing</option>
                             <option value="Transferred">Transferred</option>
-                            
+
                         </select>
                     </div>
                     <div class="col-sm-6 mb-3">
                         <label for="certificate_1" class="form-label">Certificate</label>
                         <input type="file" name="forms[0][certificate]" id="certificate_1" class="form-control">
                     </div>
-                    </div>
                 </div>
             </div>
-            <button type="button" id="add-form" class="btn btn-primary">Add New Form</button>
-            <button type="submit" class="btn btn-success">Submit</button>
-               </form>
-    </div>
-    @endsection
+        </div>
+        <button type="button" id="add-form" class="btn btn-primary">Add New Form</button>
+        <button type="submit" class="btn btn-success">Submit</button>
+    </form>
+</div>
+@endsection
 @section('custom-scripts')
 <script>
-        let formCount = 1;
+    let formCount = 1;
 
-        document.getElementById('add-form').addEventListener('click', () => {
-            formCount++;
-            const container = document.getElementById('dynamic-forms-container');
-            const newForm = `
+    document.getElementById('add-form').addEventListener('click', () => {
+        formCount++;
+        const container = document.getElementById('dynamic-forms-container');
+        const newForm = `
                 <div class="form-session">
                     <h4>Experience Session #<span class="form-count">${formCount}</span></h4>
                      <div class="row">
@@ -139,19 +139,19 @@
 
                 </div>
             `;
-            container.insertAdjacentHTML('beforeend', newForm);
-            attachRemoveEvent();
-        });
-        // Function to attach remove event
-        function attachRemoveEvent() {
-            document.querySelectorAll('.remove-form').forEach(button => {
-                button.addEventListener('click', function () {
-                    this.parentElement.remove();
-                });
-            });
-        }
-
-        // Attach the remove event to the initial form
+        container.insertAdjacentHTML('beforeend', newForm);
         attachRemoveEvent();
-    </script>
-    @endsection
+    });
+    // Function to attach remove event
+    function attachRemoveEvent() {
+        document.querySelectorAll('.remove-form').forEach(button => {
+            button.addEventListener('click', function() {
+                this.parentElement.remove();
+            });
+        });
+    }
+
+    // Attach the remove event to the initial form
+    attachRemoveEvent();
+</script>
+@endsection

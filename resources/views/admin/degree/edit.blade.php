@@ -16,7 +16,7 @@
                     </li>
 
                     <li class="breadcrumb-item active" aria-current="page">
-                        Edit
+                        Update
                     </li>
                 </ol>
             </nav>
@@ -30,21 +30,12 @@
 
     <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0">Edit Degree</h5>
+            <h5 class="card-title mb-0">Update Degree</h5>
         </div>
         <div class="card-body">
             <form action="{{ route('degree.update',$degree->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <input name="_method" type="hidden" value="PUT">
-                @if ($errors->any())
-                <div class="alert alert-warning" role="alert">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-                @endif
 
 
                 <div class="mb-3">
@@ -132,15 +123,15 @@ $(document).ready(function() {
     });
 });
 
-    //info 
-    document.addEventListener('DOMContentLoaded', function() {
-        const popoverTriggerList = [].slice.call(
-            document.querySelectorAll('[data-bs-toggle="popover"]')
-        );
+//info 
+document.addEventListener('DOMContentLoaded', function() {
+    const popoverTriggerList = [].slice.call(
+        document.querySelectorAll('[data-bs-toggle="popover"]')
+    );
 
-        popoverTriggerList.map(function(popoverTriggerEl) {
-            return new bootstrap.Popover(popoverTriggerEl);
-        });
+    popoverTriggerList.map(function(popoverTriggerEl) {
+        return new bootstrap.Popover(popoverTriggerEl);
     });
+});
 </script>
 @endsection
