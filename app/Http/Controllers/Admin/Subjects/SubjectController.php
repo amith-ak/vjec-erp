@@ -9,7 +9,7 @@ use App\Models\SubjectType;
 use App\Models\SubjectCategory;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
-use RealRashid\SweetAlert\Facades\Alert;
+// use RealRashid\SweetAlert\Facades\Alert;
 use Illuminate\Support\Facades\Storage;
 
 class SubjectController extends Controller
@@ -64,12 +64,18 @@ class SubjectController extends Controller
                         <a href="'.route('subjects.edit',$row->id).'"
                             class="btn btn-sm btn-primary">Edit</a>
 
+                        <a href="'.route('subject-modules.index',$row->id).'"
+                            class="btn btn-sm btn-info me-1">
+                            Modules
+                        </a>
+
                         <form action="'.route('subjects.destroy',$row->id).'"
-                            method="POST" style="display:inline;">
+                            method="POST" class="delete-form"    style="display:inline;">
                             '.csrf_field().'
                             '.method_field('DELETE').'
-                            <button class="btn btn-sm btn-danger"
-                                onclick="return confirm(\'Delete this subject?\')">
+                            <button type="button"
+                                class="btn btn-sm btn-danger btn-delete"
+                                data-id="'.$row->id.'">
                                 Delete
                             </button>
                         </form>';
@@ -90,9 +96,9 @@ class SubjectController extends Controller
     public function create()
     {
         return view('admin.subjects.subjects.create', [
-            'schemes'     => Scheme::all(),
-            'types'       => SubjectType::all(),
-            'categories'  => SubjectCategory::all(),
+            'schemes'    => Scheme::where('status', 1)->get(),
+            'types'      => SubjectType::where('status', 1)->get(),
+            'categories' => SubjectCategory::where('status', 1)->get(),
         ]);
     }
 
@@ -106,6 +112,7 @@ class SubjectController extends Controller
         $request->validate([
             'code'  => 'required|unique:subjects,code',
             'title' => 'required|string|max:255',
+            'slot'  => 'nullable|string|max:255',
             'syllabus' => 'nullable|mimes:pdf|max:2048',
         ]);
 
@@ -118,8 +125,8 @@ class SubjectController extends Controller
 
         Subject::create($data);
 
-        Alert::success('Success', 'Subject created successfully');
-        return redirect()->route('subjects.index');
+        return redirect()->route('subjects.index')
+            ->with('success', 'Subject created successfully.');
     }
 
     /*
@@ -131,9 +138,9 @@ class SubjectController extends Controller
     {
         return view('admin.subjects.subjects.edit', [
             'subject'     => $subject,
-            'schemes'     => Scheme::all(),
-            'types'       => SubjectType::all(),
-            'categories'  => SubjectCategory::all(),
+            'schemes'     => Scheme::where('status', 1)->get(),
+            'types'       => SubjectType::where('status', 1)->get(),
+            'categories'  => SubjectCategory::where('status', 1)->get(),
         ]);
     }
 
@@ -147,6 +154,7 @@ class SubjectController extends Controller
         $request->validate([
             'code'  => 'required|unique:subjects,code,'.$subject->id,
             'title' => 'required|string|max:255',
+            'slot'  => 'nullable|string|max:255',
             'syllabus' => 'nullable|mimes:pdf|max:2048',
         ]);
 
@@ -164,8 +172,8 @@ class SubjectController extends Controller
 
         $subject->update($data);
 
-        Alert::success('Success', 'Subject updated successfully');
-        return redirect()->route('subjects.index');
+        return redirect()->route('subjects.index')
+            ->with('success', 'Subject updated successfully.');
     }
 
     /*
@@ -181,8 +189,8 @@ class SubjectController extends Controller
 
         $subject->delete();
 
-        Alert::success('Success', 'Subject deleted successfully');
-        return redirect()->route('subjects.index');
+        return redirect()->route('subjects.index')
+            ->with('success', 'Subject deleted successfully.');
     }
 
     /*
