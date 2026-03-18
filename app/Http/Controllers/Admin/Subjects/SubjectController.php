@@ -43,45 +43,45 @@ class SubjectController extends Controller
                     return '
                         <label class="switch switch-success gap-2 mb-0">
                             <input type="checkbox" class="switch-input subject-toggle"
-                                data-id="'.$row->id.'"
-                                data-target="status-'.$row->id.'"
-                                '.$checked.'>
+                                data-id="' . $row->id . '"
+                                data-target="status-' . $row->id . '"
+                                ' . $checked . '>
 
                             <span class="switch-toggle-slider">
                                 <span class="switch-on"></span>
                                 <span class="switch-off"></span>
                             </span>
 
-                            <span id="status-'.$row->id.'" 
-                                class="switch-label '.$color.'">
-                                '.$text.'
+                            <span id="status-' . $row->id . '" 
+                                class="switch-label ' . $color . '">
+                                ' . $text . '
                             </span>
                         </label>';
                 })
 
                 ->addColumn('action', function ($row) {
                     return '
-                        <a href="'.route('subjects.edit',$row->id).'"
+                        <a href="' . route('subjects.edit', $row->id) . '"
                             class="btn btn-sm btn-primary">Edit</a>
 
-                        <a href="'.route('subject-modules.index',$row->id).'"
+                        <a href="' . route('subject-modules.index', $row->id) . '"
                             class="btn btn-sm btn-info me-1">
                             Modules
                         </a>
 
-                        <form action="'.route('subjects.destroy',$row->id).'"
+                        <form action="' . route('subjects.destroy', $row->id) . '"
                             method="POST" class="delete-form"    style="display:inline;">
-                            '.csrf_field().'
-                            '.method_field('DELETE').'
+                            ' . csrf_field() . '
+                            ' . method_field('DELETE') . '
                             <button type="button"
                                 class="btn btn-sm btn-danger btn-delete"
-                                data-id="'.$row->id.'">
+                                data-id="' . $row->id . '">
                                 Delete
                             </button>
                         </form>';
                 })
 
-                ->rawColumns(['status_toggle','action'])
+                ->rawColumns(['status_toggle', 'action'])
                 ->make(true);
         }
 
@@ -152,7 +152,7 @@ class SubjectController extends Controller
     public function update(Request $request, Subject $subject)
     {
         $request->validate([
-            'code'  => 'required|unique:subjects,code,'.$subject->id,
+            'code'  => 'required|unique:subjects,code,' . $subject->id,
             'title' => 'required|string|max:255',
             'slot'  => 'nullable|string|max:255',
             'syllabus' => 'nullable|mimes:pdf|max:2048',
@@ -198,6 +198,7 @@ class SubjectController extends Controller
     | Toggle Status (AJAX)
     |--------------------------------------------------------------------------
     */
+
     public function toggleStatus(Request $request)
     {
         $request->validate([

@@ -16,12 +16,20 @@ return new class extends Migration
 
             // Foreign Key
             $table->foreignId('subject_id')
-                  ->constrained('subjects')
-                  ->cascadeOnDelete();
+                ->constrained('subjects')
+                ->cascadeOnDelete();
 
             $table->unsignedTinyInteger('module_no');
-            $table->string('title');
-
+            $table->string('title', 200);
+            $table->longText('content')->nullable();
+            $table->longText('resource')->nullable();
+            $table->string('assessmentMethod')->nullable();
+            $table->unsignedBigInteger('bloom_level_id')->nullable();
+            $table->foreign('bloom_level_id')
+                ->references('id')
+                ->on('bloom_levels')
+                ->onDelete('cascade');
+            $table->integer('hours')->nullable();
             $table->unsignedTinyInteger('status')->default(1);
 
             $table->timestamps();

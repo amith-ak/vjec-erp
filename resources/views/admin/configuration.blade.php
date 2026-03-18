@@ -450,10 +450,15 @@
                 </div>
             </a>
         </div>
-
-
-
-
+        <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
+            <a href="{{ url('admin/bloom-levels') }}">
+                <div class="card-body">
+                    <!-- <i class="fa-solid fa-calendar-days" style="color: #009688; font-size: 60px;"></i><br> -->
+                    <img src="{{asset('images/bloom.png')}}" style="height:60px;width:60px;"><br>
+                    <p class="icon-name text-capitalize text-truncate mb-0"> Bloom's Taxonomy</p>
+                </div>
+            </a>
+        </div>
 
     </div>
 

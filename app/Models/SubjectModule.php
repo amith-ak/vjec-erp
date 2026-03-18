@@ -14,6 +14,10 @@ class SubjectModule extends Model
         'module_no',
         'title',
         'status',
+        'content',
+        'resource',
+        'bloom_level_id',
+        'hours',
     ];
 
 

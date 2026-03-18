@@ -12,18 +12,19 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('subject_sub_modules', function (Blueprint $table) {
+            $table->engine = 'InnoDB';
             $table->id();
 
             $table->foreignId('subject_module_id')
                 ->constrained('subject_modules')
                 ->cascadeOnDelete();
-
-            $table->string('sub_module_no',10);
-            $table->string('title',200);
+            $table->string('sub_module_no', 10);
+            $table->string('title', 200);
+           
             $table->tinyInteger('status')->unsigned()->default(1);
             $table->timestamps();
 
-            $table->unique(['subject_module_id','sub_module_no']);
+            $table->unique(['subject_module_id', 'sub_module_no']);
         });
     }
 

@@ -15,7 +15,8 @@ class SubjectSubModule extends Model
         'subject_module_id',
         'sub_module_no',
         'title',
-        'status'
+        'status',
+      
     ];
 
     /*

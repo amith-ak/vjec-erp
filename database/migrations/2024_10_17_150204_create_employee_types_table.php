@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('employee_types', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-         
+            $table->string('code')->unique();
             $table->string('status');   
             $table->timestamps();
         });
