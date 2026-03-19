@@ -23,45 +23,19 @@
           <div class="menu-inner-shadow"></div>
 
           <ul class="menu-inner py-1">
-            <?php
-            $modules = App\Models\Module::where('status',1)->get();
-            ?>
-            @foreach($modules as $module)
-              <li class="menu-item">
-                  <a href="{{url('employee/{{$module->title}}')}}" class="menu-link">
+          @php
+              $modules = App\Models\Module::where('status',1)->get();
+          @endphp
+
+          @foreach($modules as $module)
+          <li class="menu-item">
+              <a href="{{ url('employee/'.$module->title) }}" class="menu-link">
                   <i class="fa fa-cog" aria-hidden="true"></i>
-
-                    &nbsp;<div data-i18n="{{$module->title}}">{{$module->title}}</div>
-                  </a>
-              </li>
-            @endforeach
-            <!-- <li class="menu-item">
-              <a href="{{url('admin/candidates')}}" class="menu-link">
-                <i class="fa fa-users"></i>
-                &nbsp;<div data-i18n="Candidate">Candidates</div>
+                  <div data-i18n="{{ $module->title }}">{{ $module->title }}</div>
               </a>
-            </li> -->
-            <!-- <li class="menu-item">
-              <a href="{{url('admin/employees')}}" class="menu-link">
-                <i class="fa fa-users"></i>
-                &nbsp;<div data-i18n="Employee">Employees</div>
-              </a>
-            </li> -->
-
-          
-
-           
-
-            
-           
-           
-         
-               
-               
-               
-               
-                
-              </ul>
+          </li>
+          @endforeach
+          </ul>
             </li>
            
            

@@ -7,7 +7,7 @@
         <script>
           document.write(new Date().getFullYear());
         </script>
-        ,Software Development Session ,All Rights Reserved 
+        ,Vimal Jyothi Inspire Pvt Ltd ,All Rights Reserved 
       </div>
       <div class="d-none d-lg-inline-block">
       powered by

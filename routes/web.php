@@ -513,7 +513,10 @@ Route::middleware(['web'])->group(function () {
             Route::get('/compsensatoryRequest/single/{id}', [App\Http\Controllers\Employee\LeaveManagementController::class, 'singleCompOffs'])->name('compo-off.single');
             Route::post('/compsensatoryRequest/toggle/{id}', [App\Http\Controllers\Employee\LeaveManagementController::class, 'changeCompStatus'])->name('compOff.toggle');
             Route::post('/compsensatoryRequest/reject/{id}', [App\Http\Controllers\Employee\LeaveManagementController::class, 'storerejectCompOff'])->name('compOff-Request.reject');
-
+            
+           Route::resource('degree-semesters', DegreeSemesterController::class);
+           Route::post('degree-semesters/toggle-status',[DegreeSemesterController::class, 'toggleStatus'])->name('degree-semesters.toggle-status');
+          
 
             //employees compensatory leave request for approval
             Route::get('/compensatory-leave', [App\Http\Controllers\Employee\LeaveController::class, 'viewCompensatory'])->name('compensatory-leave.requests');
@@ -586,6 +589,9 @@ Route::middleware(['web'])->group(function () {
             Route::post('/stock/items/store-ajax', [App\Http\Controllers\Employee\PurchaseController::class, 'storeItemAjax'])->name('items.store.ajax');
             Route::resource('/stock/assignments', App\Http\Controllers\Employee\ItemAssignmentController::class);
 
+            Route::resource('/stock/items', App\Http\Controllers\Employee\ItemController::class);
+            Route::patch('items/{id}/toggle-status', [App\Http\Controllers\Employee\ItemController::class, 'toggleStatus'])->name('items.toggle-status');
+            
             // Material Request & Purchase Request
             Route::resource('material-requests', App\Http\Controllers\Employee\MaterialRequestController::class);
             Route::resource('purchase-requests', App\Http\Controllers\Employee\PurchaseRequestController::class);
@@ -606,6 +612,11 @@ Route::middleware(['web'])->group(function () {
             Route::get('/api/subcategories/{categoryId}', [App\Http\Controllers\Employee\ApiController::class, 'getSubcategories']);
             Route::get('/api/items/{subcategoryId}', [App\Http\Controllers\Employee\ApiController::class, 'getItems']);
             Route::get('/api/stock-count/{itemId}', [App\Http\Controllers\Employee\ApiController::class, 'getStockCount']);
+            
+            Route::resource('/brands', App\Http\Controllers\Employee\BrandController::class);
+                           
+            
+            });
         });
     });
     Route::middleware(['auth', 'applicant'])->group(function () {
@@ -625,5 +636,5 @@ Route::middleware(['web'])->group(function () {
 
             Route::post('/declarationForm/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'declaFormSubmission']);
         });
-    });
+  
 });
