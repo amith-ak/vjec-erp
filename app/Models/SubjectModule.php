@@ -14,11 +14,20 @@ class SubjectModule extends Model
         'module_no',
         'title',
         'status',
+        'content',
+        'resource',
+        'bloom_level_id',
+        'hours',
     ];
 
 
     public function subject()
     {
         return $this->belongsTo(Subject::class);
+    }
+
+    public function subModules()
+    {
+        return $this->hasMany(SubjectSubModule::class);
     }
 }

@@ -14,19 +14,27 @@ use Yajra\DataTables\Facades\DataTables;
 
 class BranchSemesterSubjectController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Index (Server-side DataTable)
-    |--------------------------------------------------------------------------
-    */
     public function index(Request $request)
     {
         if ($request->ajax()) {
 
-            $batchBranches = BatchBranch::with([
-                'academicBatch.scheme',
-                'branch'
-            ])->where('status', 1);
+            // $batchBranches = BatchBranch::with([
+            //     'academicBatch.scheme',
+            //     'branch'
+            // ])->where('status', 1);
+
+            $batchBranches = BatchBranch::query()
+                ->select('batch_branches.*')
+                ->leftJoin('academic_batches', 'batch_branches.academic_batch_id', '=', 'academic_batches.id')
+                ->leftJoin('branches', 'batch_branches.branch_id', '=', 'branches.id')
+                ->with([
+                    'academicBatch.scheme',
+                    'branch'
+                ])
+                ->where('batch_branches.status', 1)
+                ->orderBy('academic_batches.title', 'desc')
+                ->orderBy('branches.code', 'asc')
+                ->orderBy('batch_branches.division', 'asc');
 
             // 🔎 Scheme Filter
             if ($request->filled('scheme_id')) {
@@ -53,11 +61,11 @@ class BranchSemesterSubjectController extends Controller
                 )
 
                 ->addColumn('branch', function ($row) {
-    if ($row->branch) {
-        return $row->branch->code . ' - ' . $row->division;
-    }
-    return 'N/A';
-})
+                    if ($row->branch) {
+                        return $row->branch->code . ' - ' . $row->division;
+                    }
+                    return 'N/A';
+                })
 
 
                 ->addColumn('action', function ($row) {
@@ -81,70 +89,71 @@ class BranchSemesterSubjectController extends Controller
         ]);
     }
     public function getSemesters($batchBranchId)
-{
-    $semesters = BatchBranchSemester::with('semester')
-        ->where('batch_branch_id', $batchBranchId)
-        ->where('status', 1)
-        ->get();
+    {
+        $semesters = BatchBranchSemester::with('semester')
+            ->where('batch_branch_id', $batchBranchId)
+            ->where('status', 1)
+            ->get();
 
-    return response()->json($semesters);
-}
-public function subjectsIndex(Request $request, $branchSemester)
-{
-    $branchSemester = BatchBranchSemester::with([
-        'batchBranch.branch',
-        'batchBranch.academicBatch.scheme',
-        'semester'
-    ])->findOrFail($branchSemester);
-
-    if ($request->ajax()) {
-
-        $query = BranchSemesterSubject::with('subject')
-            ->where('branch_semester_id', $branchSemester->id);
-
-        return DataTables::of($query)
-            ->addIndexColumn()
-
-            ->addColumn('subject_code', function ($row) {
-    return optional($row->subject)->code ?? '-';
-})
-
-            ->addColumn('subject_title', function ($row) {
-    return optional($row->subject)->title ?? '-';
-})
-
-            ->addColumn('consecutive_hours', fn($row) =>
-                $row->consecutive_hours
-            )
-
-            ->addColumn('action', function ($row) {
-    return '
-        <button class="btn btn-sm btn-warning btn-edit action-btn"
-                data-id="'.$row->id.'"
-                data-subject="'.$row->subject_id.'"
-                data-hours="'.$row->consecutive_hours.'">
-            Edit
-        </button>
-
-        <button class="btn btn-sm btn-danger btn-delete action-btn"
-                data-id="'.$row->id.'">
-            Delete
-        </button>
-    ';
-})
-
-            ->rawColumns(['action'])
-            ->make(true);
+        return response()->json($semesters);
     }
 
-    return view(
-    'admin.subjects.branch-semester-subjects.assign.index',
-    [
-        'branchSemester' => $branchSemester,
-        'subjects' => Subject::where('status', 1)->get()
-    ]
-);
-}
+    public function subjectsIndex(Request $request, $branchSemester)
+    {
+        $branchSemester = BatchBranchSemester::with([
+            'batchBranch.branch',
+            'batchBranch.academicBatch.scheme',
+            'semester'
+        ])->findOrFail($branchSemester);
+
+        if ($request->ajax()) {
+
+            $query = BranchSemesterSubject::with('subject')
+                ->where('branch_semester_id', $branchSemester->id);
+
+            return DataTables::of($query)
+                ->addIndexColumn()
+
+                ->addColumn('subject_code', function ($row) {
+            return optional($row->subject)->code ?? '-';
+            })
+
+                    ->addColumn('subject_title', function ($row) {
+            return optional($row->subject)->title ?? '-';
+            })
+
+                    ->addColumn('consecutive_hours', fn($row) =>
+                        $row->consecutive_hours
+                    )
+
+                    ->addColumn('action', function ($row) {
+            return '
+                <button class="btn btn-sm btn-warning btn-edit action-btn"
+                        data-id="'.$row->id.'"
+                        data-subject="'.$row->subject_id.'"
+                        data-hours="'.$row->consecutive_hours.'">
+                    Edit
+                </button>
+
+                <button class="btn btn-sm btn-danger btn-delete action-btn"
+                        data-id="'.$row->id.'">
+                    Delete
+                </button>
+                ';
+            })
+
+                    ->rawColumns(['action'])
+                    ->make(true);
+            }
+
+            return view(
+            'admin.subjects.branch-semester-subjects.assign.index',
+            [
+                'branchSemester' => $branchSemester,
+                'subjects' => Subject::where('status', 1)->get()
+            ]
+        );
+    }
 
     public function storeSubject(Request $request, $branchSemester)
     {

@@ -50,7 +50,7 @@
 
                         @foreach($degrees as $degree)
                         <option value="{{ $degree->id }}"
-                            {{ old('degree_id', $branch->degree_id ?? '') == $degree->id ? 'selected' : '' }}>
+                            {{ (old('degree_id') ?? $branch->degree_id) == $degree->id ? 'selected' : '' }}>
                             {{ $degree->title }}
                         </option>
                         @endforeach
@@ -97,12 +97,15 @@
 </div>
 @endsection
 @section('scripts')
-<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
 <script>
-    $(document).ready(function() {
-        $('#degree_id').select2({
-            width: '100%'
-        });
+  $(document).ready(function () {
+    $('.select2Basic').select2({
+        width: '100%'
     });
+});
 </script>
 @endsection

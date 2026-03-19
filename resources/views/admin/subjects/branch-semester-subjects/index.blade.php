@@ -1,7 +1,12 @@
 @extends('layouts.admin.app')
 
 @section('content')
-
+<style>
+    .action-btn {
+        min-width: 140px;
+        text-align: center;
+    }
+</style>
 <div class="container-xxl flex-grow-1 container-p-y">
 
     {{-- Breadcrumb --}}
@@ -19,6 +24,9 @@
                 </li>
             </ol>
         </nav>
+        <a href="{{ url('admin/configurations') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="icon-base ti tabler-chevron-left me-1"></i> Back
+        </a>
     </div>
     <div class="card mb-3">
     <div class="card-body">
@@ -138,9 +146,9 @@ $('#schemeFilter, #batchFilter').select2({
             "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
         columns: [
             { data: 'DT_RowIndex', orderable:false, searchable:false },
-            { data: 'branch' },
-            { data: 'scheme' },
-            { data: 'academic_batch' },
+            { data: 'branch', orderable:false, searchable:false },
+            { data: 'scheme', orderable:false, searchable:false },
+            { data: 'academic_batch', orderable:false, searchable:false },
             
             { data: 'action', orderable:false, searchable:false },
         ]
@@ -199,11 +207,11 @@ $('#batchBranchTable tbody').on('click', '.expand-row', function(e) {
                             <td class="text-center">${sem.semester.title}</td>
                             <td class="text-center">
                                 <a href="{{ url('admin/branch-semester-subjects') }}/${sem.id}/subjects"
-                                    class="btn btn-sm btn-success">
+                                    class="btn btn-sm btn-success action-btn">
                                     Assign Subjects
                                 </a>
                                 <a href="{{ url('admin/branch-semester-subjects') }}/${sem.id}/staff-allocation"
-                                    class="btn btn-sm btn-primary">
+                                    class="btn btn-sm btn-primary action-btn">
                                     Allocate Staffs
                                 </a>
                             </td>

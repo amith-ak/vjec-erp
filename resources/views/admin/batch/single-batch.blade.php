@@ -155,7 +155,7 @@
                         @foreach($batch_branches as $key=>$batch_branch)
                         <tr>
                             <td>{{ $key + 1 }}</td>
-                            <td>{{ $batch_branch->viewBranch->title }} </td>
+                            <td>{{ $batch_branch->viewBranch->title ?? 'N/A' }} </td>
                             <td> {{ $batch_branch->division }}</td>
                             <td> {{ $batch_branch->sanctionedCount }}</td>
                             <td>

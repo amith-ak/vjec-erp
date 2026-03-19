@@ -58,6 +58,7 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\DegreeSemesterController;
 use App\Http\Controllers\Admin\BatchBranchController;
 use App\Http\Controllers\Admin\BatchBranchSemesterController;
+use App\Http\Controllers\Admin\BloomLevelController;
 use App\Http\Controllers\Admin\PhDSpecializationController;
 use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
 use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
@@ -65,6 +66,7 @@ use App\Http\Controllers\Admin\Subjects\SubjectController;
 use App\Http\Controllers\Admin\Subjects\SubjectModuleController;
 use App\Http\Controllers\Admin\Subjects\BranchSemesterSubjectController;
 use App\Http\Controllers\Admin\Subjects\SubjectStaffAllocationController;
+use App\Models\BloomLevel;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -455,7 +457,11 @@ Route::middleware(['web'])->group(function () {
             Route::get('academic-batches/by-scheme/{scheme}',[BranchSemesterSubjectController::class, 'getBatchesByScheme'])->name('academic-batches.by-scheme');
             Route::get('branch-semester-subjects/{branchSemester}/staff-allocation',[SubjectStaffAllocationController::class, 'index'])->name('subject-staff-allocation.index');
             Route::post('branch-semester-subjects/assign-staff',[SubjectStaffAllocationController::class,'assignStaff'])->name('subject.staff.assign');
-            Route::post('subject-staff/remove',[SubjectStaffAllocationController::class,'removeStaff'])->name('subject.staff.remove');
+            Route::post( 'subject-staff/remove',[SubjectStaffAllocationController::class,'removeStaff'])->name('subject.staff.remove');
+
+             /***************************** bloom's taxonomy  **************************** */
+           Route::resource('/bloom-levels', BloomLevelController::class);
+           Route::post('/bloom-levels/toggle-status', [BloomLevelController::class, 'ToggleStatus'])->name('bloom_levels.toggleStatus');
         });
     });
     Route::middleware(['auth', 'employee'])->group(function () {

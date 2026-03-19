@@ -35,7 +35,7 @@
                 </li>
             </ol>
         </nav>
-        <a href="{{ route('subjects.index') }}" class="btn btn-sm btn-outline-secondary">
+        <a href="{{ url('admin/configurations') }}" class="btn btn-sm btn-outline-secondary">
             <i class="icon-base ti tabler-chevron-left me-1"></i> Back
         </a>
         

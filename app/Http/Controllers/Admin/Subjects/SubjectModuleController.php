@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Subjects;
 
 use App\Http\Controllers\Controller;
+use App\Models\BloomLevel;
 use App\Models\Subject;
 use App\Models\SubjectModule;
 use Illuminate\Http\Request;
@@ -19,7 +20,9 @@ class SubjectModuleController extends Controller
     {
         if ($request->ajax()) {
 
-            $modules = $subject->modules()->orderBy('module_no', 'asc');
+            $modules = $subject->modules()
+                ->with('subModules')
+                ->orderBy('module_no', 'asc');
 
             return DataTables::of($modules)
                 ->addIndexColumn()
@@ -30,28 +33,56 @@ class SubjectModuleController extends Controller
                         : '<span class="badge bg-label-warning">Inactive</span>';
                 })
 
+                ->addColumn('submodules', function ($row) {
+
+                    if ($row->subModules->isEmpty()) {
+                        return '<div class="text-muted p-2">No Sub Modules</div>';
+                    }
+
+                    $html = '<div class="p-3">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead>
+                        <tr>
+                            <th width="120">Sub Module</th>
+                            <th>Title</th>
+                        </tr>
+                    </thead>
+                    <tbody>';
+
+                    foreach ($row->subModules as $sub) {
+                        $html .= '<tr>
+                    <td>' . $sub->sub_module_no . '</td>
+                    <td>' . $sub->title . '</td>
+                </tr>';
+                    }
+
+                    $html .= '</tbody></table></div>';
+
+                    return $html;
+                })
+
                 ->addColumn('action', function ($row) use ($subject) {
                     return '
-                        <a href="'.route('subject-modules.edit', [$subject->id, $row->id]).'"
+                        <a href="' . route('subject-modules.edit', [$subject->id, $row->id]) . '"
                             class="btn btn-sm btn-primary me-1">
                             Edit
                         </a>
 
-                        <form action="'.route('subject-modules.destroy', [$subject->id, $row->id]).'"
+                        <form action="' . route('subject-modules.destroy', [$subject->id, $row->id]) . '"
                             method="POST"
                             class="delete-form"
                             style="display:inline;">
-                            '.csrf_field().'
-                            '.method_field('DELETE').'
+                            ' . csrf_field() . '
+                            ' . method_field('DELETE') . '
                             <button type="button"
                                 class="btn btn-sm btn-danger btn-delete"
-                                data-id="'.$row->id.'">
+                                data-id="' . $row->id . '">
                                 Delete
                             </button>
                         </form>';
                 })
 
-                ->rawColumns(['status_badge','action'])
+                ->rawColumns(['status_badge', 'action', 'submodules'])
                 ->make(true);
         }
 
@@ -65,7 +96,8 @@ class SubjectModuleController extends Controller
     */
     public function create(Subject $subject)
     {
-        return view('admin.subjects.modules.create', compact('subject'));
+        $bloom_levels  = BloomLevel::all();
+        return view('admin.subjects.modules.create', compact('subject', 'bloom_levels'));
     }
 
     /*
@@ -78,13 +110,40 @@ class SubjectModuleController extends Controller
         $request->validate([
             'module_no' => 'required|integer|min:1',
             'title'     => 'required|string|max:255',
+            'content'         => 'required|string',
+            'resource'        => 'nullable|string',
+            'bloom_level_id'  => 'required|exists:bloom_levels,id',
+            'hours'           => 'required|numeric|min:1|max:100',
         ]);
 
-        $subject->modules()->create([
+        $module = $subject->modules()->create([
             'module_no' => $request->module_no,
             'title'     => $request->title,
             'status'    => 1,
+            'content'   => $request->content,
+            'resource'  => $request->resource,
+            'bloom_level_id' => $request->bloom_level_id,
+            'hours'     => $request->hours
+
         ]);
+
+        if ($request->sub_module_no) {
+
+            foreach ($request->sub_module_no as $index => $subModuleNo) {
+
+                if (!$subModuleNo) continue;
+
+                $module->subModules()->create([
+                    'sub_module_no' => $subModuleNo,
+                    'title' => $request->sub_module_title[$index],
+                    'status' => 1,
+                    'content'   => $request->content,
+                    'resource'  => $request->resource,
+                    'bloom_level_id' => $request->bloom_level_id,
+                    'hours'     => $request->hours
+                ]);
+            }
+        }
 
         return redirect()
             ->route('subject-modules.index', $subject->id)
@@ -98,8 +157,12 @@ class SubjectModuleController extends Controller
     */
     public function edit(Subject $subject, SubjectModule $module)
     {
-        return view('admin.subjects.modules.edit',
-            compact('subject','module'));
+        $module->load('subModules');
+        $bloom_levels  = BloomLevel::all();
+        return view(
+            'admin.subjects.modules.edit',
+            compact('subject', 'module', 'bloom_levels')
+        );
     }
 
     /*
@@ -107,16 +170,56 @@ class SubjectModuleController extends Controller
     | Update
     |--------------------------------------------------------------------------
     */
-    public function update(Request $request,
-        Subject $subject,
-        SubjectModule $module)
+    public function update(Request $request, Subject $subject, SubjectModule $module)
     {
         $request->validate([
             'module_no' => 'required|integer|min:1',
             'title'     => 'required|string|max:255',
+            'content'         => 'required|string',
+            'resource'        => 'nullable|string',
+            'bloom_level_id'  => 'required|exists:bloom_levels,id',
+            'hours'           => 'required|numeric|min:1|max:100',
         ]);
 
-        $module->update($request->only('module_no','title','status'));
+        $module->update($request->only('module_no', 'title', 'status', 'content', 'resource', 'bloom_level_id', 'hours'));
+        $existingIds = [];
+
+        if ($request->sub_module_no) {
+
+            foreach ($request->sub_module_no as $index => $no) {
+
+                if (!$no) continue;
+
+                $id = $request->sub_module_id[$index] ?? null;
+
+                if ($id) {
+
+                    $sub = $module->subModules()->find($id);
+
+                    if ($sub) {
+                        $sub->update([
+                            'sub_module_no' => $no,
+                            'title' => $request->sub_module_title[$index],
+                        ]);
+
+                        $existingIds[] = $sub->id;
+                    }
+                } else {
+
+                    $sub = $module->subModules()->create([
+                        'sub_module_no' => $no,
+                        'title' => $request->sub_module_title[$index],
+                        'status' => 1
+                    ]);
+
+                    $existingIds[] = $sub->id;
+                }
+            }
+        }
+
+        $module->subModules()
+            ->whereNotIn('id', $existingIds)
+            ->delete();
 
         return redirect()
             ->route('subject-modules.index', $subject->id)
