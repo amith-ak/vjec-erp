@@ -74,7 +74,7 @@ class BranchSemesterSubjectController extends Controller
                         class="btn btn-sm btn-primary expand-row"
                         data-id="'.$row->id.'">
                         <i class="icon-base ti tabler-chevron-down me-1"></i>
-                        Assign Subjects / Staffs
+                        Manage
                         </a>
                     ';
                 })
