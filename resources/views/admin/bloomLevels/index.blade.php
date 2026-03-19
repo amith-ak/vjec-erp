@@ -157,7 +157,7 @@
                                         </button>
                                         <div class="offcanvas offcanvas-end" id="editBloomLevelCanvas" tabindex="-1">
                                             <div class="offcanvas-header border-bottom">
-                                                <h5 class="offcanvas-title">Edit Bloom's Taxonomy Level</h5>
+                                                <h5 class="offcanvas-title">Update Bloom's Taxonomy Level</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
                                             </div>
 
