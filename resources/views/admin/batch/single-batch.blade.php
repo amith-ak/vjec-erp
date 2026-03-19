@@ -73,7 +73,7 @@
                                 @csrf
                                 <div class="mb-3">
                                     <label class="form-label">Degree</label>
-                                    <input type="text" class="form-control" value="{{$degree->title}}" readonly>
+                                    <input type="text" class="form-control" value="{{ $degree->title ?? '' }}" readonly>
                                 </div>
                                 <div id="branchContainer">
 

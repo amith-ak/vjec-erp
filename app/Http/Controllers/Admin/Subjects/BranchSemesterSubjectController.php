@@ -146,11 +146,18 @@ class BranchSemesterSubjectController extends Controller
                     ->make(true);
             }
 
+            //Remove below lines if bug occured while fetching subjects
+            $schemeId = $branchSemester->batchBranch->academicBatch->scheme_id;
+            $subjects = Subject::where('status', 1)
+                ->where('scheme_id', $schemeId)
+                ->get();
             return view(
             'admin.subjects.branch-semester-subjects.assign.index',
             [
                 'branchSemester' => $branchSemester,
-                'subjects' => Subject::where('status', 1)->get()
+                
+                // 'subjects' => Subject::where('status', 1)->get()
+                'subjects' => $subjects
             ]
         );
     }
