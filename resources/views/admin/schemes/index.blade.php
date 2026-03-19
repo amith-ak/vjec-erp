@@ -306,7 +306,11 @@
                 allowClear: true,
             });
         });
-
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
         table = $('#schemesTable').DataTable({
             paging: true,
             searching: true,

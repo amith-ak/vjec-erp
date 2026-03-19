@@ -227,7 +227,7 @@ class EmployeeController extends Controller
         $appointment->status          =  "ongoing";
         $appointment->save();
 
-        $user->notify(new EmployeeAccountNotification($user, $password));
+        // $user->notify(new EmployeeAccountNotification($user, $password));
         Alert::success('Success', 'Created Successfully');
         return redirect('admin/employees');
     }

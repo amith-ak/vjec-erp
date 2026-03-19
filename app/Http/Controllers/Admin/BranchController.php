@@ -78,8 +78,8 @@ class BranchController extends Controller
         $branch     =   Branch::find($id);
         $request->validate([
             'degree_id'         => 'required|exists:degrees,id',
-            'title'             => 'required|string|max:200|unique:branches|regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s()]+$/',
-            'code'              => 'required|string|max:200|unique:branches|regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s()]+$/',
+            'title'             => 'required|string|max:200|regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s()]+$/',
+            'code'              => 'required|string|max:200|regex:/^(?=.*[A-Za-z])[A-Za-z0-9\s()]+$/',
             'establishedDate'   => 'required|date',           
         ],
         [

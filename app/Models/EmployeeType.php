@@ -9,6 +9,6 @@ class EmployeeType extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'id', 'title', 'status','category','code'
+        'id', 'title', 'status','staff_type','code'
     ];
 }

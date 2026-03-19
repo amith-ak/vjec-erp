@@ -158,6 +158,8 @@ Route::middleware(['web'])->group(function () {
 
             /****************************Employee types creation**************************** */
             Route::resource('/employeeTypes', EmployeeTypeController::class);
+            Route::post('employeeTypes/toggle-status', [EmployeeTypeController::class, 'toggleStatus'])->name('employeeTypes.toggle-status');
+
             /**************************** Batches **************************** */
             Route::resource('/batches', BatchController::class);
             Route::get('admin/get-schemes/{degree}', [BatchController::class, 'getSchemesByDegree'])->name('admin.get.schemes');
@@ -286,7 +288,7 @@ Route::middleware(['web'])->group(function () {
             /************************** Settings ************************************ */
 
             Route::get('/employee/settings/{id}', [EmployeeSettingsController::class, 'index']);
-            
+
             Route::get('/employee/leave-set/edit/{id}', [EmployeeSettingsController::class, 'editLeaveSet'])->name('employee-leaveset.edit');
             Route::post('/employee/leave-set/store/{id}', [EmployeeSettingsController::class, 'storeLeaveSet'])->name('employee-leaveset.store');
             Route::post('/employee/roles/assign/{id}', [App\Http\Controllers\Admin\EmployeeSettingsController::class, 'assignRoles'])->name('role.assign');
@@ -441,27 +443,35 @@ Route::middleware(['web'])->group(function () {
             /***************************** degree Semester  **************************** */
 
             Route::resource('degree-semesters', DegreeSemesterController::class);
-            Route::post('degree-semesters/toggle-status',[DegreeSemesterController::class, 'toggleStatus'])->name('degree-semesters.toggle-status');
+            Route::post('degree-semesters/toggle-status', [DegreeSemesterController::class, 'toggleStatus'])->name('degree-semesters.toggle-status');
             Route::resource('subject-types', SubjectTypeController::class)->names('admin.subject-types');
             Route::resource('subject-categories', SubjectCategoryController::class)->names('admin.subject-categories');
             Route::resource('subjects', SubjectController::class);
-            Route::post('subjects/toggle-status', [SubjectController::class,'toggleStatus'])->name('subjects.toggleStatus');
-            Route::resource('subjects.modules',SubjectModuleController::class)->names('subject-modules');
+            Route::post('subjects/toggle-status', [SubjectController::class, 'toggleStatus'])->name('subjects.toggleStatus');
+            Route::resource('subjects.modules', SubjectModuleController::class)->names('subject-modules');
 
             Route::get('branch-semester-subjects/', [BranchSemesterSubjectController::class, 'index'])->name('branch-semester-subjects.index');
-            Route::get('branch-semester-subjects/semesters/{id}',[BranchSemesterSubjectController::class, 'getSemesters'])->name('branch-semester-subjects.semesters');
-            Route::get('branch-semester-subjects/{branchSemester}/subjects',[BranchSemesterSubjectController::class, 'subjectsIndex'])->name('branch-semester-subjects.subjects.index');
-            Route::post('branch-semester-subjects/{branchSemester}/subjects',[BranchSemesterSubjectController::class, 'storeSubject'])->name('branch-semester-subjects.subjects.store');
-            Route::put('branch-semester-subjects/{branchSemester}/subjects/{id}',[BranchSemesterSubjectController::class, 'updateSubject'])->name('branch-semester-subjects.subjects.update');
-            Route::delete('branch-semester-subjects/{branchSemester}/subjects/{id}',[BranchSemesterSubjectController::class, 'deleteSubject'])->name('branch-semester-subjects.subjects.delete');
-            Route::get('academic-batches/by-scheme/{scheme}',[BranchSemesterSubjectController::class, 'getBatchesByScheme'])->name('academic-batches.by-scheme');
-            Route::get('branch-semester-subjects/{branchSemester}/staff-allocation',[SubjectStaffAllocationController::class, 'index'])->name('subject-staff-allocation.index');
-            Route::post('branch-semester-subjects/assign-staff',[SubjectStaffAllocationController::class,'assignStaff'])->name('subject.staff.assign');
-            Route::post( 'subject-staff/remove',[SubjectStaffAllocationController::class,'removeStaff'])->name('subject.staff.remove');
+            Route::get('branch-semester-subjects/semesters/{id}', [BranchSemesterSubjectController::class, 'getSemesters'])->name('branch-semester-subjects.semesters');
+            Route::get('branch-semester-subjects/{branchSemester}/subjects', [BranchSemesterSubjectController::class, 'subjectsIndex'])->name('branch-semester-subjects.subjects.index');
+            Route::post('branch-semester-subjects/{branchSemester}/subjects', [BranchSemesterSubjectController::class, 'storeSubject'])->name('branch-semester-subjects.subjects.store');
+            Route::put('branch-semester-subjects/{branchSemester}/subjects/{id}', [BranchSemesterSubjectController::class, 'updateSubject'])->name('branch-semester-subjects.subjects.update');
+            Route::delete('branch-semester-subjects/{branchSemester}/subjects/{id}', [BranchSemesterSubjectController::class, 'deleteSubject'])->name('branch-semester-subjects.subjects.delete');
+            Route::get('academic-batches/by-scheme/{scheme}', [BranchSemesterSubjectController::class, 'getBatchesByScheme'])->name('academic-batches.by-scheme');
+            Route::get('branch-semester-subjects/{branchSemester}/staff-allocation', [SubjectStaffAllocationController::class, 'index'])->name('subject-staff-allocation.index');
+            Route::post('branch-semester-subjects/assign-staff', [SubjectStaffAllocationController::class, 'assignStaff'])->name('subject.staff.assign');
+            Route::post('subject-staff/remove', [SubjectStaffAllocationController::class, 'removeStaff'])->name('subject.staff.remove');
 
-             /***************************** bloom's taxonomy  **************************** */
-           Route::resource('/bloom-levels', BloomLevelController::class);
-           Route::post('/bloom-levels/toggle-status', [BloomLevelController::class, 'ToggleStatus'])->name('bloom_levels.toggleStatus');
+            /***************************** bloom's taxonomy  **************************** */
+            Route::resource('/bloom-levels', BloomLevelController::class);
+            Route::post('/bloom-levels/toggle-status', [BloomLevelController::class, 'ToggleStatus'])->name('bloom_levels.toggleStatus');
+
+            /***************************** Course Outcome  **************************** */
+            Route::resource('/course-outcomes', BloomLevelController::class);
+    
+
+
+
+
         });
     });
     Route::middleware(['auth', 'employee'])->group(function () {
