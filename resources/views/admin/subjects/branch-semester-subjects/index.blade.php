@@ -208,11 +208,11 @@ $('#batchBranchTable tbody').on('click', '.expand-row', function(e) {
                             <td class="text-center">
                                 <a href="{{ url('admin/branch-semester-subjects') }}/${sem.id}/subjects"
                                     class="btn btn-sm btn-success action-btn">
-                                    Assign Subjects
+                                    Manage Subjects
                                 </a>
                                 <a href="{{ url('admin/branch-semester-subjects') }}/${sem.id}/staff-allocation"
                                     class="btn btn-sm btn-primary action-btn">
-                                    Allocate Staffs
+                                    Manage Staff
                                 </a>
                             </td>
                         </tr>

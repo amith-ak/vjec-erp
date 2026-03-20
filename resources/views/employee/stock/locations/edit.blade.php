@@ -1,52 +1,188 @@
 @extends('layouts.stock.app')
 
 @section('content')
-<div class="container-fluid py-4">
-    <h4>{{ isset($location) ? 'Edit' : 'Add' }} Location</h4>
-
-    <form action="{{ isset($location) ? route('locations.update', $location->id) : route('locations.store') }}" method="POST">
-        @csrf
-        @if(isset($location)) @method('PUT') @endif
-
-        <div class="mb-3">
-            <label>Name (Room/Floor)</label>
-            <input type="text" name="name" class="form-control" value="{{ $location->name ?? old('name') }}" required>
+<div class="container-xxl flex-grow-1 container-p-y">
+    <!-- Header with Breadcrumb -->
+    <div class="d-flex justify-content-between align-items-center py-3 mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">{{ isset($location) ? 'Edit Location' : 'Add Location' }}</h4>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{{ route('locations.index') }}">Locations</a>
+                    </li>
+                    <li class="breadcrumb-item active">{{ isset($location) ? 'Edit' : 'Add New' }}</li>
+                </ol>
+            </nav>
         </div>
+        <a href="{{ route('locations.index') }}" class="btn btn-secondary">
+            <i class="icon-base ti tabler-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
 
-        <div class="mb-3">
-            <label>Department</label>
-            <select name="department_id" class="form-select select2" required>
-                <option value="">-- Select --</option>
-                @foreach($departments as $dept)
-                    <option value="{{ $dept->id }}" {{ (isset($location) && $location->department_id == $dept->id) ? 'selected' : '' }}>
-                        {{ $dept->title }}
-                    </option>
-                @endforeach
-            </select>
+    <!-- Form Card -->
+    <div class="row">
+        <div class="col-12 col-md-12 col-lg-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">{{ isset($location) ? 'Edit Location' : 'Add New Location' }}</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Bootstrap Validation Form -->
+                    <form class="needs-validation" 
+                          action="{{ isset($location) ? route('locations.update', $location->id) : route('locations.store') }}" 
+                          method="POST" 
+                          novalidate>
+                        @csrf
+                        @if(isset($location)) @method('PUT') @endif
+
+                        <!-- Two Column Layout -->
+                        <div class="row g-6">
+                            <!-- Location Name -->
+                            <div class="col-md-6">
+                                <label class="form-label" for="name">
+                                    Name (Room/Floor) <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" 
+                                       name="name" 
+                                       id="name"
+                                       class="form-control @error('name') is-invalid @enderror" 
+                                       value="{{ old('name', $location->name ?? '') }}" 
+                                       placeholder="Enter room or floor name" 
+                                       required />
+                                
+                                @error('name')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @else
+                                    <div class="valid-feedback">Looks good!</div>
+                                    <div class="invalid-feedback">Please enter location name.</div>
+                                @enderror
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-6">
+                                <label class="form-label" for="status">Status</label>
+                                <select class="form-select @error('status') is-invalid @enderror" 
+                                        id="status" 
+                                        name="status">
+                                    <option value="active" {{ old('status', $location->status ?? 'active') == 'active' ? 'selected' : '' }}>Active</option>
+                                    <option value="inactive" {{ old('status', $location->status ?? '') == 'inactive' ? 'selected' : '' }}>Inactive</option>
+                                </select>
+                                @error('status')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <small class="text-muted">Set active to make this location available</small>
+                            </div>
+
+                            <!-- Department -->
+                            <div class="col-md-6">
+                                <label class="form-label" for="department_id">
+                                    Department <span class="text-danger">*</span>
+                                </label>
+                                <select name="department_id" 
+                                        id="department_id"
+                                        class="form-select select2 @error('department_id') is-invalid @enderror" 
+                                        required>
+                                    <option value="">-- Select Department --</option>
+                                    @foreach($departments as $dept)
+                                        <option value="{{ $dept->id }}" {{ old('department_id', $location->department_id ?? '') == $dept->id ? 'selected' : '' }}>
+                                            {{ $dept->title }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('department_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @else
+                                    <div class="valid-feedback">Looks good!</div>
+                                    <div class="invalid-feedback">Please select a department.</div>
+                                @enderror
+                            </div>
+
+                            <!-- Building -->
+                            <div class="col-md-6">
+                                <label class="form-label" for="building_id">
+                                    Building <span class="text-danger">*</span>
+                                </label>
+                                <select name="building_id" 
+                                        id="building_id"
+                                        class="form-select select2 @error('building_id') is-invalid @enderror" 
+                                        required>
+                                    <option value="">-- Select Building --</option>
+                                    @foreach($buildings as $bld)
+                                        <option value="{{ $bld->id }}" {{ old('building_id', $location->building_id ?? '') == $bld->id ? 'selected' : '' }}>
+                                            {{ $bld->title }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('building_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @else
+                                    <div class="valid-feedback">Looks good!</div>
+                                    <div class="invalid-feedback">Please select a building.</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex gap-3 mt-6">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="icon-base ti tabler-device-floppy me-1"></i> 
+                                {{ isset($location) ? 'Update Location' : 'Save Location' }}
+                            </button>
+                            <a href="{{ route('locations.index') }}" class="btn btn-outline-secondary">
+                                <i class="icon-base ti tabler-x me-1"></i> 
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
-
-        <div class="mb-3">
-            <label>Building</label>
-            <select name="building_id" class="form-select select2" required>
-                <option value="">-- Select --</option>
-                @foreach($buildings as $bld)
-                    <option value="{{ $bld->id }}" {{ (isset($location) && $location->building_id == $bld->id) ? 'selected' : '' }}>
-                        {{ $bld->title }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label>Status</label>
-            <select name="status" class="form-control">
-                <option value="active" {{ (isset($location) && $location->status == 'active') ? 'selected' : '' }}>Active</option>
-                <option value="inactive" {{ (isset($location) && $location->status == 'inactive') ? 'selected' : '' }}>Inactive</option>
-            </select>
-        </div>
-
-        <button class="btn btn-primary">{{ isset($location) ? 'Update' : 'Save' }}</button>
-        <a href="{{ route('locations.index') }}" class="btn btn-secondary">Back</a>
-    </form>
+    </div>
 </div>
 @endsection
+
+@push('styles')
+<style>
+    /* Simple custom styles */
+    .form-label {
+        font-weight: 500;
+    }
+    .text-danger {
+        font-size: 1.1em;
+    }
+    .g-6 {
+        --bs-gutter-x: 1.5rem;
+        --bs-gutter-y: 1.5rem;
+    }
+    .mt-6 {
+        margin-top: 1.5rem;
+    }
+    
+    .select2-container--default .select2-selection--single {
+        height: 38px;
+        border: 1px solid #d2d6da;
+        border-radius: 0.5rem;
+    }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+(function() {
+    'use strict';
+    
+    // Get the form
+    var form = document.querySelector('.needs-validation');
+    
+    // Prevent submission if invalid
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    }, false);
+})();
+</script>
+@endpush

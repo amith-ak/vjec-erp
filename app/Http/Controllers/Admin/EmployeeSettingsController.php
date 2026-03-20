@@ -21,7 +21,12 @@ class EmployeeSettingsController extends Controller
 {
    public function index($id)
    {
-    $employee       =  Employee::find($id);
+    
+   
+    $employee = Employee::with([
+                            'allAppointments.viewDepartment',
+                            'allAppointments.viewDesignation'
+                        ])->findOrFail($id);
     if(EmployeeLeaveSet::where('employee_id',$employee->id)->exists())
     {
         $empLeaveset    =  EmployeeLeaveSet::where('employee_id',$employee->id)->first(); 
@@ -51,7 +56,8 @@ class EmployeeSettingsController extends Controller
     }
     $roles              =    Role::where('status',1)->get();
     $leaveSetTitles     =    LeaveSetTitle::where('status',1)->get();
-    $approvers     =    LeaveApprover::where('status',1)->get();     
+    $approvers          =    LeaveApprover::where('status',1)->get();    
+   
     return view('admin.employee.employee-basic-settings',compact('employee','empLeaveset','leaveSetTitles','leaveSets','empBank','leaveApprover','roles','approvers'));
    }
    public function storeLeaveSet(Request $request,$id)

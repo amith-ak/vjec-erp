@@ -1,5 +1,6 @@
 @extends('layouts.admin.app')
 @section('content')
+
 <div class="container-xxl flex-grow-1 container-p-y">
     <h4 class="py-3 mb-4"><span class="text-muted fw-light">VJEC /</span> {{$employee->prefix}}
         {{$employee->firstName}}@if($employee->middleName)&nbsp;{{$employee->middleName}} @endif
@@ -26,23 +27,7 @@
                             </div>
                         </div>
                     </div>
-                    <!-- <div class="d-flex justify-content-around flex-wrap mt-3 pt-3 pb-4 border-bottom">
-                       -->
-                    <!-- <div class="d-flex align-items-start me-4 mt-3 gap-2">
-                          <span class="badge bg-label-primary p-2 rounded"><i class="ti ti-checkbox ti-sm"></i></span>
-                          <div>
-                            <p class="mb-0 fw-medium">1.23k</p>
-                            <small>Tasks Done</small>
-                          </div>
-                        </div> -->
-                    <!-- <div class="d-flex align-items-start mt-3 gap-2">
-                          <span class="badge bg-label-primary p-2 rounded"><i class="ti ti-briefcase ti-sm"></i></span>
-                          <div>
-                            <p class="mb-0 fw-medium">568</p>
-                            <small>Projects Done</small>
-                          </div>
-                        </div> -->
-                    <!-- </div> -->
+                
                     <div class="info-container">
                         <div class="col-md-12">
                             <table class="table table-striped">
@@ -110,40 +95,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <!-- <ul class="list-unstyled">
-                          <li class="mb-2">
-                            <span class="fw-medium me-1">Username:</span>
-                            <span>violet.dev</span>
-                          </li>
-                          <li class="mb-2 pt-1">
-                            <span class="fw-medium me-1">Email:</span>
-                            <span>vafgot@vultukir.org</span>
-                          </li>
-                          <li class="mb-2 pt-1">
-                            <span class="fw-medium me-1">Status:</span>
-                            <span class="badge bg-label-success">Active</span>
-                          </li>
-                          <li class="mb-2 pt-1">
-                            <span class="fw-medium me-1">Role:</span>
-                            <span>Author</span>
-                          </li>
-                          <li class="mb-2 pt-1">
-                            <span class="fw-medium me-1">Tax id:</span>
-                            <span>Tax-8965</span>
-                          </li>
-                          <li class="mb-2 pt-1">
-                            <span class="fw-medium me-1">Contact:</span>
-                            <span>(123) 456-7890</span>
-                          </li>
-                          <li class="mb-2 pt-1">
-                            <span class="fw-medium me-1">Languages:</span>
-                            <span>French</span>
-                          </li>
-                          <li class="pt-1">
-                            <span class="fw-medium me-1">Country:</span>
-                            <span>England</span>
-                          </li>
-                        </ul> -->
+                       
                         <br>
                         <div class="d-flex justify-content-center">
                             <a href="javascript:;" class="btn btn-primary me-3" data-bs-target="#editUser"
@@ -153,45 +105,7 @@
                     </div>
                 </div>
             </div>
-            <!-- /User Card -->
-            <!-- Plan Card -->
-            <!-- <div class="card mb-4">
-                    <div class="card-body">
-                      <div class="d-flex justify-content-between align-items-start">
-                        <span class="badge bg-label-primary">Standard</span>
-                        <div class="d-flex justify-content-center">
-                          <sup class="h6 pricing-currency mt-3 mb-0 me-1 text-primary fw-normal">$</sup>
-                          <h1 class="mb-0 text-primary">99</h1>
-                          <sub class="h6 pricing-duration mt-auto mb-2 text-muted fw-normal">/month</sub>
-                        </div>
-                      </div>
-                      <ul class="ps-3 g-2 my-3">
-                        <li class="mb-2">10 Users</li>
-                        <li class="mb-2">Up to 10 GB storage</li>
-                        <li>Basic Support</li>
-                      </ul>
-                      <div class="d-flex justify-content-between align-items-center mb-1 fw-medium text-heading">
-                        <span>Days</span>
-                        <span>65% Completed</span>
-                      </div>
-                      <div class="progress mb-1" style="height: 8px">
-                        <div
-                          class="progress-bar"
-                          role="progressbar"
-                          style="width: 65%"
-                          aria-valuenow="65"
-                          aria-valuemin="0"
-                          aria-valuemax="100"></div>
-                      </div>
-                      <span>4 days remaining</span>
-                      <div class="d-grid w-100 mt-4">
-                        <button class="btn btn-primary" data-bs-target="#upgradePlanModal" data-bs-toggle="modal">
-                          Upgrade Plan
-                        </button>
-                      </div>
-                    </div>
-                  </div> -->
-            <!-- /Plan Card -->
+           
         </div>
         <!--/ User Sidebar -->
 
@@ -276,20 +190,22 @@
                                             </thead>
 
                                             <tbody>
-                                                @if(App\Models\EmployeeLeaveSet::where('employee_id',$employee->id)->exists())
-                                                @foreach($leaveSets as $leaveset)
+                                             
+                                               @forelse($leaveSets as $leave)
                                                 <tr>
                                                     <td>{{$loop->index +1 }} </td>
                                                     <td>
-                                                        {{$leaveset->viewCategory->title}}
+                                                        {{$leave->viewCategory->title}}
                                                     </td>
                                                     <td>
-                                                        {{$leaveset->count}}
+                                                        {{$leave->count}}
                                                     </td>
 
                                                 </tr>
-                                                @endforeach
-                                                @endif
+                                               @empty
+                                                    No data found
+                                                @endforelse
+                                               
 
 
                                             </tbody>
@@ -652,86 +568,81 @@
                                 <div class="card-body">
                                     <div class="col-md-12">
                                         <div class="accordion accordion-flush" id="accordionFlushExample">
-                                            @foreach($employee->viewRoles as $index=>$empRole)
+                                            @forelse($employee->viewRoles ?? [] as $index => $empRole)
 
-                                            <div class="accordion-item">
-                                                <h2 class="accordion-header" id="flush-headingOne">
-                                                    <button class="accordion-button collapsed" type="button"
-                                                        data-bs-toggle="collapse" data-bs-target="#role{{$index}}"
-                                                        aria-expanded="false"
-                                                        aria-controls="flush-collapseOne">{{$empRole->viewRole->title}}</button>
-                                                </h2>
-                                                <div id="role{{$index}}" class="accordion-collapse collapse"
-                                                    aria-labelledby="flush-headingOne"
-                                                    data-bs-parent="#accordionFlushExample">
-                                                    <div class="accordion-body">
-                                                        <div class="col-md-12">
+                                                @php
+                                                    $role = $empRole->viewRole ?? null;
+                                                    $permissions = $role->rolePermissions ?? [];
+                                                @endphp
+
+                                                <div class="accordion-item">
+                                                    <h2 class="accordion-header" id="heading-{{ $index }}">
+                                                        <button class="accordion-button collapsed" type="button"
+                                                            data-bs-toggle="collapse"
+                                                            data-bs-target="#role{{ $index }}"
+                                                            aria-expanded="false"
+                                                            aria-controls="role{{ $index }}">
+                                                            
+                                                            {{ $role->title ?? 'N/A' }}
+                                                        </button>
+                                                    </h2>
+
+                                                    <div id="role{{ $index }}" class="accordion-collapse collapse"
+                                                        aria-labelledby="heading-{{ $index }}"
+                                                        data-bs-parent="#accordionFlushExample">
+
+                                                        <div class="accordion-body">
                                                             <div class="table-responsive">
                                                                 <table class="table table-flush-spacing">
                                                                     <thead>
-                                                                        <th>#</th>
-                                                                        <th>
-                                                                            Module
-                                                                        </th>
-                                                                        <th>
-                                                                            Read
-                                                                        </th>
-                                                                        <th>
-                                                                            Write
-                                                                        </th>
-                                                                        <th>
-                                                                            Update
-                                                                        </th>
-                                                                    </thead>
-                                                                    <tbody>
-                                                                        @foreach ($empRole->viewRole->rolePermissions as
-                                                                        $permission)
                                                                         <tr>
-                                                                            <td>{{ $loop->iteration }}</td>
-
-                                                                            <td>
-                                                                                {{ $permission->viewModule->title }}
-                                                                            </td>
-
-                                                                            <td class="text-center">
-                                                                                <div
-                                                                                    class="form-check d-flex justify-content-center">
-                                                                                    <input class="form-check-input"
-                                                                                        type="checkbox"
-                                                                                        {{ $permission->read ? 'checked' : '' }}
-                                                                                        disabled>
-                                                                                </div>
-                                                                            </td>
-
-                                                                            <td class="text-center">
-                                                                                <div
-                                                                                    class="form-check d-flex justify-content-center">
-                                                                                    <input class="form-check-input"
-                                                                                        type="checkbox"
-                                                                                        {{ $permission->write ? 'checked' : '' }}
-                                                                                        disabled>
-                                                                                </div>
-                                                                            </td>
-
-                                                                            <td class="text-center">
-                                                                                <div
-                                                                                    class="form-check d-flex justify-content-center">
-                                                                                    <input class="form-check-input"
-                                                                                        type="checkbox"
-                                                                                        {{ $permission->edit ? 'checked' : '' }}
-                                                                                        disabled>
-                                                                                </div>
-                                                                            </td>
+                                                                            <th>#</th>
+                                                                            <th>Module</th>
+                                                                            <th class="text-center">Read</th>
+                                                                            <th class="text-center">Write</th>
+                                                                            <th class="text-center">Update</th>
                                                                         </tr>
-                                                                        @endforeach
+                                                                    </thead>
+
+                                                                    <tbody>
+                                                                        @forelse($permissions as $permission)
+                                                                            <tr>
+                                                                                <td>{{ $loop->iteration }}</td>
+
+                                                                                <td>
+                                                                                    {{ $permission->viewModule->title ?? '-' }}
+                                                                                </td>
+
+                                                                                @foreach(['read', 'write', 'edit'] as $action)
+                                                                                    <td class="text-center">
+                                                                                        <div class="form-check d-flex justify-content-center">
+                                                                                            <input class="form-check-input"
+                                                                                                type="checkbox"
+                                                                                                {{ $permission->$action ? 'checked' : '' }}
+                                                                                                disabled>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                @endforeach
+
+                                                                            </tr>
+                                                                        @empty
+                                                                            <tr>
+                                                                                <td colspan="5" class="text-center">
+                                                                                    No permissions found
+                                                                                </td>
+                                                                            </tr>
+                                                                        @endforelse
                                                                     </tbody>
+
                                                                 </table>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            @endforeach
+
+                                            @empty
+                                                <p class="text-center">No roles assigned</p>
+                                            @endforelse
 
                                         </div>
                                     </div>
@@ -760,74 +671,66 @@
                                     </div>
                                     <div class="card-body">
                                         <div class="table-responsive">
-                                            <table class="table table-bordered">
+                                           <table class="table table-bordered">
                                                 <thead>
-                                                    <th>#</th>
-                                                    <th>
-                                                        Department
-                                                    </th>
-                                                    <th>
-                                                        Designation
-                                                    </th>
-                                                    <th>
-                                                        From Date
-                                                    </th>
-                                                    <th>
-                                                        To Date
-                                                    </th>
-                                                    <th>
-                                                        Status
-                                                    </th>
-                                                    <th>
-                                                        Action
-                                                    </th>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Department</th>
+                                                        <th>Designation</th>
+                                                        <th>From Date</th>
+                                                        <th>To Date</th>
+                                                        <th>Status</th>
+                                                        <th>Action</th>
+                                                    </tr>
                                                 </thead>
                                                 <tbody>
-                                                    @foreach($employee->allAppointments as $key=>$appointment)
-                                                    <tr>
-                                                        <td>
-                                                            {{$key+1}}
-                                                        </td>
-                                                        <td>
-                                                            {{$appointment->viewDepartment->title}}
+                                                    @forelse($employee->allAppointments ?? [] as $key => $appointment)
+                                                        @php
+                                                            $statusMap = [
+                                                                'ongoing' => ['label' => 'Ongoing', 'class' => 'success'],
+                                                                'onleave' => ['label' => 'On Leave', 'class' => 'warning'],
+                                                                'transferred' => ['label' => 'Transferred', 'class' => 'info'],
+                                                                'promoted' => ['label' => 'Promoted', 'class' => 'success'],
+                                                            ];
 
-                                                        </td>
-                                                        <td>
-                                                            {{$appointment->viewDesignation->title}}
-                                                        </td>
-                                                        <td>
-                                                            {{$appointment->fromDate}}
-                                                        </td>
-                                                        <td>
-                                                            @if($appointment->status != "ongoing")
-                                                            {{$appointment->toDate}}
-                                                            @else
-                                                            --
-                                                            @endif
-                                                        </td>
-                                                        <td>
-                                                            @if($appointment->status == "ongoing")
-                                                            <span class="btn btn-success">Ongoing</span>
-                                                            @endif
-                                                            @if($appointment->status == "onleave")
-                                                            <span class="btn btn-warning">On Leave</span>
-                                                            @endif
-                                                            @if($appointment->status == "transferred")
-                                                            <span class="btn btn-info">Transferred</span>
-                                                            @endif
-                                                            @if($appointment->status == "promoted")
-                                                            <span class="btn btn-success">Promoted</span>
-                                                            @endif
+                                                            $status = $statusMap[$appointment->status] ?? null;
+                                                        @endphp
 
-                                                        </td>
-                                                        <td>
-                                                            <a
-                                                                href="{{url('admin/employeeAppointment/'.$appointment->id)}}"><i
-                                                                    class="fa fa-edit"></i></a>
-                                                        </td>
+                                                        <tr>
+                                                            <td>{{ $loop->iteration }}</td>
 
-                                                    </tr>
-                                                    @endforeach
+                                                            <td>{{ $appointment->viewDepartment->title ?? '-' }}</td>
+
+                                                            <td>{{ $appointment->viewDesignation->title ?? '-' }}</td>
+
+                                                            <td>{{ $appointment->fromDate ?? '-' }}</td>
+
+                                                            <td>
+                                                                {{ $appointment->status !== 'ongoing' ? ($appointment->toDate ?? '-') : '--' }}
+                                                            </td>
+
+                                                            <td>
+                                                                @if($status)
+                                                                    <span class="btn btn-{{ $status['class'] }}">
+                                                                        {{ $status['label'] }}
+                                                                    </span>
+                                                                @else
+                                                                    <span class="text-muted">Unknown</span>
+                                                                @endif
+                                                            </td>
+
+                                                            <td>
+                                                                <a href="{{ url('admin/employeeAppointment/'.$appointment->id) }}">
+                                                                    <i class="fa fa-edit"></i>
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+
+                                                    @empty
+                                                        <tr>
+                                                            <td colspan="7" class="text-center">No appointments found</td>
+                                                        </tr>
+                                                    @endforelse
                                                 </tbody>
                                             </table>
                                         </div>
@@ -1006,7 +909,7 @@
                                             <option>Select One</option>
                                             @foreach($roles as $role)
                                             <option value="{{$role->id}}" @if(old('roleId')==$role->id) selected
-                                                @endif>{{$role->title}}</option>
+                                                @endif >{{$role->title}}</option>
                                             @endforeach
 
                                         </select>
@@ -1071,6 +974,7 @@
 
     <!-- /Modal -->
 </div>
+
 @endsection
 @section('custom-scripts')
 
