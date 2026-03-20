@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BloomLevel;
+use App\Models\SubjectModule;
 use App\Models\SubjectSubModule;
 use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -36,28 +37,33 @@ class BloomLevelController extends Controller
 
     public function ToggleStatus(Request $request)
     {
+        $id = $request->input('id');
+        $status = $request->input('status');
+        $force = $request->input('force', 0);
+
         $request->validate([
             'id'     => 'required|exists:bloom_levels,id',
-            'status' => 'required|boolean',
-            'force'  => 'nullable|boolean',
+            'status' => 'required|in:0,1',
+            'force'  => 'nullable|in:0,1',
         ]);
 
-        $isUsed = SubjectSubModule::where('bloom_level_id', $request->id)->exists();
+        $isUsed = SubjectModule::where('bloom_level_id', $id)->exists();
 
-        //  If used and NOT forced → ask confirmation
-        if ($isUsed && !$request->force) {
+        if ($isUsed && !$force) {
             return response()->json([
                 'used' => true,
                 'message' => 'This Bloom Level is already used. Do you want to continue?'
             ]);
         }
 
-        //  Proceed update (normal or forced)
-        $bloom = BloomLevel::findOrFail($request->id);
-        $bloom->status = $request->status;
+        $bloom = BloomLevel::findOrFail($id);
+        $bloom->status = $status == 1 ? 1 : 0;
         $bloom->save();
 
-        return response()->json(['success' => true]);
+        return response()->json([
+            'success' => true,
+            'message' => 'Status updated successfully'
+        ]);
     }
     public function edit(BloomLevel $bloom_level)
     {
@@ -66,8 +72,7 @@ class BloomLevelController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'title' => 'required|string|max:200',
-            'code'  => 'required|in:KL1,KL2,KL3,KL4,KL5,KL6|unique:bloom_levels,code,' . $id,
+            'title' => 'required|string|max:200'
         ]);
 
         $bloom = BloomLevel::findOrFail($id);

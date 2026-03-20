@@ -110,7 +110,13 @@
                   <td>{{ $loop->iteration }}</td>
                   <td>{{ $item->title }}</td>
                   <td>{{ $item->code }}</td>
-                  <td>{{ $item->staff_type }}</td>
+                  <td>
+                    @if($item->staff_type == 'academic')
+                    <span class="badge bg-label-primary">Academic Staff</span>
+                    @elseif($item->staff_type == 'non_academic')
+                    <span class="badge bg-label-secondary">Non-Academic Staff</span>
+                    @endif
+                  </td>
                   <td>
                     <div class="d-inline-flex">
                       <label class="switch switch-success gap-2 mb-0">
@@ -135,54 +141,7 @@
                       data-id="{{ $item->id }}">
                       Edit
                     </button>
-                    <div class="offcanvas offcanvas-end" id="editEmpTypeCanvas" tabindex="-1">
-                      <div class="offcanvas-header border-bottom">
-                        <h5 class="offcanvas-title">Update Employee Type</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-                      </div>
 
-                      <div class="offcanvas-body">
-                        <form id="editEmpTypeForm" method="POST">
-                          @csrf
-                          @method('PUT')
-                          <input name="_method" type="hidden" value="PUT">
-
-                          <input type="hidden" name="id" id="id">
-                          <div class="mb-3">
-                            <label for="title">Title<span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="edit_title" name="title" required>
-                            @error('title')
-                            <small class="text-danger">{{ $message }}</small>
-                            @enderror
-                          </div>
-
-                          <div class="mb-3">
-                            <label for="code">Code<span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="edit_code" name="code" required>
-                            @error('code')
-                            <small class="text-danger">{{ $message }}</small>
-                            @enderror
-                          </div>
-
-                          <div class="mb-3">
-                            <label for="staff_type">Staff Type</label>
-                            <select name="staff_type" id="edit_staff_type" class="form-control">
-                              <option value="">-- Select --</option>
-                              <option value="academic">Academic Staff</option>
-                              <option value="non_academic">Non-Academic Staff</option>
-                            </select>
-
-                            @error('staff_type')
-                            <small class="text-danger">{{ $message }}</small>
-                            @enderror
-                          </div>
-                          <div class="col-sm-offset-2 col-sm-10">
-                            <button type="submit" class="btn btn-primary" id="savedata" value="create-type">Save Type
-                            </button>
-                          </div>
-                        </form>
-                      </div>
-                    </div>
                     <form action="{{ route('employeeTypes.destroy', $item->id) }}" method="POST"
                       style="display:inline;">
                       @csrf
@@ -207,9 +166,62 @@
     </div>
   </div>
 </div>
+<div class="offcanvas offcanvas-end" id="editEmpTypeCanvas" tabindex="-1">
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title">Update Employee Type</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+
+  <div class="offcanvas-body">
+    <form id="editEmpTypeForm" method="POST">
+      @csrf
+      @method('PUT')
+
+      <div class="mb-3">
+        <label>Title</label>
+        <input type="text" id="edit_title" name="title"
+          class="form-control @error('title') is-invalid @enderror">
+
+        @error('title')
+        <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+      </div>
+
+      <div class="mb-3">
+        <label>Code</label>
+        <input type="text" id="edit_code" name="code"
+          class="form-control @error('code') is-invalid @enderror">
+
+        @error('code')
+        <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+      </div>
+
+      <div class="mb-3">
+        <label>Staff Type</label>
+        <select id="edit_staff_type" name="staff_type"
+          class="form-control @error('staff_type') is-invalid @enderror">
+          <option value="">-- Select --</option>
+          <option value="academic">Academic Staff</option>
+          <option value="non_academic">Non-Academic Staff</option>
+        </select>
+
+        @error('staff_type')
+        <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
+        <button type="submit" class="btn btn-primary">Update</button>
+      </div>
+    </form>
+  </div>
+</div>
 @endsection
 @section('custom-scripts')
 <!-- <script src="{{asset('assets/js/employeetypes.js')}}"></script>     -->
+
 <script>
   $(document).ready(function() {
     $('#employeetypesTable').DataTable({
@@ -298,29 +310,58 @@
 
   });
   //update offcanvas
-  document.addEventListener('click', function(e) {
+  $(document).on('click', '.editEmpTypeBtn', function() {
 
-    if (!e.target.classList.contains('editEmpTypeBtn')) return;
+    const id = $(this).data('id');
 
-    const id = e.target.dataset.id;
+    // ✅ OPEN immediately
+    const offcanvas = new bootstrap.Offcanvas(document.getElementById('editEmpTypeCanvas'));
+    offcanvas.show();
 
-    fetch(`admin/employee-types/${id}/edit`)
-      .then(res => res.json())
+    // Optional: clear old data / show loading
+    $('#edit_title').val('Loading...');
+    $('#edit_code').val('');
+    $('#edit_staff_type').val('');
+
+    // ✅ Then fetch data
+    fetch(`/admin/employeeTypes/${id}/edit`)
+      .then(res => {
+        if (!res.ok) throw new Error('Request failed');
+        return res.json();
+      })
       .then(data => {
 
-        // ✅ Fill form data
-        document.getElementById('edit_id').value = data.id;
-        document.getElementById('edit_title').value = data.title;
-        document.getElementById('edit_code').value = data.code;
-        document.getElementById('edit_staff_type').value = data.staff_type;
+        // Fill data
+        $('#edit_title').val(data.title);
+        $('#edit_code').val(data.code);
+        $('#edit_staff_type').val(data.staff_type);
 
-        // ✅ Set form action dynamically
-        document.getElementById('editEmpTypeForm').action = `/employee-types/${data.id}`;
-
-        // ✅ Open offcanvas
-        new bootstrap.Offcanvas(document.getElementById('editEmpTypeCanvas')).show();
+        // Set form action
+        $('#editEmpTypeForm').attr('action', `/admin/employeeTypes/${id}`);
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Failed to load data');
       });
 
+  });
+  //Delete alert
+  $('.deleteBtn').on('click', function(e) {
+    e.preventDefault();
+
+    let form = $(this).closest('form');
+
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to delete this Employee Type!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete it!'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        form.submit();
+      }
+    });
   });
 </script>
 @endsection

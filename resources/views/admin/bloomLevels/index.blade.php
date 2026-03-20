@@ -79,19 +79,7 @@
                         Code <span class="text-danger">*</span>
                     </label>
 
-                    @php
-                    $codes = ['KL1','KL2','KL3','KL4','KL5','KL6'];
-                    @endphp
-
-                    <select name="code" class="form-control @error('code') is-invalid @enderror">
-                        <option value="">-- Select Code --</option>
-                        @foreach($codes as $code)
-                        <option value="{{ $code }}"
-                            {{ old('code', '') == $code ? 'selected' : '' }}>
-                            {{ $code }}
-                        </option>
-                        @endforeach
-                    </select>
+                    <input type="text" name="code" id="code" class="form-control @error('code') is-invalid @enderror">
 
                     @error('code')
                     <div class="invalid-feedback">
@@ -155,52 +143,6 @@
                                             data-id="{{ $bloom_level->id }}">
                                             Edit
                                         </button>
-                                        <div class="offcanvas offcanvas-end" id="editBloomLevelCanvas" tabindex="-1">
-                                            <div class="offcanvas-header border-bottom">
-                                                <h5 class="offcanvas-title">Update Bloom's Taxonomy Level</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-                                            </div>
-
-                                            <div class="offcanvas-body">
-                                                <form id="editBloomForm" method="POST">
-                                                    @csrf
-                                                    @method('PUT')
-
-                                                    <div class="mb-3">
-                                                        <label>Title</label>
-                                                        <input type="text" id="edit_title" name="title" class="form-control @error('title') is-invalid @enderror">
-                                                        @error('title')
-                                                        <div class="invalid-feedback">
-                                                            {{ $message }}
-                                                        </div>
-                                                        @enderror
-                                                    </div>
-
-                                                    <div class="mb-3">
-                                                        <label>Code</label>
-                                                        <select id="edit_code" name="code" class="form-control select2Basic @error('code') is-invalid @enderror">
-                                                            <option value="">-- Select Code --</option>
-                                                            <option value="KL1">KL1</option>
-                                                            <option value="KL2">KL2</option>
-                                                            <option value="KL3">KL3</option>
-                                                            <option value="KL4">KL4</option>
-                                                            <option value="KL5">KL5</option>
-                                                            <option value="KL6">KL6</option>
-                                                        </select>
-                                                        @error('code')
-                                                        <div class="invalid-feedback">
-                                                            {{ $message }}
-                                                        </div>
-                                                        @enderror
-                                                    </div>
-
-                                                    <div class="d-flex justify-content-end gap-2 mt-3">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
-                                                        <button type="submit" class="btn btn-primary ">Update</button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
                                         <form action="{{ route('bloom-levels.destroy', $bloom_level->id) }}" method="POST" class="delete-form" style="display:inline;">
                                             @csrf
                                             @method('DELETE')
@@ -225,7 +167,34 @@
     </div>
 </div>
 
+<div class="offcanvas offcanvas-end" id="editBloomLevelCanvas" tabindex="-1">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title">Update Bloom's Taxonomy Level</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
 
+    <div class="offcanvas-body">
+        <form id="editBloomForm" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="mb-3">
+                <label>Title</label>
+                <input type="text" id="edit_title" name="title" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label>Code</label>
+                <input type="text" id="edit_code" name="code" class="form-control">
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
+                <button type="submit" class="btn btn-primary">Update</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 @endsection
 @section('custom-scripts')
@@ -281,93 +250,115 @@
         const status = toggle.checked ? 1 : 0;
         const label = document.getElementById(toggle.dataset.target);
 
+        function updateUI(state) {
+            label.textContent = state ? 'Active' : 'Inactive';
+            label.classList.toggle('text-success', state === 1);
+            label.classList.toggle('text-warning', state === 0);
+            toggle.checked = state === 1;
+        }
+
         toggle.disabled = true;
 
-        // 🔹 First request (normal)
-        fetch("{{ route('bloom_levels.toggleStatus') }}", {
+        function sendRequest(force = 0) {
+            return fetch("{{ route('bloom_levels.toggleStatus') }}", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content
+                    "X-CSRF-TOKEN": document
+                        .querySelector('meta[name="csrf-token"]')
+                        .getAttribute('content')
                 },
                 body: JSON.stringify({
-                    id,
-                    status
+                    id: id,
+                    status: status,
+                    force: force
                 })
-            })
-            .then(res => res.json())
-            .then(data => {
+            }).then(res => res.json().then(data => ({
+                ok: res.ok,
+                data
+            })));
+        }
 
-                // If already used → show popup
+        // Optimistic UI
+        updateUI(status);
+
+        sendRequest()
+            .then(({
+                ok,
+                data
+            }) => {
+
+                // 🔴 If used → ask confirmation
                 if (data.used) {
+                    throw {
+                        type: 'confirm',
+                        message: data.message
+                    };
+                }
 
+                if (!ok) {
+                    throw {
+                        type: 'error',
+                        message: data.message
+                    };
+                }
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Updated',
+                    text: data.message || 'Status updated successfully',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+
+            })
+            .catch(err => {
+
+                // 🔶 Confirmation case
+                if (err.type === 'confirm') {
                     Swal.fire({
-                        title: 'Are you sure?',
-                        text: data.message,
                         icon: 'warning',
+                        title: 'Are you sure?',
+                        text: err.message,
                         showCancelButton: true,
-                        confirmButtonText: 'Yes, continue',
-                        cancelButtonText: 'No, cancel'
-                    }).then((result) => {
+                        confirmButtonText: 'Yes, Continue',
+                        cancelButtonText: 'Cancel'
+                    }).then(result => {
 
                         if (result.isConfirmed) {
+                            // resend with force = 1
+                            sendRequest(1).then(({
+                                data
+                            }) => {
+                                updateUI(status);
 
-                            //  SECOND CALL with force = true
-                            fetch("{{ route('bloom_levels.toggleStatus') }}", {
-                                    method: "POST",
-                                    headers: {
-                                        "Content-Type": "application/json",
-                                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content
-                                    },
-                                    body: JSON.stringify({
-                                        id,
-                                        status,
-                                        force: true // ✅ IMPORTANT
-                                    })
-                                })
-                                .then(res => res.json())
-                                .then(() => {
-                                    updateUI();
-                                    toggle.disabled = false;
-
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Updated!',
-                                        timer: 1200,
-                                        showConfirmButton: false
-                                    });
-                                })
-                                .catch(() => {
-                                    toggle.checked = !status;
-                                    toggle.disabled = false;
-                                    Swal.fire('Error', 'Update failed', 'error');
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Forced Update',
+                                    text: data.message
                                 });
-
+                            });
                         } else {
-                            toggle.checked = !status;
-                            toggle.disabled = false;
+                            // rollback UI
+                            updateUI(status ? 0 : 1);
                         }
 
                     });
-
                 } else {
-                    //  Normal update
-                    updateUI();
-                    toggle.disabled = false;
+                    // 🔴 Error case
+                    updateUI(status ? 0 : 1);
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Failed',
+                        text: err.message || 'Something went wrong'
+                    });
                 }
 
             })
-            .catch(() => {
-                toggle.checked = !status;
+            .finally(() => {
                 toggle.disabled = false;
-                Swal.fire('Error', 'Status update failed', 'error');
             });
-
-        function updateUI() {
-            label.textContent = status ? 'Active' : 'Inactive';
-            label.classList.remove('text-success', 'text-warning');
-            label.classList.add(status ? 'text-success' : 'text-warning');
-        }
 
     });
 
@@ -399,28 +390,28 @@
             });
 
     });
-    $(document).on('click', '.deleteBtn', function (e) {
+    $(document).on('click', '.deleteBtn', function(e) {
 
-    e.preventDefault();
+        e.preventDefault();
 
-    let form = $(this).closest('form');
+        let form = $(this).closest('form');
 
-    Swal.fire({
-        title: 'Are you sure?',
-        text: "Do you really want to delete this Bloom Level?",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, delete',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to delete this Bloom Level?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, delete',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
 
-        if (result.isConfirmed) {
-            form.submit(); // ✅ submit form
-        }
+            if (result.isConfirmed) {
+                form.submit(); // ✅ submit form
+            }
+
+        });
 
     });
-
-});
 </script>
 
 @endsection
