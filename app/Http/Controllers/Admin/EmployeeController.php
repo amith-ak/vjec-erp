@@ -133,6 +133,7 @@ class EmployeeController extends Controller
             'empType_id'         =>  'nullable|string|max:200',
             'empStatus_id'       =>  'nullable|string|max:200',
             'joinedDate'         =>  'required',
+            'teacher_lab'        =>  'nullable',
             'image'              => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Validate image upload
         ]);
         $department  =  Department::find($request->department_id);
@@ -154,7 +155,7 @@ class EmployeeController extends Controller
         $employee->middleName       =  $request->middleName;
         $employee->lastName         =  $request->lastName;
         $employee->maritalStatus    =  $request->maritalStatus;
-        $employee->phone            =   $request->phone;
+        $employee->phone            =  $request->phone;
         $employee->email            =  $request->email;
         $employee->designation_id   =  $request->designation_id;
         $employee->department_id    =  $request->department_id;
@@ -187,6 +188,7 @@ class EmployeeController extends Controller
         $employee->state               =  $request->state;
         $employee->zipcode             =  $request->zipcode;
         $employee->employeeType_id     =  $request->employeeType_id;
+        $employee->teacher_lab         =  $request->staff_category;
         $employee->emplymentStatus_id  =  $request->empStatus_id;
         $employee->status              =  1;
         $employee->joinedDate          =  $request->joinedDate;
@@ -403,6 +405,7 @@ class EmployeeController extends Controller
         $employee->state           =  $request->state;
         $employee->zipcode         =  $request->zipCode;
         $employee->employeeType_id =  $request->empType_id;
+        $employee->teacher_lab      = $request->staff_category;
         $employee->emplymentStatus_id  =  $request->empStatus_id;
         $employee->joinedDate          =  $request->joinedDate;
         $employee->staffId             =  $request->staffId;

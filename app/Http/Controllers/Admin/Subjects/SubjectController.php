@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Subjects;
 
 use App\Http\Controllers\Controller;
+use App\Models\CourseOutcome;
 use App\Models\Subject;
 use App\Models\Scheme;
 use App\Models\SubjectType;
@@ -62,11 +63,17 @@ class SubjectController extends Controller
                 ->addColumn('action', function ($row) {
                     return '
                         <a href="' . route('subjects.edit', $row->id) . '"
-                            class="btn btn-sm btn-primary">Edit</a>
+                            class="btn btn-sm btn-primary m-1">Edit</a>
 
+                          '
+                        // <a href="' . route('subject-modules.index', $row->id) . '"
+                        //     class="btn btn-sm btn-info m-1">
+                        //     Modules
+                        // </a>
+                        . '
                         <a href="' . route('subject-modules.index', $row->id) . '"
-                            class="btn btn-sm btn-info me-1">
-                            Modules
+                            class="btn btn-sm btn-info m-1">
+                            View
                         </a>
 
                         <form action="' . route('subjects.destroy', $row->id) . '"
@@ -74,7 +81,7 @@ class SubjectController extends Controller
                             ' . csrf_field() . '
                             ' . method_field('DELETE') . '
                             <button type="button"
-                                class="btn btn-sm btn-danger btn-delete"
+                                class="btn btn-sm btn-danger btn-delete m-1"
                                 data-id="' . $row->id . '">
                                 Delete
                             </button>
@@ -84,8 +91,9 @@ class SubjectController extends Controller
                 ->rawColumns(['status_toggle', 'action'])
                 ->make(true);
         }
+        $course_outcomes = CourseOutcome::all();
 
-        return view('admin.subjects.subjects.index');
+        return view('admin.subjects.subjects.index',compact('course_outcomes'));
     }
 
     /*
