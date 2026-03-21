@@ -171,7 +171,7 @@
 <li class="menu-item {{ request()->routeIs('items.*') ? 'active' : '' }}">
     <a href="{{ route('items.index') }}" class="menu-link">
         <i class="fas fa-clipboard-list"></i>&nbsp;
-        <div data-i18n="Items" style="color: #121212!important;">
+        <div data-i18n="Item" style="color: #121212!important;">
             <strong style="color: #121212!important;">Items</strong>
         </div>
     </a>
@@ -181,7 +181,6 @@
 
     </ul>
     </li>
-
-
+    
     </ul>
 </aside>
