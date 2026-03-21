@@ -332,7 +332,7 @@
                 <div class="card icon-card">
                     <a href="{{ url('admin/branch-semester-subjects') }}">
                         <div class="card-body">
-                            <img src="{{asset('images/subject.png')}}">
+                            <img src="{{asset('images/subject.png')}}" style="height:60px;width:60px;"><br>
                             <p class="icon-name">Assign <br> Subject & Staffs</p>
                         </div>
                     </a>

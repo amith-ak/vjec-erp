@@ -25,8 +25,8 @@ class CourseOutcome extends Model
     */
 
     // Belongs to Branch Subject
-    public function branchSubject()
+    public function subject()
     {
-        return $this->belongsTo(BranchSemesterSubject::class, 'branch_semester_subject_id');
+        return $this->belongsTo(BranchSemesterSubject::class, 'subject_id');
     }
 }
