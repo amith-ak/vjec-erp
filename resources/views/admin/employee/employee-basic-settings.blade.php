@@ -348,8 +348,8 @@
                                                     </option>
                                                     @foreach($approvers as $approver)
                                                     <?php
-                          $emp3 = App\Models\Employee::find($approver->employee_id);
-                          ?>
+                                                    $emp3 = App\Models\Employee::find($approver->employee_id);
+                                                    ?>
                                                     @if($emp3->id != $employee->id)
                                                     <option value="{{$emp3->id}}"
                                                         {{old('approver3') == $approver->employee_id ? 'selected' : '' }}>
