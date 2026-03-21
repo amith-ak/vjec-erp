@@ -1,190 +1,250 @@
-<nav  class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
+<!-- Navbar -->
+
+          <nav
+            class="layout-navbar container-xxl navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme"
             id="layout-navbar">
-            <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
-              <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
-                <i class="ti ti-menu-2 ti-sm"></i>
+            <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0   d-xl-none ">
+              <a class="nav-item nav-link px-0 me-xl-6" href="javascript:void(0)">
+                <i class="icon-base ti tabler-menu-2 icon-md"></i>
               </a>
             </div>
 
-            <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+            <div class="navbar-nav-right d-flex align-items-center justify-content-end" id="navbar-collapse">
               <!-- Search -->
               <div class="navbar-nav align-items-center">
-                <div class="nav-item navbar-search-wrapper mb-0">
+                <div class="nav-item navbar-search-wrapper px-md-0 px-2 mb-0">
                   <a class="nav-item nav-link search-toggler d-flex align-items-center px-0" href="javascript:void(0);">
-                    <i class="ti ti-search ti-md me-2"></i>
-                    <span class="d-none d-md-inline-block text-muted">Search (Ctrl+/)</span>
+                    <span class="d-inline-block text-body-secondary fw-normal" id="autocomplete"></span>
                   </a>
                 </div>
               </div>
+
               <!-- /Search -->
 
-              <ul class="navbar-nav flex-row align-items-center ms-auto">
-               
-
-                <!-- Style Switcher -->
-               <li class="nav-item dropdown-style-switcher dropdown me-2 me-xl-0">
+              <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+                <li class="nav-item dropdown-language dropdown me-2 me-xl-0">
                   <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-                    <i class="ti ti-md"></i>
+                    <i class="icon-base ti tabler-language icon-22px text-heading"></i>
                   </a>
-                  <ul class="dropdown-menu dropdown-menu-end dropdown-styles">
+                  <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                      <a class="dropdown-item" href="javascript:void(0);" data-theme="light">
-                        <span class="align-middle"><i class="ti ti-sun me-2"></i>Light</span>
+                      <a class="dropdown-item" href="javascript:void(0);" data-language="en" data-text-direction="ltr">
+                        <span>English</span>
                       </a>
                     </li>
                     <li>
-                      <a class="dropdown-item" href="javascript:void(0);" data-theme="dark">
-                        <span class="align-middle"><i class="ti ti-moon me-2"></i>Dark</span>
+                      <a class="dropdown-item" href="javascript:void(0);" data-language="fr" data-text-direction="ltr">
+                        <span>French</span>
                       </a>
                     </li>
                     <li>
-                      <a class="dropdown-item" href="javascript:void(0);" data-theme="system">
-                        <span class="align-middle"><i class="ti ti-device-desktop me-2"></i>System</span>
+                      <a class="dropdown-item" href="javascript:void(0);" data-language="ar" data-text-direction="rtl">
+                        <span>Arabic</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="javascript:void(0);" data-language="de" data-text-direction="ltr">
+                        <span>German</span>
                       </a>
                     </li>
                   </ul>
-                </li> 
+                </li>
+                <!--/ Language -->
+
+                <!-- Style Switcher -->
+                <li class="nav-item dropdown">
+                  <a
+                    class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-secondary rounded-pill"
+                    id="nav-theme"
+                    href="javascript:void(0);"
+                    data-bs-toggle="dropdown">
+                    <i class="icon-base ti tabler-sun icon-22px theme-icon-active text-heading"></i>
+                    <span class="d-none ms-2" id="nav-theme-text">Toggle theme</span>
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-theme-text">
+                    <li>
+                      <button
+                        type="button"
+                        class="dropdown-item align-items-center active"
+                        data-bs-theme-value="light"
+                        aria-pressed="false">
+                        <span><i class="icon-base ti tabler-sun icon-22px me-3" data-icon="sun"></i>Light</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        class="dropdown-item align-items-center"
+                        data-bs-theme-value="dark"
+                        aria-pressed="true">
+                        <span
+                          ><i class="icon-base ti tabler-moon-stars icon-22px me-3" data-icon="moon-stars"></i
+                          >Dark</span
+                        >
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        class="dropdown-item align-items-center"
+                        data-bs-theme-value="system"
+                        aria-pressed="false">
+                        <span
+                          ><i
+                            class="icon-base ti tabler-device-desktop-analytics icon-22px me-3"
+                            data-icon="device-desktop-analytics"></i
+                          >System</span
+                        >
+                      </button>
+                    </li>
+                  </ul>
+                </li>
                 <!-- / Style Switcher-->
 
                 <!-- Quick links  -->
-                <!-- <li class="nav-item dropdown-shortcuts navbar-dropdown dropdown me-2 me-xl-0">
+                <li class="nav-item dropdown-shortcuts navbar-dropdown dropdown">
                   <a
-                    class="nav-link dropdown-toggle hide-arrow"
+                    class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-secondary rounded-pill"
                     href="javascript:void(0);"
                     data-bs-toggle="dropdown"
                     data-bs-auto-close="outside"
                     aria-expanded="false">
-                    <i class="ti ti-layout-grid-add ti-md"></i>
+                    <i class="icon-base ti tabler-layout-grid-add icon-22px text-heading"></i>
                   </a>
-                  <div class="dropdown-menu dropdown-menu-end py-0">
+                  <div class="dropdown-menu dropdown-menu-end p-0">
                     <div class="dropdown-menu-header border-bottom">
                       <div class="dropdown-header d-flex align-items-center py-3">
-                        <h5 class="text-body mb-0 me-auto">Shortcuts</h5>
+                        <h6 class="mb-0 me-auto">Shortcuts</h6>
                         <a
                           href="javascript:void(0)"
-                          class="dropdown-shortcuts-add text-body"
+                          class="dropdown-shortcuts-add py-2 btn btn-text-secondary rounded-pill btn-icon"
                           data-bs-toggle="tooltip"
                           data-bs-placement="top"
                           title="Add shortcuts"
-                          ><i class="ti ti-sm ti-apps"></i
+                          ><i class="icon-base ti tabler-plus icon-20px text-heading"></i
                         ></a>
                       </div>
                     </div>
                     <div class="dropdown-shortcuts-list scrollable-container">
                       <div class="row row-bordered overflow-visible g-0">
                         <div class="dropdown-shortcuts-item col">
-                          <span class="dropdown-shortcuts-icon rounded-circle mb-2">
-                            <i class="ti ti-calendar fs-4"></i>
+                          <span class="dropdown-shortcuts-icon rounded-circle mb-3">
+                            <i class="icon-base ti tabler-calendar icon-26px text-heading"></i>
                           </span>
-                          <a href="app-calendar.html" class="stretched-link">Calendar</a>
-                          <small class="text-muted mb-0">Appointments</small>
+                          <a href="#" class="stretched-link">Calendar</a>
+                          <small>Appointments</small>
                         </div>
                         <div class="dropdown-shortcuts-item col">
-                          <span class="dropdown-shortcuts-icon rounded-circle mb-2">
-                            <i class="ti ti-file-invoice fs-4"></i>
+                          <span class="dropdown-shortcuts-icon rounded-circle mb-3">
+                            <i class="icon-base ti tabler-file-dollar icon-26px text-heading"></i>
                           </span>
-                          <a href="app-invoice-list.html" class="stretched-link">Invoice App</a>
-                          <small class="text-muted mb-0">Manage Accounts</small>
+                          <a href="#" class="stretched-link">Invoice App</a>
+                          <small>Manage Accounts</small>
                         </div>
                       </div>
                       <div class="row row-bordered overflow-visible g-0">
                         <div class="dropdown-shortcuts-item col">
-                          <span class="dropdown-shortcuts-icon rounded-circle mb-2">
-                            <i class="ti ti-users fs-4"></i>
+                          <span class="dropdown-shortcuts-icon rounded-circle mb-3">
+                            <i class="icon-base ti tabler-user icon-26px text-heading"></i>
                           </span>
-                          <a href="app-user-list.html" class="stretched-link">User App</a>
-                          <small class="text-muted mb-0">Manage Users</small>
+                          <a href="#" class="stretched-link">User App</a>
+                          <small>Manage Users</small>
                         </div>
                         <div class="dropdown-shortcuts-item col">
-                          <span class="dropdown-shortcuts-icon rounded-circle mb-2">
-                            <i class="ti ti-lock fs-4"></i>
+                          <span class="dropdown-shortcuts-icon rounded-circle mb-3">
+                            <i class="icon-base ti tabler-users icon-26px text-heading"></i>
                           </span>
                           <a href="app-access-roles.html" class="stretched-link">Role Management</a>
-                          <small class="text-muted mb-0">Permission</small>
+                          <small>Permission</small>
                         </div>
                       </div>
                       <div class="row row-bordered overflow-visible g-0">
                         <div class="dropdown-shortcuts-item col">
-                          <span class="dropdown-shortcuts-icon rounded-circle mb-2">
-                            <i class="ti ti-chart-bar fs-4"></i>
+                          <span class="dropdown-shortcuts-icon rounded-circle mb-3">
+                            <i class="icon-base ti tabler-device-desktop-analytics icon-26px text-heading"></i>
                           </span>
                           <a href="index.html" class="stretched-link">Dashboard</a>
-                          <small class="text-muted mb-0">User Profile</small>
+                          <small>User Dashboard</small>
                         </div>
                         <div class="dropdown-shortcuts-item col">
-                          <span class="dropdown-shortcuts-icon rounded-circle mb-2">
-                            <i class="ti ti-settings fs-4"></i>
+                          <span class="dropdown-shortcuts-icon rounded-circle mb-3">
+                            <i class="icon-base ti tabler-settings icon-26px text-heading"></i>
                           </span>
                           <a href="pages-account-settings-account.html" class="stretched-link">Setting</a>
-                          <small class="text-muted mb-0">Account Settings</small>
+                          <small>Account Settings</small>
                         </div>
                       </div>
                       <div class="row row-bordered overflow-visible g-0">
                         <div class="dropdown-shortcuts-item col">
-                          <span class="dropdown-shortcuts-icon rounded-circle mb-2">
-                            <i class="ti ti-help fs-4"></i>
+                          <span class="dropdown-shortcuts-icon rounded-circle mb-3">
+                            <i class="icon-base ti tabler-help-circle icon-26px text-heading"></i>
                           </span>
                           <a href="pages-faq.html" class="stretched-link">FAQs</a>
-                          <small class="text-muted mb-0">FAQs & Articles</small>
+                          <small>FAQs & Articles</small>
                         </div>
                         <div class="dropdown-shortcuts-item col">
-                          <span class="dropdown-shortcuts-icon rounded-circle mb-2">
-                            <i class="ti ti-square fs-4"></i>
+                          <span class="dropdown-shortcuts-icon rounded-circle mb-3">
+                            <i class="icon-base ti tabler-square icon-26px text-heading"></i>
                           </span>
                           <a href="modal-examples.html" class="stretched-link">Modals</a>
-                          <small class="text-muted mb-0">Useful Popups</small>
+                          <small>Useful Popups</small>
                         </div>
                       </div>
                     </div>
                   </div>
-                </li> -->
+                </li>
                 <!-- Quick links -->
 
                 <!-- Notification -->
-                <!-- <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+                <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-2">
                   <a
-                    class="nav-link dropdown-toggle hide-arrow"
+                    class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-secondary rounded-pill"
                     href="javascript:void(0);"
                     data-bs-toggle="dropdown"
                     data-bs-auto-close="outside"
                     aria-expanded="false">
-                    <i class="ti ti-bell ti-md"></i>
-                    <span class="badge bg-danger rounded-pill badge-notifications">5</span>
+                    <span class="position-relative">
+                      <i class="icon-base ti tabler-bell icon-22px text-heading"></i>
+                      <span class="badge rounded-pill bg-danger badge-dot badge-notifications border"></span>
+                    </span>
                   </a>
-                  <ul class="dropdown-menu dropdown-menu-end py-0">
+                  <ul class="dropdown-menu dropdown-menu-end p-0">
                     <li class="dropdown-menu-header border-bottom">
                       <div class="dropdown-header d-flex align-items-center py-3">
-                        <h5 class="text-body mb-0 me-auto">Notification</h5>
-                        <a
-                          href="javascript:void(0)"
-                          class="dropdown-notifications-all text-body"
-                          data-bs-toggle="tooltip"
-                          data-bs-placement="top"
-                          title="Mark all as read"
-                          ><i class="ti ti-mail-opened fs-4"></i
-                        ></a>
+                        <h6 class="mb-0 me-auto">Notification</h6>
+                        <div class="d-flex align-items-center h6 mb-0">
+                          <span class="badge bg-label-primary me-2">0 New</span>
+                          <a
+                            href="javascript:void(0)"
+                            class="dropdown-notifications-all p-2 btn btn-icon"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Mark all as read"
+                            ><i class="icon-base ti tabler-mail-opened text-heading"></i
+                          ></a>
+                        </div>
                       </div>
                     </li>
                     <li class="dropdown-notifications-list scrollable-container">
-                      <ul class="list-group list-group-flush">
+                      {{-- <ul class="list-group list-group-flush">
                         <li class="list-group-item list-group-item-action dropdown-notifications-item">
                           <div class="d-flex">
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar">
-                                <img src="../../assets/img/avatars/1.png" alt class="h-auto rounded-circle" />
+                                <img src="../../assets/img/avatars/1.png" alt class="rounded-circle" />
                               </div>
                             </div>
                             <div class="flex-grow-1">
-                              <h6 class="mb-1">Congratulation Lettie 🎉</h6>
-                              <p class="mb-0">Won the monthly best seller gold badge</p>
-                              <small class="text-muted">1h ago</small>
+                              <h6 class="small mb-1">Congratulation Lettie 🎉</h6>
+                              <small class="mb-1 d-block text-body">Won the monthly best seller gold badge</small>
+                              <small class="text-body-secondary">1h ago</small>
                             </div>
                             <div class="flex-shrink-0 dropdown-notifications-actions">
                               <a href="javascript:void(0)" class="dropdown-notifications-read"
                                 ><span class="badge badge-dot"></span
                               ></a>
                               <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                ><span class="ti ti-x"></span
+                                ><span class="icon-base ti tabler-x"></span
                               ></a>
                             </div>
                           </div>
@@ -197,16 +257,16 @@
                               </div>
                             </div>
                             <div class="flex-grow-1">
-                              <h6 class="mb-1">Charles Franklin</h6>
-                              <p class="mb-0">Accepted your connection</p>
-                              <small class="text-muted">12hr ago</small>
+                              <h6 class="mb-1 small">Charles Franklin</h6>
+                              <small class="mb-1 d-block text-body">Accepted your connection</small>
+                              <small class="text-body-secondary">12hr ago</small>
                             </div>
                             <div class="flex-shrink-0 dropdown-notifications-actions">
                               <a href="javascript:void(0)" class="dropdown-notifications-read"
                                 ><span class="badge badge-dot"></span
                               ></a>
                               <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                ><span class="ti ti-x"></span
+                                ><span class="icon-base ti tabler-x"></span
                               ></a>
                             </div>
                           </div>
@@ -215,20 +275,20 @@
                           <div class="d-flex">
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar">
-                                <img src="../../assets/img/avatars/2.png" alt class="h-auto rounded-circle" />
+                                <img src="../../assets/img/avatars/2.png" alt class="rounded-circle" />
                               </div>
                             </div>
                             <div class="flex-grow-1">
-                              <h6 class="mb-1">New Message ✉️</h6>
-                              <p class="mb-0">You have new message from Natalie</p>
-                              <small class="text-muted">1h ago</small>
+                              <h6 class="mb-1 small">New Message ✉️</h6>
+                              <small class="mb-1 d-block text-body">You have new message from Natalie</small>
+                              <small class="text-body-secondary">1h ago</small>
                             </div>
                             <div class="flex-shrink-0 dropdown-notifications-actions">
                               <a href="javascript:void(0)" class="dropdown-notifications-read"
                                 ><span class="badge badge-dot"></span
                               ></a>
                               <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                ><span class="ti ti-x"></span
+                                ><span class="icon-base ti tabler-x"></span
                               ></a>
                             </div>
                           </div>
@@ -238,21 +298,21 @@
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar">
                                 <span class="avatar-initial rounded-circle bg-label-success"
-                                  ><i class="ti ti-shopping-cart"></i
+                                  ><i class="icon-base ti tabler-shopping-cart"></i
                                 ></span>
                               </div>
                             </div>
                             <div class="flex-grow-1">
-                              <h6 class="mb-1">Whoo! You have new order 🛒</h6>
-                              <p class="mb-0">ACME Inc. made new order $1,154</p>
-                              <small class="text-muted">1 day ago</small>
+                              <h6 class="mb-1 small">Whoo! You have new order 🛒</h6>
+                              <small class="mb-1 d-block text-body">ACME Inc. made new order $1,154</small>
+                              <small class="text-body-secondary">1 day ago</small>
                             </div>
                             <div class="flex-shrink-0 dropdown-notifications-actions">
                               <a href="javascript:void(0)" class="dropdown-notifications-read"
                                 ><span class="badge badge-dot"></span
                               ></a>
                               <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                ><span class="ti ti-x"></span
+                                ><span class="icon-base ti tabler-x"></span
                               ></a>
                             </div>
                           </div>
@@ -261,20 +321,22 @@
                           <div class="d-flex">
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar">
-                                <img src="../../assets/img/avatars/9.png" alt class="h-auto rounded-circle" />
+                                <img src="../../assets/img/avatars/9.png" alt class="rounded-circle" />
                               </div>
                             </div>
                             <div class="flex-grow-1">
-                              <h6 class="mb-1">Application has been approved 🚀</h6>
-                              <p class="mb-0">Your ABC project application has been approved.</p>
-                              <small class="text-muted">2 days ago</small>
+                              <h6 class="mb-1 small">Application has been approved 🚀</h6>
+                              <small class="mb-1 d-block text-body"
+                                >Your ABC project application has been approved.</small
+                              >
+                              <small class="text-body-secondary">2 days ago</small>
                             </div>
                             <div class="flex-shrink-0 dropdown-notifications-actions">
                               <a href="javascript:void(0)" class="dropdown-notifications-read"
                                 ><span class="badge badge-dot"></span
                               ></a>
                               <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                ><span class="ti ti-x"></span
+                                ><span class="icon-base ti tabler-x"></span
                               ></a>
                             </div>
                           </div>
@@ -284,21 +346,21 @@
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar">
                                 <span class="avatar-initial rounded-circle bg-label-success"
-                                  ><i class="ti ti-chart-pie"></i
+                                  ><i class="icon-base ti tabler-chart-pie"></i
                                 ></span>
                               </div>
                             </div>
                             <div class="flex-grow-1">
-                              <h6 class="mb-1">Monthly report is generated</h6>
-                              <p class="mb-0">July monthly financial report is generated</p>
-                              <small class="text-muted">3 days ago</small>
+                              <h6 class="mb-1 small">Monthly report is generated</h6>
+                              <small class="mb-1 d-block text-body">July monthly financial report is generated </small>
+                              <small class="text-body-secondary">3 days ago</small>
                             </div>
                             <div class="flex-shrink-0 dropdown-notifications-actions">
                               <a href="javascript:void(0)" class="dropdown-notifications-read"
                                 ><span class="badge badge-dot"></span
                               ></a>
                               <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                ><span class="ti ti-x"></span
+                                ><span class="icon-base ti tabler-x"></span
                               ></a>
                             </div>
                           </div>
@@ -307,20 +369,20 @@
                           <div class="d-flex">
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar">
-                                <img src="../../assets/img/avatars/5.png" alt class="h-auto rounded-circle" />
+                                <img src="../../assets/img/avatars/5.png" alt class="rounded-circle" />
                               </div>
                             </div>
                             <div class="flex-grow-1">
-                              <h6 class="mb-1">Send connection request</h6>
-                              <p class="mb-0">Peter sent you connection request</p>
-                              <small class="text-muted">4 days ago</small>
+                              <h6 class="mb-1 small">Send connection request</h6>
+                              <small class="mb-1 d-block text-body">Peter sent you connection request</small>
+                              <small class="text-body-secondary">4 days ago</small>
                             </div>
                             <div class="flex-shrink-0 dropdown-notifications-actions">
                               <a href="javascript:void(0)" class="dropdown-notifications-read"
                                 ><span class="badge badge-dot"></span
                               ></a>
                               <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                ><span class="ti ti-x"></span
+                                ><span class="icon-base ti tabler-x"></span
                               ></a>
                             </div>
                           </div>
@@ -329,20 +391,20 @@
                           <div class="d-flex">
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar">
-                                <img src="../../assets/img/avatars/6.png" alt class="h-auto rounded-circle" />
+                                <img src="../../assets/img/avatars/6.png" alt class="rounded-circle" />
                               </div>
                             </div>
                             <div class="flex-grow-1">
-                              <h6 class="mb-1">New message from Jane</h6>
-                              <p class="mb-0">Your have new message from Jane</p>
-                              <small class="text-muted">5 days ago</small>
+                              <h6 class="mb-1 small">New message from Jane</h6>
+                              <small class="mb-1 d-block text-body">Your have new message from Jane</small>
+                              <small class="text-body-secondary">5 days ago</small>
                             </div>
                             <div class="flex-shrink-0 dropdown-notifications-actions">
                               <a href="javascript:void(0)" class="dropdown-notifications-read"
                                 ><span class="badge badge-dot"></span
                               ></a>
                               <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                ><span class="ti ti-x"></span
+                                ><span class="icon-base ti tabler-x"></span
                               ></a>
                             </div>
                           </div>
@@ -352,168 +414,120 @@
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar">
                                 <span class="avatar-initial rounded-circle bg-label-warning"
-                                  ><i class="ti ti-alert-triangle"></i
+                                  ><i class="icon-base ti tabler-alert-triangle"></i
                                 ></span>
                               </div>
                             </div>
                             <div class="flex-grow-1">
-                              <h6 class="mb-1">CPU is running high</h6>
-                              <p class="mb-0">CPU Utilization Percent is currently at 88.63%,</p>
-                              <small class="text-muted">5 days ago</small>
+                              <h6 class="mb-1 small">CPU is running high</h6>
+                              <small class="mb-1 d-block text-body"
+                                >CPU Utilization Percent is currently at 88.63%,</small
+                              >
+                              <small class="text-body-secondary">5 days ago</small>
                             </div>
                             <div class="flex-shrink-0 dropdown-notifications-actions">
                               <a href="javascript:void(0)" class="dropdown-notifications-read"
                                 ><span class="badge badge-dot"></span
                               ></a>
                               <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                ><span class="ti ti-x"></span
+                                ><span class="icon-base ti tabler-x"></span
                               ></a>
                             </div>
                           </div>
                         </li>
-                      </ul>
+                      </ul> --}}
                     </li>
-                    <li class="dropdown-menu-footer border-top">
-                      <a
-                        href="javascript:void(0);"
-                        class="dropdown-item d-flex justify-content-center text-primary p-2 h-px-40 mb-1 align-items-center">
-                        View all notifications
-                      </a>
+                    <li class="border-top">
+                      <div class="d-grid p-4">
+                        <a class="btn btn-primary btn-sm d-flex" href="javascript:void(0);">
+                          <small class="align-middle">View all notifications</small>
+                        </a>
+                      </div>
                     </li>
                   </ul>
-                </li> -->
+                </li>
                 <!--/ Notification -->
 
                 <!-- User -->
-                <!-- <li class="nav-item navbar-dropdown dropdown-user dropdown">
-                  <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                  <a
+                    class="nav-link dropdown-toggle hide-arrow p-0"
+                    href="javascript:void(0);"
+                    data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
+                      <img src="{{asset('assets/img/favicon/logo-fill.png')}}"  alt class="rounded-circle" />
                     </div>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                      <a class="dropdown-item" href="pages-account-settings-account.html">
-                        <div class="d-flex">
-                          <div class="flex-shrink-0 me-3">
+                      <a class="dropdown-item mt-0" href="{{ url('admin/configurations') }}">
+                        <div class="d-flex align-items-center">
+                          <div class="flex-shrink-0 me-2">
                             <div class="avatar avatar-online">
+                              <img src="{{asset('assets/img/favicon/logo-fill.png')}}" alt class="rounded-circle" />
                             </div>
                           </div>
                           <div class="flex-grow-1">
-                            <span class="fw-medium d-block">John Doe</span>
-                            <small class="text-muted">Admin</small>
+                            <h6 class="mb-0">Vimal Jyothi</h6>
+                            <small class="text-body-secondary">Admin</small>
                           </div>
                         </div>
                       </a>
                     </li>
                     <li>
-                      <div class="dropdown-divider"></div>
+                      <div class="dropdown-divider my-1 mx-n2"></div>
                     </li>
                     <li>
-                      <a class="dropdown-item" href="pages-profile-user.html">
-                        <i class="ti ti-user-check me-2 ti-sm"></i>
-                        <span class="align-middle">My Profile</span>
+                      <a class="dropdown-item" href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-user me-3 icon-md"></i
+                        ><span class="align-middle">My Profile</span>
                       </a>
                     </li>
                     <li>
-                      <a class="dropdown-item" href="pages-account-settings-account.html">
-                        <i class="ti ti-settings me-2 ti-sm"></i>
-                        <span class="align-middle">Settings</span>
+                      <a class="dropdown-item" href="#">
+                        <i class="icon-base ti tabler-settings me-3 icon-md"></i
+                        ><span class="align-middle">Settings</span>
                       </a>
                     </li>
                     <li>
-                      <a class="dropdown-item" href="pages-account-settings-billing.html">
+                      <a class="dropdown-item" href="#">
                         <span class="d-flex align-items-center align-middle">
-                          <i class="flex-shrink-0 ti ti-credit-card me-2 ti-sm"></i>
-                          <span class="flex-grow-1 align-middle">Billing</span>
-                          <span class="flex-shrink-0 badge badge-center rounded-pill bg-label-danger w-px-20 h-px-20"
-                            >2</span
+                          <i class="flex-shrink-0 icon-base ti tabler-file-dollar me-3 icon-md"></i
+                          ><span class="flex-grow-1 align-middle">Billing</span>
+                          <span class="flex-shrink-0 badge bg-danger d-flex align-items-center justify-content-center"
+                            >4</span
                           >
                         </span>
                       </a>
                     </li>
                     <li>
-                      <div class="dropdown-divider"></div>
+                      <div class="dropdown-divider my-1 mx-n2"></div>
                     </li>
                     <li>
-                      <a class="dropdown-item" href="pages-faq.html">
-                        <i class="ti ti-help me-2 ti-sm"></i>
-                        <span class="align-middle">FAQ</span>
+                      <a class="dropdown-item" href="#">
+                        <i class="icon-base ti tabler-currency-dollar me-3 icon-md"></i
+                        ><span class="align-middle">Pricing</span>
                       </a>
                     </li>
                     <li>
-                      <a class="dropdown-item" href="pages-pricing.html">
-                        <i class="ti ti-currency-dollar me-2 ti-sm"></i>
-                        <span class="align-middle">Pricing</span>
+                      <a class="dropdown-item" href="#">
+                        <i class="icon-base ti tabler-question-mark me-3 icon-md"></i
+                        ><span class="align-middle">FAQ</span>
                       </a>
                     </li>
                     <li>
-                      <div class="dropdown-divider"></div>
-                    </li>
-                    <li>
-                      <a class="dropdown-item" href="{{url('/logout')}}" >
-                        <i class="ti ti-logout me-2 ti-sm"></i>
-                        <span class="align-middle">Log Out</span>
-                      </a>
-                    </li>
-                  </ul>
-                </li> -->
-                <!--/ User -->
-                <li class="nav-item navbar-dropdown dropdown-user dropdown">
-                  <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-                    <div class="avatar avatar-online">
-                      <img src="{{asset('assets/img/avatar.JPG')}}" alt class="h-auto rounded-circle" />
-                    </div>
-                  </a>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li>
-                      <a class="dropdown-item" href="{{route('my-profile')}}">
-                        <div class="d-flex">
-                          <div class="flex-shrink-0 me-3">
-                            <div class="avatar avatar-online">
-                              <?php  
-                             
-                              ?>
-                            <img  src="{{asset('assets/img/avatar.JPG')}}"     alt="" class="h-auto rounded-circle" >
-                             
-                            </div>
-                          </div>
-                          <div class="flex-grow-1">
-                            <span class="fw-medium d-block">{{Illuminate\Support\Facades\Auth::user()->name}}</span>
-                            <small class="text-muted">
-                              @if(Illuminate\Support\Facades\Auth::user()->userType == "admin") Admin @else Employee @endif</small>
-                          </div>
-                        </div>
-                      </a>
-                    </li>
-                    <li>
-                      <div class="dropdown-divider"></div>
-                    </li>
-                   
-                    <?php  
- 
-                    ?>
-                  
-                    <li>
-                      <div class="dropdown-divider"></div>
-                    </li>
-                    <li>
-                      <a class="dropdown-item" href="{{url('/logout')}}" >
-                        <i class="ti ti-logout me-2 ti-sm"></i>
-                        <span class="align-middle">Log Out</span>
-                      </a>
+                      <div class="d-grid px-2 pt-2 pb-1">
+                        <a class="btn btn-sm btn-danger d-flex" href="{{url('/logout')}}">
+                          <small class="align-middle">Logout</small>
+                          <i class="icon-base ti tabler-logout ms-2 icon-14px"></i>
+                        </a>
+                      </div>
                     </li>
                   </ul>
                 </li>
+                <!--/ User -->
               </ul>
             </div>
-
-            <!-- Search Small Screens -->
-            <div class="navbar-search-wrapper search-input-wrapper d-none">
-              <input
-                type="text"
-                class="form-control search-input container-xxl border-0"
-                placeholder="Search..."
-                aria-label="Search..." />
-              <i class="ti ti-x ti-sm search-toggler cursor-pointer"></i>
-            </div>
           </nav>
+
+          <!-- / Navbar -->
