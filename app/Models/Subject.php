@@ -49,6 +49,10 @@ class Subject extends Model
         return $this->hasMany(SubjectModule::class);
     }
 
+    public function courseOutcomes()
+    {
+        return $this->hasMany(CourseOutcome::class);
+    }
     /*
     |--------------------------------------------------------------------------
     | Scopes
