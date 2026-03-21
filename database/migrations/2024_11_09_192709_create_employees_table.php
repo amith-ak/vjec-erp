@@ -14,15 +14,20 @@ return new class extends Migration
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
             $table->string('prefix');  
+            $table->integer('staffId');
+            $table->string('staffId_prefix');
+            $table->integer('old_staff_id')->nullable();
             $table->string('firstName');
             $table->string('middleName')->nullable();
             $table->string('lastName');
+            $table->string('maritalStatus')->nullable();
             $table->date('dob');
-            $table->date('email');
+            $table->string('email');
             $table->string('phone');  
             $table->string('gender'); 
-            $table->string('parish'); 
-            $table->string('diocese');  
+            $table->string('caste')->nullable();
+            $table->string('parish')->nullable(); 
+            $table->string('diocese')->nullable();  
             $table->string('addressLine1');
             $table->string('addressLine2')->nullable();
             $table->string('city')->nullable();
@@ -41,7 +46,8 @@ return new class extends Migration
             $table->foreign('department_id')
                 ->references('id')->on('departments')
                 ->onDelete('cascade');   
-           
+            $table->string('nationality')->nullable();
+            $table->string('religion')->nullable();
             $table->unsignedBigInteger('designation_id')->nullable();
             $table->foreign('designation_id')
                 ->references('id')->on('designations')
@@ -49,7 +55,9 @@ return new class extends Migration
             $table->date('joinedDate')->nullable(); 
             $table->date('endOfProbation')->nullable(); 
             $table->string('supervisor')->nullable();                        
-            $table->string('is_leaveApprover')->nullable(); 
+            $table->string('is_leaveApprover1')->nullable(); 
+            $table->string('is_leaveApprover2')->nullable();
+            $table->string('is_leaveApprover3')->nullable();
             $table->string('is_wfh_approved')->nullable(); 
             $table->string('is_device_added')->nullable(); 
             $table->string('image')->nullable(); 
@@ -70,6 +78,7 @@ return new class extends Migration
                 ->references('id')->on('allied_branches')
                 ->onDelete('cascade');    
             $table->tinyInteger('status')->default(1);
+            $table->tinyInteger('teacher_lab')->default(0);
             $table->timestamps();
         });
     }

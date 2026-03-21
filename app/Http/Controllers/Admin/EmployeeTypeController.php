@@ -104,7 +104,7 @@ class EmployeeTypeController extends Controller
      */
     public function edit(EmployeeType $employeeType)
     {
-        return response()->json($employeeType);
+        return response()->json($employeeType); // ✅ MUST be JSON
     }
     /**
      * Update the specified resource in storage.
@@ -130,8 +130,20 @@ class EmployeeTypeController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($id)
     {
-        dd($id);
+        $type = EmployeeType::findOrFail($id);
+
+        //  Check if used in employees table
+        $isUsed = Employee::where('employeeType_id', $type->id)->exists();
+
+        if ($isUsed) {
+            return redirect()->back()->with('error', 'This Employee Type is assigned to employees. Cannot delete.');
+        }
+
+        //  Safe to delete
+        $type->delete();
+
+        return redirect()->back()->with('success', 'Employee Type deleted successfully.');
     }
 }

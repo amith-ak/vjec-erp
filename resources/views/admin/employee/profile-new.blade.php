@@ -341,12 +341,14 @@
 
                                         <div class="mb-3 col-md-6">
                                             <label for="code" class="form-label">Employee Type </label>
-                                            <select class="form-control select2Basic js-example-basic-single "
-                                                name="empType_id" id="empType_id">
-                                                <option value="0">-- Select --</option>
-                                                @foreach($employeeTypes as $empType)
-                                                <option value="{{$empType->id}}" @if($employee->employeeType_id ==
-                                                    $empType->id) selected @endif>{{$empType->title}}</option>
+                                            <select class="form-control select2 js-example-basic-single" name="empType_id" id="empType_id">
+                                                <option value="">Select one</option>
+                                                @foreach($employeeTypes as $employeeType)
+                                                <option value="{{ $employeeType->id }}"
+                                                    data-staff_type="{{ $employeeType->staff_type }}"
+                                                    {{ old('employeeType_id', $employee->employeeType_id) == $employeeType->id ? 'selected' : '' }}>
+                                                    {{ $employeeType->title }}
+                                                </option>
                                                 @endforeach
                                             </select>
                                             @if ($errors->has('empType_id'))
@@ -354,6 +356,14 @@
                                                 <small style="color: red;">{{ $errors->first('empType_id') }}</small>
                                             </span>
                                             @endif
+                                        </div>
+                                        <div class="col-sm-6 mb-3 d-none" id="teachingLabDiv">
+                                            <label class="form-label">Staff Category</label>
+                                            <select name="staff_category" class="form-control">
+                                                <option value="0">Select</option>
+                                                <option value="1" {{ old('teacher_lab', $employee->teacher_lab) == 1 ? 'selected' : '' }}>Teaching Staff</option>
+                                                <option value="2" {{ old('teacher_lab', $employee->teacher_lab) == 2 ? 'selected' : '' }}>Lab Staff</option>
+                                            </select>
                                         </div>
                                         <div class="mb-3 col-md-6">
                                             <label for="code" class="form-label">Department </label>
@@ -1006,7 +1016,7 @@
                                         <td>
                                             <a href="{{route('employeePublications.edit',$publication->id)}}"
                                                 class="btn btn-warning btn-sm m-1">Edit</a>
-                                                  <form action="{{ route('employeePublications.destroy', $publication->id) }}" method="POST">
+                                            <form action="{{ route('employeePublications.destroy', $publication->id) }}" method="POST">
                                                 @csrf
                                                 @method('DELETE')
 
@@ -1198,7 +1208,7 @@
     });
     document.addEventListener("DOMContentLoaded", function() {
 
-        @if($errors -> any())
+        @if($errors - > any())
 
         // Force open Qualification tab
         let tabTrigger = document.querySelector('[data-bs-target="#navs-pills-left-qualification"]');
@@ -1297,5 +1307,45 @@
 
     // Attach the remove event to the initial form
     attachRemoveEvent();
+
+    //teacher_lab div
+    $(document).ready(function() {
+
+        function toggleStaffCategory(isOnLoad = false) {
+
+            let staffType = $('#empType_id option:selected').data('staff_type');
+            let staffCategory = $('select[name="staff_category"]').val();
+
+            staffCategory = staffCategory ? staffCategory.toString() : '';
+
+            // ✅ On page load → show if already has value
+            if (isOnLoad) {
+                if (staffCategory === '1' || staffCategory === '2') {
+                    $('#teachingLabDiv').removeClass('d-none');
+                    return;
+                }
+            }
+
+            // ✅ On change
+            if (staffType === 'academic') {
+                $('#teachingLabDiv').removeClass('d-none');
+            } else {
+                // ❌ Hide div
+                $('#teachingLabDiv').addClass('d-none');
+
+                // 🔥 Reset value to 0
+                $('select[name="staff_category"]').val('0');
+            }
+        }
+
+        // Page load
+        toggleStaffCategory(true);
+
+        // On change
+        $('#empType_id').on('change', function() {
+            toggleStaffCategory(false);
+        });
+
+    });
 </script>
 @endsection
