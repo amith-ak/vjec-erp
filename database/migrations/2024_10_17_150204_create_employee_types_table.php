@@ -12,10 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('employee_types', function (Blueprint $table) {
+            $table->engine = 'InnoDB';
             $table->id();
             $table->string('title');
             $table->string('code')->unique();
-            $table->string('status');   
+            $table->string('staff_type')->default('non-academic');
+            $table->boolean('status')->default(1);   
             $table->timestamps();
         });
     }

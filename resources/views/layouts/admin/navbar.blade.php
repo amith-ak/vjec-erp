@@ -147,7 +147,7 @@
                           <span class="dropdown-shortcuts-icon rounded-circle mb-3">
                             <i class="icon-base ti tabler-user icon-26px text-heading"></i>
                           </span>
-                          <a href="app-user-list.html" class="stretched-link">User App</a>
+                          <a href="#" class="stretched-link">User App</a>
                           <small>Manage Users</small>
                         </div>
                         <div class="dropdown-shortcuts-item col">
