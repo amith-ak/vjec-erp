@@ -146,7 +146,7 @@ class SubjectModuleController extends Controller
         }
 
         return redirect()
-            ->route('subject-modules.index', $subject->id)
+            ->route('subject.byCode', $subject->code)
             ->with('success', 'Module created successfully.');
     }
 
@@ -222,7 +222,7 @@ class SubjectModuleController extends Controller
             ->delete();
 
         return redirect()
-            ->route('subject-modules.index', $subject->id)
+            ->route('subject.byCode', $subject->code)
             ->with('success', 'Module updated successfully.');
     }
 
@@ -236,7 +236,7 @@ class SubjectModuleController extends Controller
         $module->delete();
 
         return redirect()
-            ->route('subject-modules.index', $subject->id)
+            ->route('subject.byCode', $subject->code)
             ->with('success', 'Module deleted successfully.');
     }
 }

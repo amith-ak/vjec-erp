@@ -1206,25 +1206,7 @@
         }
 
     });
-    document.addEventListener("DOMContentLoaded", function() {
-
-        @if($errors - > any())
-
-        // Force open Qualification tab
-        let tabTrigger = document.querySelector('[data-bs-target="#navs-pills-left-qualification"]');
-        if (tabTrigger) {
-            let tab = new bootstrap.Tab(tabTrigger);
-            tab.show();
-        }
-
-        // Open offcanvas
-        var offcanvasElement = document.getElementById('addEmpQualificationCanvas');
-        var offcanvas = new bootstrap.Offcanvas(offcanvasElement);
-        offcanvas.show();
-
-        @endif
-
-    });
+   
 </script>
 <script>
     let formCount = 1;

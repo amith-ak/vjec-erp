@@ -14,13 +14,14 @@ return new class extends Migration
         Schema::create('course_outcomes', function (Blueprint $table) {
             $table->engine = 'InnoDB';
             $table->id();
-            $table->foreignId('branch_semester_subject_id')
+            $table->foreignId('subject_id')
                 ->constrained()
                 ->onDelete('cascade');
             $table->string('co_number'); // CO1, CO2
             $table->longText('title');
             $table->boolean('status');
             $table->timestamps();
+            
         });
     }
 

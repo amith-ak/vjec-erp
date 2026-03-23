@@ -57,7 +57,7 @@
                 <li class="breadcrumb-item">
                     <a href="{{ route('subject-modules.index',$subject->id) }}">
                         {{-- <i class="icon-base ti tabler-book me-1"></i> --}}
-                        Modules - {{ $subject->title }}
+                        {{ $subject->title }}
                     </a>
                 </li>
                 <li class="breadcrumb-item active">
@@ -66,7 +66,7 @@
             </ol>
         </nav>
 
-        <a href="{{ route('subject-modules.index',$subject->id) }}"
+        <a href="{{ route('subject.byCode',$subject->code) }}"
             class="btn btn-sm btn-outline-secondary">
             <i class="icon-base ti tabler-chevron-left me-1"></i> Back
         </a>

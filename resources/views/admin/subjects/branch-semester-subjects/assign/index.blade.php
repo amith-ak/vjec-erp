@@ -2,14 +2,15 @@
 
 @section('content')
 <style>
-.action-btn {
-    min-width: 75px;
-    text-align: center;
-}
-.swal-btn {
-    min-width: 170px;
-    text-align: center;
-}
+    .action-btn {
+        min-width: 75px;
+        text-align: center;
+    }
+
+    .swal-btn {
+        min-width: 170px;
+        text-align: center;
+    }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
 
@@ -31,14 +32,14 @@
                 <li class="breadcrumb-item active">
                     <small class="text-muted">
                         {{ $branchSemester->semester->code }}
-                        
+
                         {{ $branchSemester->batchBranch->branch->code }}
                         -
                         {{ $branchSemester->batchBranch->division }}
                         {{-- |
                         {{ $branchSemester->batchBranch->academicBatch->title }} Batch --}}
-                        
-                        
+
+
                     </small>
                 </li>
             </ol>
@@ -56,9 +57,9 @@
                 {{-- {{ $branchSemester->batchBranch->academicBatch->scheme->title }} --}}
                 {{ $branchSemester->semester->code }}
                 {{ $branchSemester->batchBranch->branch->code }}
-                        -
-                        {{ $branchSemester->batchBranch->division }}
-                
+                -
+                {{ $branchSemester->batchBranch->division }}
+
             </h5>
 
             <small class="text-muted">
@@ -75,8 +76,8 @@
         </div>
 
         <button class="btn btn-primary btn"
-                data-bs-toggle="offcanvas"
-                data-bs-target="#add-new-record">
+            data-bs-toggle="offcanvas"
+            data-bs-target="#add-new-record">
             Add Subject
         </button>
     </div>
@@ -116,51 +117,52 @@
     <div class="offcanvas-header border-bottom">
         <h5 class="offcanvas-title">Add Subject</h5>
         <button type="button"
-                class="btn-close text-reset"
-                data-bs-dismiss="offcanvas"></button>
+            class="btn-close text-reset"
+            data-bs-dismiss="offcanvas"></button>
     </div>
 
     <div class="offcanvas-body flex-grow-1">
         <form id="subjectForm" class="row g-3">
-    @csrf
-    <input type="hidden" id="record_id">
+            @csrf
+            <input type="hidden" id="record_id">
 
-    <div class="col-12">
-        <label class="form-label">Subject</label>
-        <select name="subject_id" id="subject_id" class="form-select select2" required>
-            <option value="">Select Subject</option>
-            @foreach($subjects as $subject)
-                <option value="{{ $subject->id }}">
-                    {{ $subject->code }} - {{ $subject->title }}
-                </option>
-            @endforeach
-        </select>
-    </div>
+            <div class="col-12">
+                <label class="form-label">Subject</label>
+                <select name="subject_id" id="subject_id" class="form-select select2" required>
+                    <option value="">Select Subject</option>
+                    @foreach($subjects as $subject)
+                    <option value="{{ $subject->id }}">
+                        {{ $subject->code }} - {{ $subject->title }}
+                    </option>
+                    @endforeach
+                </select>
+            </div>
 
-    <div class="col-12">
-        <label class="form-label">Consecutive Hours</label>
-        <input type="number"
-               name="consecutive_hours"
-               id="consecutive_hours"
-               class="form-control"
-               value="1"
-               min="1"
-               max="8">
-    </div>
+            <div class="col-12">
+                <label class="form-label">Consecutive Hours</label>
+                <input type="number"
+                    name="consecutive_hours"
+                    id="consecutive_hours"
+                    class="form-control"
+                    value="1"
+                    min="1"
+                    max="8">
+            </div>
 
-    <div class="col-12">
-        <button type="submit" class="btn btn-primary me-2">
-            Save
-        </button>
-        <button type="button"
-                class="btn btn-outline-secondary"
-                data-bs-dismiss="offcanvas">
-            Cancel
-        </button>
-    </div>
-</form>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary me-2">
+                    Save
+                </button>
+                <button type="button"
+                    class="btn btn-outline-secondary"
+                    data-bs-dismiss="offcanvas">
+                    Cancel
+                </button>
+            </div>
+        </form>
     </div>
 </div>
+
 
 @endsection
 
@@ -168,156 +170,168 @@
 @section('custom-scripts')
 
 <script>
-$(document).ready(function() {
+    $(document).ready(function() {
 
-    $('#subject_id').select2({
-        dropdownParent: $('#add-new-record'),
-        width: '100%'
-    });
+        $('#subject_id').select2({
+            dropdownParent: $('#add-new-record'),
+            width: '100%'
+        });
 
-    $('#branchSemesterSubjectsTable').DataTable({
-        processing: true,
-        serverSide: true,
-        ajax: "{{ route('branch-semester-subjects.subjects.index', $branchSemester->id) }}",
+        $('#branchSemesterSubjectsTable').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: "{{ route('branch-semester-subjects.subjects.index', $branchSemester->id) }}",
 
-        pageLength: 20,
-        lengthMenu: [10, 20, 50, 100],
+            pageLength: 20,
+            lengthMenu: [10, 20, 50, 100],
 
-        dom:
-            "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
-            "rt" +
-            "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
+            dom: "<'row mb-2'<'col-md-6'l><'col-md-6 d-flex justify-content-end'f>>" +
+                "rt" +
+                "<'row mt-2'<'col-md-6'i><'col-md-6 d-flex justify-content-end'p>>",
 
-        columns: [
-            { data: 'DT_RowIndex', orderable:false, searchable:false },
-            { data: 'subject_code' },
-            { data: 'subject_title' },
-            { data: 'consecutive_hours' },
-            { data: 'action', orderable:false, searchable:false },
-        ]
-    });
+            columns: [{
+                    data: 'DT_RowIndex',
+                    orderable: false,
+                    searchable: false
+                },
+                {
+                    data: 'subject_code'
+                },
+                {
+                    data: 'subject_title'
+                },
+                {
+                    data: 'consecutive_hours'
+                },
+                {
+                    data: 'action',
+                    orderable: false,
+                    searchable: false
+                },
+            ]
+        });
 
-    var offcanvas = new bootstrap.Offcanvas('#add-new-record');
-var table = $('#branchSemesterSubjectsTable').DataTable();
+        var offcanvas = new bootstrap.Offcanvas('#add-new-record');
+        var table = $('#branchSemesterSubjectsTable').DataTable();
 
 
-// OPEN EDIT
-$('#branchSemesterSubjectsTable').on('click', '.btn-edit', function () {
+        // OPEN EDIT
+        $('#branchSemesterSubjectsTable').on('click', '.btn-edit', function() {
 
-    let id = $(this).data('id');
-    let subject = $(this).data('subject');
-    let hours = $(this).data('hours');
+            let id = $(this).data('id');
+            let subject = $(this).data('subject');
+            let hours = $(this).data('hours');
 
-    $('#record_id').val(id);
-    $('#subject_id').val(subject).trigger('change');
-    $('#consecutive_hours').val(hours);
+            $('#record_id').val(id);
+            $('#subject_id').val(subject).trigger('change');
+            $('#consecutive_hours').val(hours);
 
-    offcanvas.show();
-});
+            offcanvas.show();
+        });
 
-function getExistingSubjects() {
-    let subjects = [];
+        function getExistingSubjects() {
+            let subjects = [];
 
-    $('#branchSemesterSubjectsTable').DataTable().rows().every(function () {
-        let row = this.data();
+            $('#branchSemesterSubjectsTable').DataTable().rows().every(function() {
+                let row = this.data();
 
-        // subject id is stored in edit button data-subject
-        let btn = $(row.action);
-        subjects.push(btn.data('subject'));
-    });
-
-    return subjects;
-}
-
-// SUBMIT (CREATE OR UPDATE)
-$('#subjectForm').submit(function(e) {
-    e.preventDefault();
-
-    let id = $('#record_id').val();
-    let subjectId = $('#subject_id').val();
-    // Skip check if editing same record
-    if (!id) {
-        let existingSubjects = getExistingSubjects();
-
-        if (existingSubjects.includes(parseInt(subjectId))) {
-
-            Swal.fire({
-                icon: 'warning',
-                title: 'Subject already assigned',
-                text: 'This subject is already assigned to this semester.',
-                confirmButtonText: 'OK',
-                buttonsStyling: false,
-                customClass: {
-                    confirmButton: 'btn btn-warning swal-btn'
-                }
+                // subject id is stored in edit button data-subject
+                let btn = $(row.action);
+                subjects.push(btn.data('subject'));
             });
 
-            return;
+            return subjects;
         }
-    }
-    let url;
-    let method;
 
-    if (id) {
-        url = `/admin/branch-semester-subjects/{{ $branchSemester->id }}/subjects/` + id;
-        method = 'PUT';
-    } else {
-        url = "{{ route('branch-semester-subjects.subjects.store', $branchSemester->id) }}";
-        method = 'POST';
-    }
+        // SUBMIT (CREATE OR UPDATE)
+        $('#subjectForm').submit(function(e) {
+            e.preventDefault();
 
-    $.ajax({
-        url: url,
-        type: method,
-        data: $(this).serialize(),
-        success: function () {
-            offcanvas.hide();
-            $('#subjectForm')[0].reset();
-            $('#record_id').val('');
-            table.ajax.reload();
-        }
-    });
-});
+            let id = $('#record_id').val();
+            let subjectId = $('#subject_id').val();
+            // Skip check if editing same record
+            if (!id) {
+                let existingSubjects = getExistingSubjects();
 
-// DELETE
-$('#branchSemesterSubjectsTable').on('click', '.btn-delete', function () {
+                if (existingSubjects.includes(parseInt(subjectId))) {
 
-    let id = $(this).data('id');
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Subject already assigned',
+                        text: 'This subject is already assigned to this semester.',
+                        confirmButtonText: 'OK',
+                        buttonsStyling: false,
+                        customClass: {
+                            confirmButton: 'btn btn-warning swal-btn'
+                        }
+                    });
 
-    Swal.fire({
-        title: 'Are you sure?',
-        text: 'Confirm Deletion?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, Delete',
-        cancelButtonText: 'Cancel',
-        reverseButtons: true,
-        buttonsStyling: false,
-        customClass: {
-            confirmButton: 'btn btn-danger swal-btn me-2',
-            cancelButton: 'btn btn-secondary swal-btn'
-        }
-    }).then((result) => {
+                    return;
+                }
+            }
+            let url;
+            let method;
 
-        if (result.isConfirmed) {
+            if (id) {
+                url = `/admin/branch-semester-subjects/{{ $branchSemester->id }}/subjects/` + id;
+                method = 'PUT';
+            } else {
+                url = "{{ route('branch-semester-subjects.subjects.store', $branchSemester->id) }}";
+                method = 'POST';
+            }
 
             $.ajax({
-                url: `/admin/branch-semester-subjects/{{ $branchSemester->id }}/subjects/` + id,
-                type: 'DELETE',
-                data: {
-                    _token: '{{ csrf_token() }}'
-                },
-                success: function () {
-                    $('#branchSemesterSubjectsTable').DataTable().ajax.reload();
+                url: url,
+                type: method,
+                data: $(this).serialize(),
+                success: function() {
+                    offcanvas.hide();
+                    $('#subjectForm')[0].reset();
+                    $('#record_id').val('');
+                    table.ajax.reload();
+                }
+            });
+        });
+
+        // DELETE
+        $('#branchSemesterSubjectsTable').on('click', '.btn-delete', function() {
+
+            let id = $(this).data('id');
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'Confirm Deletion?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+                buttonsStyling: false,
+                customClass: {
+                    confirmButton: 'btn btn-danger swal-btn me-2',
+                    cancelButton: 'btn btn-secondary swal-btn'
+                }
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+
+                    $.ajax({
+                        url: `/admin/branch-semester-subjects/{{ $branchSemester->id }}/subjects/` + id,
+                        type: 'DELETE',
+                        data: {
+                            _token: '{{ csrf_token() }}'
+                        },
+                        success: function() {
+                            $('#branchSemesterSubjectsTable').DataTable().ajax.reload();
+                        }
+                    });
+
                 }
             });
 
-        }
+        });
+
     });
-
-});
-
-});
 </script>
 
 @endsection

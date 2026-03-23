@@ -42,8 +42,4 @@ class BranchSemesterSubject extends Model
     {
         return $this->hasMany(EmployeeSubject::class, 'branch_semester_subject_id');
     }
-    public function courseOutcomes()
-    {
-        return $this->hasMany(CourseOutcome::class);
-    }
 }

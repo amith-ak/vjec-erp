@@ -13,8 +13,12 @@
     tr.shown .toggle-sub {
         transform: rotate(90deg);
     }
+
+    .is-invalid {
+        border-color: red;
+    }
 </style>
-<div class="container-xxl flex-grow-1 container-p-y">
+<div class="container-xxl flex-grow-1 ">
 
     {{-- Breadcrumb --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -33,7 +37,7 @@
                     </a>
                 </li>
                 <li class="breadcrumb-item active">
-                    Modules - {{ $subject->title }}
+                    {{ $subject->title }}
                 </li>
             </ol>
         </nav>
@@ -43,6 +47,7 @@
             <i class="icon-base ti tabler-chevron-left me-1"></i> Back
         </a>
     </div>
+
     <div class="row">
         <div class="col-xl-12">
             <div class="nav-align-top ">
@@ -52,13 +57,6 @@
                             data-bs-target="#nav-module" aria-controls="nav-module"
                             aria-selected="true">
                             Module
-                        </button>
-                    </li>
-                    <li class="nav-item">
-                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
-                            data-bs-target="#navs-submodule"
-                            aria-controls="navs-submodule" aria-selected="false">
-                            SubModule
                         </button>
                     </li>
                     <li class="nav-item">
@@ -75,18 +73,15 @@
                             Question Bank
                         </button>
                     </li>
-
-
                 </ul>
             </div>
         </div>
     </div>
-
     <div class="tab-content">
         <div class="tab-pane fade show active" id="nav-module" role="tabpanel">
-            <div class="card mt-2">
+            <div class="card ">
                 <div class="card-body">
-                    <div class="row mb-3">
+                    <div class="row">
                         <div class="col-md-12">
                             <a href="{{ route('subject-modules.create',$subject->id) }}"
                                 class="btn btn-info float-end">
@@ -94,7 +89,7 @@
                             </a>
                         </div>
                     </div>
-                    <div class="card-datatable table-responsive pt-0">
+                    <div class="card-datatable table-responsive ">
                         <table class="table border-top" id="modulesTable">
                             <thead>
                                 <tr>
@@ -111,10 +106,105 @@
                 </div>
             </div>
         </div>
+        <div class="tab-pane fade" id="navs-co" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addCourseOutcomeCanvas">
+                                Add New
+                            </a>
+                        </div>
+
+                    </div>
+
+                    <div class="offcanvas offcanvas-end {{ $errors->any() ? 'show' : '' }}" id="addCourseOutcomeCanvas" tabindex="-1"
+                        style="{{ $errors->any() ? 'visibility:visible;' : '' }}">
+                        <div class="offcanvas-header border-bottom">
+                            <h5 class="offcanvas-title">Add Course Outcome </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                        </div>
+
+                        <div class="offcanvas-body">
+                            <form id="coForm" method="POST">
+                                @csrf
+                                <input type="hidden" name="subject_id" value="{{ $subject->id }}">
+
+                                <div id="co-forms-container">
+                                    <div class="co-form mb-3">
+                                        <h5>Course Outcome <span class="count">1</span></h5>
+
+                                        <div class="row">
+                                            <div class="col-sm-12 mb-3">
+                                                <label>CO Number</label>
+                                                <input type="text" name="forms[0][co_number]" class="form-control" required placeholder="CO1">
+
+                                            </div>
+
+                                            <div class="col-sm-12 mb-3">
+                                                <label>Title</label>
+                                                <input type="text" name="forms[0][title]" class="form-control" required>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2 mt-3">
+                                    <button type="button" id="add-co-form" class="btn btn-info text-white">
+                                        Add New Form
+                                    </button>
+                                    <button type="submit" class="btn btn-success">Save</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="offcanvas offcanvas-end" id="editCourseOutcomeCanvas" tabindex="-1">
+                        <div class="offcanvas-header border-bottom">
+                            <h5>Edit Course Outcome</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                        </div>
+
+                        <div class="offcanvas-body">
+                            <form id="editCoForm">
+                                @csrf
+                                <input type="hidden" name="id" id="edit_id">
+
+                                <div class="mb-3">
+                                    <label>CO Number</label>
+                                    <input type="text" name="co_number" id="edit_co_number" class="form-control">
+                                    <small class="text-danger error-co_number"></small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>Title</label>
+                                    <input type="text" name="title" id="edit_title" class="form-control">
+                                    <small class="text-danger error-title"></small>
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
+                                    <button type="submit" class="btn btn-primary me-2">UPDATE</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <table class="table border-top" id="coTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>CO Number</th>
+                                <th>Title</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                    </table>
+
+                </div>
+            </div>
+        </div>
     </div>
-
-    
-
 </div>
 
 @endsection
@@ -153,6 +243,55 @@
                     searchable: false
                 },
             ]
+        });
+        let coTable;
+
+        function loadCoTable() {
+            if (!$.fn.DataTable.isDataTable('#coTable')) {
+                coTable = $('#coTable').DataTable({
+                    processing: true,
+                    serverSide: true,
+                    ajax: "{{ route('subject-course-outcomes.index', $subject->id) }}",
+
+                    columns: [{
+                            data: 'DT_RowIndex',
+                            name: 'DT_RowIndex'
+                        },
+                        {
+                            data: 'co_number',
+                            name: 'co_number'
+                        },
+                        {
+                            data: 'title',
+                            name: 'title'
+                        },
+                        {
+                            data: 'status_badge',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'action',
+                            orderable: false,
+                            searchable: false
+                        },
+                    ]
+                });
+            } else {
+                coTable.ajax.reload();
+            }
+        }
+
+        // When tab clicked
+        $('button[data-bs-target="#navs-co"]').on('shown.bs.tab', function() {
+            loadCoTable();
+        });
+
+        // ALSO trigger if already active
+        $(document).ready(function() {
+            if ($('#navs-co').hasClass('show') || $('#navs-co').hasClass('active')) {
+                loadCoTable();
+            }
         });
 
 
@@ -234,6 +373,233 @@
             }
         });
 
+    });
+
+    //add Course outcome
+    let formCount = 1;
+
+    document.getElementById('add-co-form').addEventListener('click', () => {
+        formCount++;
+
+        const container = document.getElementById('co-forms-container');
+
+        const newForm = `
+        <div class="co-session">
+            <h4>Course Outcome <span class="form-count">${formCount}</span></h4>
+
+            <div class="row">
+                <div class="col-sm-12 mb-3">
+                    <label>CO Number</label>
+                    <input type="text" name="forms[${formCount - 1}][co_number]" class="form-control" required>
+                 
+                </div>
+
+                <div class="col-sm-12 mb-3">
+                    <label>Title</label>
+                    <input type="text" name="forms[${formCount - 1}][title]" class="form-control" required>
+                
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-danger remove-form">Remove</button>
+        </div>
+    `;
+
+        container.insertAdjacentHTML('beforeend', newForm);
+
+        attachRemoveEvent();
+    });
+
+    function attachRemoveEvent() {
+        document.querySelectorAll('.remove-form').forEach(button => {
+            button.onclick = function() {
+                this.parentElement.remove();
+
+                // Re-number after delete
+                let forms = document.querySelectorAll('.co-session');
+                forms.forEach((form, index) => {
+                    form.querySelector('.form-count').innerText = index + 1;
+                });
+
+                formCount = forms.length;
+            };
+        });
+    }
+
+    // attach for first form
+    attachRemoveEvent();
+    $('#coForm').submit(function(e) {
+        e.preventDefault();
+
+        $.ajax({
+            url: "{{ route('course-outcomes.store') }}",
+            type: "POST",
+            data: $(this).serialize(),
+            success: function(res) {
+
+                $('#coTable').DataTable().ajax.reload();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: 'Course Outcomes added successfully',
+                    confirmButtonText: 'OK'
+                }).then((result) => {
+
+                    if (result.isConfirmed) {
+
+                        // clear extra forms (keep first)
+                        $('#co-forms-container .co-session').remove();
+
+                        // clear inputs
+                        $('#co-forms-container').find('input').val('');
+
+                        // reset counter
+                        formCount = 1;
+
+                        // close offcanvas AFTER clicking OK
+                        let offcanvasEl = document.getElementById('addCourseOutcomeCanvas');
+                        let offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+
+                        if (offcanvas) {
+                            offcanvas.hide();
+                        }
+                    }
+                });
+            },
+            error: function(err) {
+                let errors = err.responseJSON.errors;
+
+                let message = '';
+
+                $.each(errors, function(key, value) {
+                    message += value[0] + '<br>';
+                });
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validation Error',
+                    html: message
+                });
+            }
+        });
+    });
+    //add Course outcome
+    //Edit CO
+    $(document).on('click', '.btn-edit', function() {
+
+        // ✅ CLEAR OLD ERRORS FIRST
+        $('#editCoForm')[0].reset(); // reset form values
+        $('.text-danger').text(''); // remove error messages
+        $('.form-control').removeClass('is-invalid'); // remove red border
+
+        // ✅ SET NEW VALUES
+        let id = $(this).data('id');
+        let co = $(this).data('co');
+        let title = $(this).data('title');
+
+        $('#edit_id').val(id);
+        $('#edit_co_number').val(co);
+        $('#edit_title').val(title);
+
+        // ✅ OPEN OFFCANVAS
+        let offcanvas = new bootstrap.Offcanvas(document.getElementById('editCourseOutcomeCanvas'));
+        offcanvas.show();
+    });
+    $('#editCoForm').submit(function(e) {
+        e.preventDefault();
+
+        // clear old errors
+        $('.text-danger').text('');
+        $('.form-control').removeClass('is-invalid');
+
+        $.ajax({
+            url: "{{ route('course-outcomes.update') }}",
+            type: "POST",
+            data: $(this).serialize(),
+
+            success: function(res) {
+
+                $('#coTable').DataTable().ajax.reload();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Updated!',
+                    text: res.message,
+                    confirmButtonText: 'OK'
+                }).then(() => {
+                    let offcanvasEl = document.getElementById('editCourseOutcomeCanvas');
+                    let offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+                    offcanvas.hide();
+                });
+            },
+
+            error: function(err) {
+
+                let errors = err.responseJSON.errors;
+
+                $.each(errors, function(key, value) {
+
+                    $('#edit_' + key).addClass('is-invalid');
+                    $('.error-' + key).text(value[0]);
+                });
+            }
+        });
+    });
+
+    //delete CO
+    $(document).on('click', '.btn-delete', function() {
+
+        let id = $(this).data('id');
+
+        Swal.fire({
+            title: 'Confirm Deletion',
+            text: 'Are you sure you want to delete this Course Outcome?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Delete',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true,
+            buttonsStyling: false,
+            customClass: {
+                confirmButton: 'btn btn-danger swal-btn',
+                cancelButton: 'btn btn-secondary me-2 swal-btn'
+            }
+        }).then((result) => {
+
+            if (result.isConfirmed) {
+
+                $.ajax({
+                    url: "/admin/course-outcomes/" + id,
+                    type: "POST",
+                    data: {
+                        _method: 'DELETE',
+                        _token: "{{ csrf_token() }}"
+                    },
+
+                    success: function(res) {
+
+                        $('#coTable').DataTable().ajax.reload();
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Deleted!',
+                            text: res.message,
+                            confirmButtonText: 'OK'
+                        });
+                    },
+
+                    error: function(err) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: 'Something went wrong'
+                        });
+                    }
+                });
+
+            }
+        });
     });
 </script>
 
