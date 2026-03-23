@@ -17,6 +17,10 @@
     .is-invalid {
         border-color: red;
     }
+.nav-align-top,
+.tab-content {
+    padding-left: 0 !important;
+}
 </style>
 <div class="container-xxl flex-grow-1 ">
 
@@ -189,7 +193,9 @@
                             </form>
                         </div>
                     </div>
-                    <table class="table border-top" id="coTable">
+                    
+                    <div class="card-datatable table-responsive ">
+                    <table class="table border-top " id="coTable">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -200,7 +206,7 @@
                             </tr>
                         </thead>
                     </table>
-
+                    </div>
                 </div>
             </div>
         </div>
@@ -385,7 +391,7 @@
 
         const newForm = `
         <div class="co-session">
-            <h4>Course Outcome <span class="form-count">${formCount}</span></h4>
+            <h5>Course Outcome <span class="form-count">${formCount}</span></h5>
 
             <div class="row">
                 <div class="col-sm-12 mb-3">
