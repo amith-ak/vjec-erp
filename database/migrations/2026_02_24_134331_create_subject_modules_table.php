@@ -24,14 +24,11 @@ return new class extends Migration
             $table->longText('content')->nullable();
             $table->longText('resource')->nullable();
             $table->string('assessmentMethod')->nullable();
-            $table->unsignedBigInteger('bloom_level_id')->nullable();
-            $table->foreign('bloom_level_id')
-                ->references('id')
-                ->on('bloom_levels')
-                ->onDelete('cascade');
             $table->integer('hours')->nullable();
             $table->unsignedTinyInteger('status')->default(1);
 
+            $table->unique(['subject_id', 'module_no']);
+            
             $table->timestamps();
         });
     }

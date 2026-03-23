@@ -88,7 +88,7 @@
                     @enderror
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Cancel</button>
                     <button type="submit" class="btn btn-primary ">Save</button>
                 </div>
 
@@ -189,7 +189,7 @@
             </div>
 
             <div class="d-flex justify-content-end gap-2 mt-3">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Cancel</button>
                 <button type="submit" class="btn btn-primary">Update</button>
             </div>
         </form>
