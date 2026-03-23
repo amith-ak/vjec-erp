@@ -193,7 +193,9 @@
                             </form>
                         </div>
                     </div>
-                    <table class="table border-top table-responsive" id="coTable">
+                    
+                    <div class="card-datatable table-responsive ">
+                    <table class="table border-top " id="coTable">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -204,7 +206,7 @@
                             </tr>
                         </thead>
                     </table>
-
+                    </div>
                 </div>
             </div>
         </div>
