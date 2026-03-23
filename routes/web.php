@@ -59,6 +59,7 @@ use App\Http\Controllers\Admin\DegreeSemesterController;
 use App\Http\Controllers\Admin\BatchBranchController;
 use App\Http\Controllers\Admin\BatchBranchSemesterController;
 use App\Http\Controllers\Admin\BloomLevelController;
+use App\Http\Controllers\Admin\CourseOutcomeController;
 use App\Http\Controllers\Admin\PhDSpecializationController;
 use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
 use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
@@ -67,6 +68,7 @@ use App\Http\Controllers\Admin\Subjects\SubjectModuleController;
 use App\Http\Controllers\Admin\Subjects\BranchSemesterSubjectController;
 use App\Http\Controllers\Admin\Subjects\SubjectStaffAllocationController;
 use App\Models\BloomLevel;
+use App\Models\CourseOutcome;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -449,7 +451,7 @@ Route::middleware(['web'])->group(function () {
             Route::resource('subjects', SubjectController::class);
             Route::post('subjects/toggle-status', [SubjectController::class, 'toggleStatus'])->name('subjects.toggleStatus');
             Route::resource('subjects.modules', SubjectModuleController::class)->names('subject-modules');
-
+            Route::get('/subject/{code}', [SubjectController::class, 'showByCode'])->name('subject.byCode');
             Route::get('branch-semester-subjects/', [BranchSemesterSubjectController::class, 'index'])->name('branch-semester-subjects.index');
             Route::get('branch-semester-subjects/semesters/{id}', [BranchSemesterSubjectController::class, 'getSemesters'])->name('branch-semester-subjects.semesters');
             Route::get('branch-semester-subjects/{branchSemester}/subjects', [BranchSemesterSubjectController::class, 'subjectsIndex'])->name('branch-semester-subjects.subjects.index');
@@ -466,12 +468,14 @@ Route::middleware(['web'])->group(function () {
             Route::post('/bloom-levels/toggle-status', [BloomLevelController::class, 'ToggleStatus'])->name('bloom_levels.toggleStatus');
 
             /***************************** Course Outcome  **************************** */
-            Route::resource('/course-outcomes', BloomLevelController::class);
-    
-
-
-
-
+            Route::get('/subject-course-outcomes/{subject_id}', [CourseOutcomeController::class, 'index'])
+                ->name('subject-course-outcomes.index');
+            Route::post('/course-outcomes', [CourseOutcomeController::class, 'store'])
+                ->name('course-outcomes.store');
+            Route::post('/course-outcomes/update', [CourseOutcomeController::class, 'update'])
+                ->name('course-outcomes.update');
+            Route::delete('/course-outcomes/{id}', [CourseOutcomeController::class, 'destroy'])
+                ->name('course-outcomes.destroy');
         });
     });
     Route::middleware(['auth', 'employee'])->group(function () {
@@ -513,10 +517,10 @@ Route::middleware(['web'])->group(function () {
             Route::get('/compsensatoryRequest/single/{id}', [App\Http\Controllers\Employee\LeaveManagementController::class, 'singleCompOffs'])->name('compo-off.single');
             Route::post('/compsensatoryRequest/toggle/{id}', [App\Http\Controllers\Employee\LeaveManagementController::class, 'changeCompStatus'])->name('compOff.toggle');
             Route::post('/compsensatoryRequest/reject/{id}', [App\Http\Controllers\Employee\LeaveManagementController::class, 'storerejectCompOff'])->name('compOff-Request.reject');
-            
-           Route::resource('degree-semesters', DegreeSemesterController::class);
-           Route::post('degree-semesters/toggle-status',[DegreeSemesterController::class, 'toggleStatus'])->name('degree-semesters.toggle-status');
-          
+
+            Route::resource('degree-semesters', DegreeSemesterController::class);
+            Route::post('degree-semesters/toggle-status', [DegreeSemesterController::class, 'toggleStatus'])->name('degree-semesters.toggle-status');
+
 
             //employees compensatory leave request for approval
             Route::get('/compensatory-leave', [App\Http\Controllers\Employee\LeaveController::class, 'viewCompensatory'])->name('compensatory-leave.requests');
@@ -591,7 +595,7 @@ Route::middleware(['web'])->group(function () {
 
             Route::resource('/stock/items', App\Http\Controllers\Employee\ItemController::class);
             Route::patch('items/{id}/toggle-status', [App\Http\Controllers\Employee\ItemController::class, 'toggleStatus'])->name('items.toggle-status');
-            
+
             // Material Request & Purchase Request
             Route::resource('material-requests', App\Http\Controllers\Employee\MaterialRequestController::class);
             Route::resource('purchase-requests', App\Http\Controllers\Employee\PurchaseRequestController::class);
@@ -612,29 +616,26 @@ Route::middleware(['web'])->group(function () {
             Route::get('/api/subcategories/{categoryId}', [App\Http\Controllers\Employee\ApiController::class, 'getSubcategories']);
             Route::get('/api/items/{subcategoryId}', [App\Http\Controllers\Employee\ApiController::class, 'getItems']);
             Route::get('/api/stock-count/{itemId}', [App\Http\Controllers\Employee\ApiController::class, 'getStockCount']);
-            
+
             Route::resource('/brands', App\Http\Controllers\Employee\BrandController::class);
-                           
-            
-            });
         });
     });
-    Route::middleware(['auth', 'applicant'])->group(function () {
-        Route::prefix('applicant')->group(function () {
+});
+Route::middleware(['auth', 'applicant'])->group(function () {
+    Route::prefix('applicant')->group(function () {
 
-            Route::get('/', [App\Http\Controllers\Applicant\HomeController::class, 'index']);
+        Route::get('/', [App\Http\Controllers\Applicant\HomeController::class, 'index']);
 
-            Route::get('/keamStatus/update/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'updateKEAM']);
+        Route::get('/keamStatus/update/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'updateKEAM']);
 
-            Route::post('/step2.submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'storeStep2'])->name('step2.submit');
-            Route::post('/applicant-preference/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'storePreferences'])->name('applicant-preference.submit');
-            Route::post('/applicant-educations/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'storeEducations'])->name('applicant-educations.submit');
-            Route::post('/entrance-status/update/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'updateEntrance'])->name('entranceStatus.submit');
-            Route::put('/entrance/updateStatus/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'updateEntrance'])->name('entranceStatus.update');
-            Route::post('/certificates/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'submitCertificate'])->name('applicant.certificates');
-            Route::get('/review/applications/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'reviewApplications']);
+        Route::post('/step2.submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'storeStep2'])->name('step2.submit');
+        Route::post('/applicant-preference/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'storePreferences'])->name('applicant-preference.submit');
+        Route::post('/applicant-educations/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'storeEducations'])->name('applicant-educations.submit');
+        Route::post('/entrance-status/update/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'updateEntrance'])->name('entranceStatus.submit');
+        Route::put('/entrance/updateStatus/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'updateEntrance'])->name('entranceStatus.update');
+        Route::post('/certificates/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'submitCertificate'])->name('applicant.certificates');
+        Route::get('/review/applications/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'reviewApplications']);
 
-            Route::post('/declarationForm/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'declaFormSubmission']);
-        });
-  
+        Route::post('/declarationForm/submit/{id}', [App\Http\Controllers\Applicant\HomeController::class, 'declaFormSubmission']);
+    });
 });

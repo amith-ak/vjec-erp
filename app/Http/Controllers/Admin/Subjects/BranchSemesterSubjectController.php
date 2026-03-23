@@ -52,11 +52,15 @@ class BranchSemesterSubjectController extends Controller
 
                 ->addIndexColumn()
 
-                ->addColumn('scheme', fn($row) =>
+                ->addColumn(
+                    'scheme',
+                    fn($row) =>
                     $row->academicBatch->scheme->title ?? 'N/A'
                 )
 
-                ->addColumn('academic_batch', fn($row) =>
+                ->addColumn(
+                    'academic_batch',
+                    fn($row) =>
                     $row->academicBatch->title ?? 'N/A'
                 )
 
@@ -72,7 +76,7 @@ class BranchSemesterSubjectController extends Controller
                     return '
                         <a href="#"
                         class="btn btn-sm btn-primary expand-row"
-                        data-id="'.$row->id.'">
+                        data-id="' . $row->id . '">
                         <i class="icon-base ti tabler-chevron-down me-1"></i>
                         Manage
                         </a>
@@ -115,47 +119,50 @@ class BranchSemesterSubjectController extends Controller
                 ->addIndexColumn()
 
                 ->addColumn('subject_code', function ($row) {
-            return optional($row->subject)->code ?? '-';
-            })
+                    return optional($row->subject)->code ?? '-';
+                })
 
-                    ->addColumn('subject_title', function ($row) {
-            return optional($row->subject)->title ?? '-';
-            })
+                ->addColumn('subject_title', function ($row) {
+                    return optional($row->subject)->title ?? '-';
+                })
 
-                    ->addColumn('consecutive_hours', fn($row) =>
-                        $row->consecutive_hours
-                    )
+                ->addColumn(
+                    'consecutive_hours',
+                    fn($row) =>
+                    $row->consecutive_hours
+                )
 
-                    ->addColumn('action', function ($row) {
-            return '
+                ->addColumn('action', function ($row) {
+                    return '
                 <button class="btn btn-sm btn-warning btn-edit action-btn"
-                        data-id="'.$row->id.'"
-                        data-subject="'.$row->subject_id.'"
-                        data-hours="'.$row->consecutive_hours.'">
+                        data-id="' . $row->id . '"
+                        data-subject="' . $row->subject_id . '"
+                        data-hours="' . $row->consecutive_hours . '">
                     Edit
                 </button>
 
+
                 <button class="btn btn-sm btn-danger btn-delete action-btn"
-                        data-id="'.$row->id.'">
+                        data-id="' . $row->id . '">
                     Delete
                 </button>
                 ';
-            })
+                })
 
-                    ->rawColumns(['action'])
-                    ->make(true);
-            }
+                ->rawColumns(['action'])
+                ->make(true);
+        }
 
-            //Remove below lines if bug occured while fetching subjects
-            $schemeId = $branchSemester->batchBranch->academicBatch->scheme_id;
-            $subjects = Subject::where('status', 1)
-                ->where('scheme_id', $schemeId)
-                ->get();
-            return view(
+        //Remove below lines if bug occured while fetching subjects
+        $schemeId = $branchSemester->batchBranch->academicBatch->scheme_id;
+        $subjects = Subject::where('status', 1)
+            ->where('scheme_id', $schemeId)
+            ->get();
+        return view(
             'admin.subjects.branch-semester-subjects.assign.index',
             [
                 'branchSemester' => $branchSemester,
-                
+
                 // 'subjects' => Subject::where('status', 1)->get()
                 'subjects' => $subjects
             ]

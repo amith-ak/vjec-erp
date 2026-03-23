@@ -20,6 +20,7 @@ return new class extends Migration
             $table->longText('title');
             $table->boolean('status');
             $table->timestamps();
+            
         });
     }
 
