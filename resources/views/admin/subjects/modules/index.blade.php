@@ -55,7 +55,7 @@
     <div class="row">
         <div class="col-xl-12">
             <div class="nav-align-top ">
-                <ul class="nav nav-pills me-3" role="tablist">
+                <ul class="nav nav-pills" role="tablist">
                     <li class="nav-item">
                         <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
                             data-bs-target="#nav-module" aria-controls="nav-module"
@@ -63,13 +63,7 @@
                             Module
                         </button>
                     </li>
-                    <li class="nav-item">
-                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
-                            data-bs-target="#navs-co"
-                            aria-controls="navs-co" aria-selected="false">
-                            Course Outcome
-                        </button>
-                    </li>
+                  
                     <li class="nav-item">
                         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
                             data-bs-target="#navs-QnBank"

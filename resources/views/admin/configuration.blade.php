@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 @section('content')
-<style>
+{{-- <style>
     /* icon grid */
     #icons-container {
         display: flex;
@@ -71,6 +71,121 @@
     .icon-card:active img {
         transform: scale(1.1);  /* image grows slightly */
     }
+</style> --}}
+<style>
+    #icons-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    /* SECTION */
+    .config-section {
+        margin-bottom: 2rem;
+    }
+
+    /* TITLE */
+    .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--bs-heading-color);
+    }
+
+    /* GLASS BOX (theme aware) */
+    .glass-box {
+        backdrop-filter: blur(12px);
+        border-radius: 14px;
+        padding: 18px;
+
+        background: rgba(var(--bs-body-bg-rgb), 0.6);
+        border: 1px solid rgba(var(--bs-border-color-rgb), 0.4);
+    }
+
+    /* GRID */
+    .icon-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+    }
+
+    /* CARD */
+    /* .icon-card {
+        width: 140px;
+        height: 130px;
+        border-radius: 12px;
+
+        background: var(--bs-card-bg);
+        border: 1px solid var(--bs-border-color);
+
+        transition: all 0.25s ease;
+    } */
+    .icon-card {
+            width: 155px;
+            height: 155px;          /* fixed height */
+            border-radius: 8px;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;  /* slower hover animation */
+            cursor: pointer;        /* indicates it's clickable */
+            background: var(--bs-card-bg);
+            border: 1px solid var(--bs-border-color);
+        }
+    /* HOVER (Vuexy-style subtle lift) */
+    /* .icon-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--bs-box-shadow);
+    } */
+    .icon-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+        }
+    /* CLICK */
+    .icon-card:active {
+        transform: scale(0.97);
+    }
+
+    /* BODY */
+    .icon-card .card-body {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* IMAGE */
+    .icon-card img {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 6px;
+    }
+
+    /* TEXT */
+    .icon-name {
+        font-size: 13px;
+        font-weight: 500;
+        text-align: center;
+        /* color: var(--bs-body-color); */
+    }
+
+        .icon-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+
+            background: radial-gradient(
+                circle at var(--x, 50%) var(--y, 40%),
+                rgba(var(--bs-primary-rgb), 0.10),
+                transparent 60%
+            );
+
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .icon-card:hover::before {
+            opacity: 1;
+        }
+    
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -90,6 +205,146 @@
             <i class="icon-base ti tabler-chevron-left me-1"></i>Back
         </a>
     </div>
+
+
+
+{{-- Organised cards  --}}
+<div class="mb-4 position-relative">
+    <input type="text" id="configSearch" class="form-control pe-5" placeholder="Search">
+
+    <span class="position-absolute" 
+          style="right: 12px; top: 50%; transform: translateY(-50%); opacity: 0.6; cursor:pointer;">
+        
+        <!-- Tabler Search Icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" 
+             width="18" height="18" viewBox="0 0 24 24" 
+             fill="none" stroke="currentColor" stroke-width="2" 
+             stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+
+    </span>
+</div>
+<div id="noResults" class="text-center text-muted mt-4" style="display:none;">
+    No settings found
+</div>
+    <div class="config-section">
+        <div class="section-title">HR & Employee Setup</div>
+
+        <div class="glass-box">
+            <div class="icon-grid">
+
+                <div class="card icon-card">
+                    <a href="{{url('admin/employment-status')}}">
+                        <div class="card-body">
+                            <img src="{{asset('images/emplStatus.webp')}}">
+                            <p class="icon-name">Employment Status</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="card icon-card">
+                    <a href="{{url('admin/employeeTypes')}}">
+                        <div class="card-body">
+                            <img src="{{asset('images/employee.png')}}">
+                            <p class="icon-name">Employee Type</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="card icon-card">
+                    <a href="{{url('admin/employeeTypes')}}">
+                        <div class="card-body">
+                            <img src="{{asset('images/employee.png')}}">
+                            <p class="icon-name">Employee Type</p>
+                        </div>
+                    </a>
+                </div>
+                <!-- more cards -->
+
+            </div>
+        </div>
+    </div>
+
+    <div class="config-section">
+        <div class="section-title">Academic</div>
+
+        <div class="glass-box">
+            <div class="icon-grid">
+
+                <div class="card icon-card">
+                    <a href="{{url('admin/employment-status')}}">
+                        <div class="card-body">
+                            <img src="{{asset('images/emplStatus.webp')}}">
+                            <p class="icon-name">Employment Status</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="card icon-card">
+                    <a href="{{url('admin/employeeTypes')}}">
+                        <div class="card-body">
+                            <img src="{{asset('images/employee.png')}}">
+                            <p class="icon-name">Employee Type</p>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- more cards -->
+
+            </div>
+        </div>
+    </div>
+
+    <div class="config-section">
+        <div class="section-title">Subject Configurations</div>
+        <div class="glass-box">
+            <div class="icon-grid">
+
+                <div class="card icon-card">
+                    <a href="{{ url('admin/subject-types') }}">
+                        <div class="card-body">
+                            <img src="{{asset('images/subject.png')}}" style="height:60px;width:60px;"><br>
+                            <p class="icon-name">Subject types</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="card icon-card">
+                    <a href="{{ url('admin/subject-categories') }}">
+                        <div class="card-body">
+                            <img src="{{asset('images/subject.png')}}" style="height:60px;width:60px;"><br>
+                            <p class="icon-name">Subject Categories</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="card icon-card">
+                    <a href="{{ url('admin/subjects') }}">
+                        <div class="card-body">
+                            <img src="{{asset('images/subject.png')}}" style="height:60px;width:60px;"><br>
+                            <p class="icon-name">Subject Pool</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="card icon-card">
+                    <a href="{{ url('admin/branch-semester-subjects') }}">
+                        <div class="card-body">
+                            <img src="{{asset('images/subject.png')}}" style="height:60px;width:60px;"><br>
+                            <p class="icon-name">Assign <br> Subject & Staffs</p>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- more cards -->
+
+            </div>
+        </div>
+    </div>
+
+{{-- /Organised cards  --}}
 
 
     <!-- Icon container -->
@@ -465,4 +720,24 @@
     <!-- Buttons -->
 
 </div>
+@endsection
+
+@section('custom-scripts')
+
+<script>
+$('#configSearch').on('keyup', function() {
+    let value = $(this).val().toLowerCase();
+    let visible = 0;
+
+    $('.icon-card').each(function() {
+        let text = $(this).text().toLowerCase();
+        let match = text.includes(value);
+        $(this).toggle(match);
+        if (match) visible++;
+    });
+
+    $('#noResults').toggle(visible === 0);
+});
+</script>
+
 @endsection

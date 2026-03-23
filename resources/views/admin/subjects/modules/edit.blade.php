@@ -89,20 +89,30 @@
                 @csrf
                 @method('PUT')
 
-                <div class="mb-3">
-                    <label class="form-label">Module Number</label>
-                    <select name="module_no" class="form-select" required>
-                        <option value="">-- Select Module Number --</option>
-                        @for($i = 0; $i <= 10; $i++)
-                            <option value="{{ $i }}"
-                            {{ old('module_no', $module->module_no) == $i ? 'selected' : '' }}>
-                            {{ $i }}
-                            </option>
-                            @endfor
-                    </select>
-                    @error('module_no')
-                    <small class="text-danger">{{ $message }}</small>
-                    @enderror
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Module Number</label>
+                        <select name="module_no" class="form-select" required>
+                            <option value="">-- Select Module Number --</option>
+                            @for($i = 0; $i <= 10; $i++)
+                                <option value="{{ $i }}"
+                                {{ old('module_no', $module->module_no) == $i ? 'selected' : '' }}>
+                                {{ $i }}
+                                </option>
+                                @endfor
+                        </select>
+                        @error('module_no')
+                        <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Hours</label>
+                        <input type="number" name="hours" class="form-control" value="{{ old('hours', $module->hours) }}" required>
+                        @error('hours')
+                        <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
                 </div>
 
                 <div class="mb-3">
@@ -133,7 +143,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6 mb-3">
+                    {{-- <div class="col-md-6 mb-3">
                         <label class="form-label">Bloom's Taxonomy Level</label>
                         <select name="bloom_level_id" id="bloom_level_id" class="form-control select2Basic" required>
                             <option value="">-- Select --</option>
@@ -146,15 +156,9 @@
                         @error('bloom_level_id')
                         <small class="text-danger">{{ $message }}</small>
                         @enderror
-                    </div>
+                    </div> --}}
 
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Hours</label>
-                        <input type="number" name="hours" class="form-control" value="{{ old('hours', $module->hours) }}" required>
-                        @error('hours')
-                        <small class="text-danger">{{ $message }}</small>
-                        @enderror
-                    </div>
+                    
                 </div>
 
                 <h6 class="mt-4">Sub Modules</h6>

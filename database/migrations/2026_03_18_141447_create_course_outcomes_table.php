@@ -12,7 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('course_outcomes', function (Blueprint $table) {
-            $table->engine = 'InnoDB';
             $table->id();
             $table->foreignId('subject_id')
                 ->constrained()
