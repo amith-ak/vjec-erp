@@ -13,6 +13,7 @@
     tr.shown .toggle-sub {
         transform: rotate(90deg);
     }
+    
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
 
@@ -33,7 +34,7 @@
                     </a>
                 </li>
                 <li class="breadcrumb-item active">
-                    Modules - {{ $subject->title }}
+                     {{ $subject->title }}
                 </li>
             </ol>
         </nav>
@@ -46,7 +47,7 @@
     <div class="row">
         <div class="col-xl-12">
             <div class="nav-align-top ">
-                <ul class="nav nav-pills me-3" role="tablist">
+                <ul class="nav nav-pills" role="tablist">
                     <li class="nav-item">
                         <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
                             data-bs-target="#nav-module" aria-controls="nav-module"
@@ -54,13 +55,13 @@
                             Module
                         </button>
                     </li>
-                    <li class="nav-item">
+                    {{-- <li class="nav-item">
                         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
                             data-bs-target="#navs-submodule"
                             aria-controls="navs-submodule" aria-selected="false">
                             SubModule
                         </button>
-                    </li>
+                    </li> --}}
                     <li class="nav-item">
                         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
                             data-bs-target="#navs-co"
@@ -82,6 +83,7 @@
         </div>
     </div>
 
+</div>
     <div class="tab-content">
         <div class="tab-pane fade show active" id="nav-module" role="tabpanel">
             <div class="card mt-2">
@@ -112,11 +114,6 @@
             </div>
         </div>
     </div>
-
-    
-
-</div>
-
 @endsection
 
 @section('custom-scripts')

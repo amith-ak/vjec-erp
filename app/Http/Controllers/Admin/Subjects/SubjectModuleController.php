@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Admin\Subjects;
 
 use App\Http\Controllers\Controller;
-use App\Models\BloomLevel;
+// use App\Models\BloomLevel;
 use App\Models\Subject;
 use App\Models\SubjectModule;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Validation\Rule;
 
 class SubjectModuleController extends Controller
 {
@@ -43,7 +44,7 @@ class SubjectModuleController extends Controller
                 <table class="table table-sm table-bordered mb-0">
                     <thead>
                         <tr>
-                            <th width="120">Sub Module</th>
+                            <th width="180">Sub Module</th>
                             <th>Title</th>
                         </tr>
                     </thead>
@@ -96,8 +97,8 @@ class SubjectModuleController extends Controller
     */
     public function create(Subject $subject)
     {
-        $bloom_levels  = BloomLevel::all();
-        return view('admin.subjects.modules.create', compact('subject', 'bloom_levels'));
+        // $bloom_levels  = BloomLevel::all();
+        return view('admin.subjects.modules.create', compact('subject'));
     }
 
     /*
@@ -108,12 +109,20 @@ class SubjectModuleController extends Controller
     public function store(Request $request, Subject $subject)
     {
         $request->validate([
-            'module_no' => 'required|integer|min:1',
+            'module_no' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique('subject_modules')
+                    ->where(fn ($q) => $q->where('subject_id', $subject->id))
+            ],
             'title'     => 'required|string|max:255',
             'content'         => 'required|string',
             'resource'        => 'nullable|string',
-            'bloom_level_id'  => 'required|exists:bloom_levels,id',
+            // 'bloom_level_id'  => 'required|exists:bloom_levels,id',
             'hours'           => 'required|numeric|min:1|max:100',
+        ], [
+            'module_no.unique' => 'This module number already exists for this subject.'
         ]);
 
         $module = $subject->modules()->create([
@@ -122,7 +131,7 @@ class SubjectModuleController extends Controller
             'status'    => 1,
             'content'   => $request->content,
             'resource'  => $request->resource,
-            'bloom_level_id' => $request->bloom_level_id,
+            // 'bloom_level_id' => $request->bloom_level_id,
             'hours'     => $request->hours
 
         ]);
@@ -139,7 +148,7 @@ class SubjectModuleController extends Controller
                     'status' => 1,
                     'content'   => $request->content,
                     'resource'  => $request->resource,
-                    'bloom_level_id' => $request->bloom_level_id,
+                    // 'bloom_level_id' => $request->bloom_level_id,
                     'hours'     => $request->hours
                 ]);
             }
@@ -158,10 +167,10 @@ class SubjectModuleController extends Controller
     public function edit(Subject $subject, SubjectModule $module)
     {
         $module->load('subModules');
-        $bloom_levels  = BloomLevel::all();
+        // $bloom_levels  = BloomLevel::all();
         return view(
             'admin.subjects.modules.edit',
-            compact('subject', 'module', 'bloom_levels')
+            compact('subject', 'module')
         );
     }
 
@@ -173,15 +182,23 @@ class SubjectModuleController extends Controller
     public function update(Request $request, Subject $subject, SubjectModule $module)
     {
         $request->validate([
-            'module_no' => 'required|integer|min:1',
+            'module_no' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique('subject_modules')
+                    ->where(fn ($q) => $q->where('subject_id', $subject->id))
+            ],
             'title'     => 'required|string|max:255',
             'content'         => 'required|string',
             'resource'        => 'nullable|string',
-            'bloom_level_id'  => 'required|exists:bloom_levels,id',
+            // 'bloom_level_id'  => 'required|exists:bloom_levels,id',
             'hours'           => 'required|numeric|min:1|max:100',
+        ], [
+            'module_no.unique' => 'This module number already exists for this subject.'
         ]);
 
-        $module->update($request->only('module_no', 'title', 'status', 'content', 'resource', 'bloom_level_id', 'hours'));
+        $module->update($request->only('module_no', 'title', 'status', 'content', 'resource', 'hours'));
         $existingIds = [];
 
         if ($request->sub_module_no) {
