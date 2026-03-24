@@ -31,7 +31,7 @@
                     </a>
                 </li>
                 <li class="breadcrumb-item active">
-                    Subjects
+                    Subject Pool
                 </li>
             </ol>
         </nav>
@@ -41,11 +41,11 @@
         
     </div>
 
-    <div class="row">
+    {{-- <div class="row">
         <div class="col-md-12 m-1 ">
             <a class="btn btn-info" href="{{route('subjects.create')}}" style="float:right;"> Add New </a>
         </div>
-    </div>
+    </div> --}}
     {{-- @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif --}}
@@ -53,6 +53,11 @@
     {{-- DataTable --}}
     <div class="card">
         <div class="card-body">
+            <div class="row">
+                <div class="col-md-12 m-1 ">
+                    <a class="btn btn-primary" href="{{route('subjects.create')}}" style="float:right;"> Add New </a>
+                </div>
+            </div>
             <div class="card-datatable table-responsive pt-0">
                 <table class="datatables-basic table border-top" id="subjectsTable">
                     <thead>

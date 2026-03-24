@@ -60,6 +60,7 @@ use App\Http\Controllers\Admin\BatchBranchController;
 use App\Http\Controllers\Admin\BatchBranchSemesterController;
 use App\Http\Controllers\Admin\BloomLevelController;
 use App\Http\Controllers\Admin\CourseOutcomeController;
+use App\Http\Controllers\Admin\QuestionBankController;
 use App\Http\Controllers\Admin\PhDSpecializationController;
 use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
 use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
@@ -476,6 +477,28 @@ Route::middleware(['web'])->group(function () {
                 ->name('course-outcomes.update');
             Route::delete('/course-outcomes/{id}', [CourseOutcomeController::class, 'destroy'])
                 ->name('course-outcomes.destroy');
+
+
+            /***************************** Question Bank  **************************** */
+            Route::get('question-banks/{subject}', [QuestionBankController::class, 'index'])
+                ->name('question-banks.index');
+
+            Route::get('question-banks/{subject}/create', [QuestionBankController::class, 'create'])
+                ->name('question-banks.create');
+
+            Route::post('question-banks/store', [QuestionBankController::class, 'store'])
+                ->name('question-banks.store');
+
+            Route::get('question-banks/{id}/edit', [QuestionBankController::class, 'edit'])
+                ->name('question-banks.edit');
+
+            Route::post('question-banks/{id}/update', [QuestionBankController::class, 'update'])
+                ->name('question-banks.update');
+
+            Route::delete('question-banks/{id}', [QuestionBankController::class, 'destroy'])
+                ->name('question-banks.destroy');
+
+                
         });
     });
     Route::middleware(['auth', 'employee'])->group(function () {
