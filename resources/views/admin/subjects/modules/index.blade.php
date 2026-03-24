@@ -21,8 +21,20 @@
 .tab-content {
     padding-left: 0 !important;
 }
+#modulesTable tbody tr {
+    cursor: pointer;
+}
+
+#modulesTable tbody tr button,
+#modulesTable tbody tr a,
+#modulesTable tbody tr input {
+    cursor: default;
+}
+#modulesTable tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+}
 </style>
-<div class="container-xxl flex-grow-1 ">
+<div class="container-xxl flex-grow-1 container-p-y">
 
     {{-- Breadcrumb --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -88,7 +100,7 @@
                     <div class="row">
                         <div class="col-md-12">
                             <a href="{{ route('subject-modules.create',$subject->id) }}"
-                                class="btn btn-info float-end">
+                                class="btn btn-primary float-end">
                                 <i class="icon-base ti tabler-plus me-1"></i> Add Module
                             </a>
                         </div>
@@ -187,8 +199,8 @@
                                 </div>
 
                                 <div class="d-flex justify-content-end gap-2 mt-3">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
-                                    <button type="submit" class="btn btn-primary me-2">UPDATE</button>
+                                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="offcanvas">Cancel</button>
+                                    <button type="submit" class="btn btn-primary me-2">Update</button>
                                 </div>
                             </form>
                         </div>
@@ -210,13 +222,46 @@
                 </div>
             </div>
         </div>
+        <div class="tab-pane fade" id="navs-QnBank" role="tabpanel">
+    <div class="card">
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <a href="{{ route('question-banks.create', $subject->id) }}"
+                        class="btn btn-primary float-end">
+                        <i class="icon-base ti tabler-plus me-1"></i> Add Question
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-datatable table-responsive">
+                <table class="table border-top" id="questionBankTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Question</th>
+                            <th>Type</th>
+                            <th>Mark</th>
+                            <th>Difficulty</th>
+                            <th>Usage</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
     </div>
 </div>
 
 @endsection
 
 @section('custom-scripts')
-
+ 
 <script>
     $(function() {
 
@@ -349,7 +394,45 @@
         });
 
     });
+let qBankTable;
 
+function loadQBankTable() {
+    if (!$.fn.DataTable.isDataTable('#questionBankTable')) {
+        qBankTable = $('#questionBankTable').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: "{{ route('question-banks.index', $subject->id) }}",
+
+            columns: [
+                { 
+                    data: 'DT_RowIndex', 
+                    name: 'DT_RowIndex',
+                    orderable: false,
+                    searchable: false
+                },
+                { data: 'question_short', name: 'question' },
+                { data: 'type_badge', orderable: false, searchable: false },
+                { data: 'mark' },
+                { data: 'difficulty_badge', orderable: false, searchable: false },
+                { data: 'usage_count' },
+                { data: 'status_badge', orderable: false, searchable: false },
+                { data: 'action', orderable: false, searchable: false },
+            ]
+        });
+    } else {
+        qBankTable.ajax.reload();
+    }
+}
+$('button[data-bs-target="#navs-QnBank"]').on('shown.bs.tab', function() {
+    loadQBankTable();
+});
+
+// load if already active
+$(document).ready(function() {
+    if ($('#navs-QnBank').hasClass('show') || $('#navs-QnBank').hasClass('active')) {
+        loadQBankTable();
+    }
+});
     document.addEventListener('click', function(e) {
 
         const button = e.target.closest('.btn-delete');

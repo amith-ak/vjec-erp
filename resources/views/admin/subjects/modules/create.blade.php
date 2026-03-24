@@ -210,9 +210,9 @@
 
 <script>
     $(document).ready(function() {
-        // $('.select2Basic').select2({
-        //     width: '100%'
-        // });
+        $('.select2Basic').select2({
+            width: '100%'
+        });
         $('#addRow').click(function() {
 
             let row = `

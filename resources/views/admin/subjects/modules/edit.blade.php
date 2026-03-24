@@ -94,7 +94,7 @@
                         <label class="form-label">Module Number</label>
                         <select name="module_no" class="form-select" required>
                             <option value="">-- Select Module Number --</option>
-                            @for($i = 0; $i <= 10; $i++)
+                            @for($i = 1; $i <= 10; $i++)
                                 <option value="{{ $i }}"
                                 {{ old('module_no', $module->module_no) == $i ? 'selected' : '' }}>
                                 {{ $i }}

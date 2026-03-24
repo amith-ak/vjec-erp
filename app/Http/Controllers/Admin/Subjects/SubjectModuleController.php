@@ -42,7 +42,7 @@ class SubjectModuleController extends Controller
 
                     $html = '<div class="p-3">
                 <table class="table table-sm table-bordered mb-0">
-                    <thead>
+                    <thead class="table-light">
                         <tr>
                             <th width="180">Sub Module</th>
                             <th>Title</th>
@@ -188,6 +188,7 @@ class SubjectModuleController extends Controller
                 'min:1',
                 Rule::unique('subject_modules')
                     ->where(fn ($q) => $q->where('subject_id', $subject->id))
+                    ->ignore($module->id)
             ],
             'title'     => 'required|string|max:255',
             'content'         => 'required|string',
