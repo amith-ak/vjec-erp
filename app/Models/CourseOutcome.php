@@ -12,7 +12,7 @@ class CourseOutcome extends Model
     protected $table = 'course_outcomes';
 
     protected $fillable = [
-        'branch_semester_subject_id',
+        'subject_id',
         'co_number',
         'title',
         'status',
@@ -27,6 +27,6 @@ class CourseOutcome extends Model
     // Belongs to Branch Subject
     public function subject()
     {
-        return $this->belongsTo(BranchSemesterSubject::class, 'subject_id');
+        return $this->belongsTo(Subject::class, 'subject_id');
     }
 }

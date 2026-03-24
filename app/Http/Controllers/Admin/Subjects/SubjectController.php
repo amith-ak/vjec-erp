@@ -62,6 +62,11 @@ class SubjectController extends Controller
 
                 ->addColumn('action', function ($row) {
                     return '
+                       <a href="' . route('subject.byCode', $row->code) . '"
+                            class="btn btn-sm btn-info m-1">
+                            View
+                        </a>
+
                         <a href="' . route('subjects.edit', $row->id) . '"
                             class="btn btn-sm btn-primary m-1">Edit</a>
 
@@ -71,11 +76,7 @@ class SubjectController extends Controller
                         //     Modules
                         // </a>
                         . '
-                        <a href="' . route('subject-modules.index', $row->id) . '"
-                            class="btn btn-sm btn-info m-1">
-                            View
-                        </a>
-
+                       
                         <form action="' . route('subjects.destroy', $row->id) . '"
                             method="POST" class="delete-form"    style="display:inline;">
                             ' . csrf_field() . '
@@ -93,9 +94,13 @@ class SubjectController extends Controller
         }
         $course_outcomes = CourseOutcome::all();
 
-        return view('admin.subjects.subjects.index',compact('course_outcomes'));
+        return view('admin.subjects.subjects.index', compact('course_outcomes'));
     }
-
+    public function showByCode($code)
+    {
+        $subject = Subject::where('code', $code)->first();
+        return view('admin.subjects.modules.index', compact('code', 'subject'));
+    }
     /*
     |--------------------------------------------------------------------------
     | Create

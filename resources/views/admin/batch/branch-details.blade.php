@@ -57,53 +57,44 @@
         </div>
 
     </div>
-    <div class="card-header border-0 position-relative bg-white p-4 mb-3 rounded-3 shadow-sm">
+<div class="card-header border position-relative p-4 mb-3 rounded-3 shadow-sm bg-body">
 
-        {{-- Accent bar --}}
-        <span class="position-absolute top-0 start-0 h-100 bg-primary rounded-start" style="width: 5px;"></span>
+    <span class="position-absolute top-0 start-0 h-100 bg-primary rounded-start" style="width: 5px;"></span>
 
-        <div class="d-flex justify-content-around align-items-center gap-5">
+    <div class="d-flex justify-content-around align-items-center gap-5">
 
-            {{-- Icon --}}
-            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
-                style="width:42px; height:42px;">
-                <i class="icon-base ti tabler-school"></i>
+        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+            style="width:42px; height:42px;">
+            <i class="icon-base ti tabler-school"></i>
+        </div>
+
+        <div class="d-flex align-items-center gap-4 w-100 ">
+
+            <div class="d-flex flex-column gap-1 ps-5">
+                <small class="text-body text-uppercase fw-semibold">Degree</small>
+                <h5 class="fw-bold mb-0 text-body-secondary">
+                    {{ $batchBranch->academicBatch->scheme->degree->title ?? 'N/A' }}
+                </h5>
             </div>
 
-            {{-- Text --}}
-            <div class="d-flex  align-items-center gap-4 w-100">
-                <div class="d-flex flex-column gap-1 ps-5">
-                    <small class="text-uppercase text-dark fw-semibold">Degree</small>
-                    <h5 class="fw-bold mb-0">
-                        {{ $batchBranch->academicBatch->scheme->degree->title ?? 'N/A' }}
-                    </h5>
-                </div>
+            <div class="d-flex flex-column gap-1 ps-5">
+                <small class="text-body text-uppercase fw-semibold">Batch</small>
+                <h5 class="fw-bold mb-0 text-body-secondary">
+                    {{ $batchBranch->academicBatch->title }}
+                </h5>
+            </div>
 
-                <div class="d-flex flex-column gap-1 ps-5">
-                    <small class="text-uppercase text-dark fw-semibold">Batch</small>
-                    <h5 class="fw-bold mb-0">
-                        {{ $batchBranch->academicBatch->title }}
-                    </h5>
-                </div>
-
-                <div class="d-flex flex-column gap-1 ps-5">
-                    <small class="text-uppercase text-dark fw-semibold">Branch</small>
-                    <h5 class="fw-bold text-muted mb-0">
-                        {{ $batchBranch->viewBranch->title }}
-                    </h5>
-                </div>
-
-                <div class="d-flex flex-column gap-1 ps-5">
-                    <small class="text-uppercase text-dark fw-semibold">Division</small>
-                    <h5 class="fw-bold mb-0">
-                        {{ $batchBranch->division }}
-                    </h5>
-                </div>
-
+            <div class="d-flex flex-column gap-1 ps-5">
+                <small class="text-body text-uppercase fw-semibold">Branch</small>
+                <h5 class="fw-bold mb-0 text-body-secondary">
+                    {{ $batchBranch->viewBranch->title }} - {{ $batchBranch->division }}
+                </h5>
             </div>
 
         </div>
+
     </div>
+</div>
 
 
     {{-- Semester List --}}
