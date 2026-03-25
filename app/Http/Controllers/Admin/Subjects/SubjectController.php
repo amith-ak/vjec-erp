@@ -64,7 +64,7 @@ class SubjectController extends Controller
                     return '
                        <a href="' . route('subject.byCode', $row->code) . '"
                             class="btn btn-sm btn-info m-1">
-                            View
+                            Manage
                         </a>
 
                         <a href="' . route('subjects.edit', $row->id) . '"
@@ -126,7 +126,7 @@ class SubjectController extends Controller
             'code'  => 'required|unique:subjects,code',
             'title' => 'required|string|max:255',
             'slot'  => 'nullable|string|max:255',
-            'syllabus' => 'nullable|mimes:pdf|max:2048',
+            'syllabus' => 'nullable|mimes:pdf|max:1024',
         ]);
 
         $data = $request->all();
@@ -168,7 +168,7 @@ class SubjectController extends Controller
             'code'  => 'required|unique:subjects,code,' . $subject->id,
             'title' => 'required|string|max:255',
             'slot'  => 'nullable|string|max:255',
-            'syllabus' => 'nullable|mimes:pdf|max:2048',
+            'syllabus' => 'nullable|mimes:pdf|max:1024',
         ]);
 
         $data = $request->all();

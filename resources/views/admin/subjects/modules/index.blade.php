@@ -17,13 +17,59 @@
     .is-invalid {
         border-color: red;
     }
+.nav-align-top,
+.tab-content {
+    padding-left: 0 !important;
+}
+.tab-content {
+    padding-right: 0 !important;
+}
+#modulesTable tbody tr {
+    cursor: pointer;
+}
 
-    .nav-align-top,
-    .tab-content {
-        padding-left: 0 !important;
+#modulesTable tbody tr button,
+#modulesTable tbody tr a,
+#modulesTable tbody tr input {
+    cursor: default;
+}
+#modulesTable tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+}
+
+.tab-btn {
+    min-width: 180px;   /* adjust as needed */
+    text-align: center;
+}
+/* @media (max-width: 576px) {
+    .nav.nav-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
+
+    .tab-btn {
+        min-width: auto;
+        flex: 1 1 auto;
+        white-space: nowrap;
+    }
+
+    .nav-item {
+        flex: 1;
+    }
+} */
+@media (max-width: 576px) {
+    .nav.nav-pills {
+        flex-direction: column;
+    }
+
+    .tab-btn {
+        width: 100%;
+    }
+}
+
 </style>
-<div class="container-xxl flex-grow-1 ">
+<div class="container-xxl flex-grow-1 container-p-y">
 
     {{-- Breadcrumb --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -58,22 +104,21 @@
             <div class="nav-align-top ">
                 <ul class="nav nav-pills" role="tablist">
                     <li class="nav-item">
-                        <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
+                        <button type="button" class="nav-link active btn tab-btn" role="tab" data-bs-toggle="tab"
                             data-bs-target="#nav-module" aria-controls="nav-module"
                             aria-selected="true">
                             Module
                         </button>
                     </li>
-
                     <li class="nav-item">
-                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                        <button type="button" class="nav-link btn tab-btn" role="tab" data-bs-toggle="tab"
                             data-bs-target="#navs-co"
                             aria-controls="navs-co" aria-selected="false">
                             Course Outcome
                         </button>
                     </li>
                     <li class="nav-item">
-                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                        <button type="button" class="nav-link btn tab-btn" role="tab" data-bs-toggle="tab"
                             data-bs-target="#navs-QnBank"
                             aria-controls="navs-QnBank" aria-selected="false">
                             Question Bank
@@ -90,7 +135,7 @@
                     <div class="row">
                         <div class="col-md-12">
                             <a href="{{ route('subject-modules.create',$subject->id) }}"
-                                class="btn btn-info float-end">
+                                class="btn btn-primary float-end">
                                 <i class="icon-base ti tabler-plus me-1"></i> Add Module
                             </a>
                         </div>
@@ -128,9 +173,39 @@
                         </div>
                         </form>
                     </div>
-                </div>
-                <div class="card-datatable table-responsive ">
-                    <table class="table border-top" id="modulesTable">
+                    <div class="offcanvas offcanvas-end" id="editCourseOutcomeCanvas" tabindex="-1">
+                        <div class="offcanvas-header border-bottom">
+                            <h5>Edit Course Outcome</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                        </div>
+
+                        <div class="offcanvas-body">
+                            <form id="editCoForm">
+                                @csrf
+                                <input type="hidden" name="id" id="edit_id">
+
+                                <div class="mb-3">
+                                    <label>CO Number</label>
+                                    <input type="text" name="co_number" id="edit_co_number" class="form-control">
+                                    <small class="text-danger error-co_number"></small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>Title</label>
+                                    <input type="text" name="title" id="edit_title" class="form-control">
+                                    <small class="text-danger error-title"></small>
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="offcanvas">Cancel</button>
+                                    <button type="submit" class="btn btn-primary me-2">Update</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="card-datatable table-responsive ">
+                    <table class="table border-top " id="coTable">
                         <thead>
                             <tr>
                                 {{-- <th>#</th> --}}
@@ -145,6 +220,39 @@
                 </div>
             </div>
         </div>
+        <div class="tab-pane fade" id="navs-QnBank" role="tabpanel">
+    <div class="card">
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <a href="{{ route('question-banks.create', $subject->id) }}"
+                        class="btn btn-primary float-end">
+                        <i class="icon-base ti tabler-plus me-1"></i> Add Question
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-datatable table-responsive">
+                <table class="table border-top" id="questionBankTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Question</th>
+                            <th>Type</th>
+                            <th>Mark</th>
+                            <th>Difficulty</th>
+                            <th>Usage</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
     </div>
     <div class="tab-pane fade" id="navs-co" role="tabpanel">
         <div class="card">
@@ -426,7 +534,45 @@
         });
 
     });
+let qBankTable;
 
+function loadQBankTable() {
+    if (!$.fn.DataTable.isDataTable('#questionBankTable')) {
+        qBankTable = $('#questionBankTable').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: "{{ route('question-banks.index', $subject->id) }}",
+
+            columns: [
+                { 
+                    data: 'DT_RowIndex', 
+                    name: 'DT_RowIndex',
+                    orderable: false,
+                    searchable: false
+                },
+                { data: 'question_short', name: 'question' },
+                { data: 'type_badge', orderable: false, searchable: false },
+                { data: 'mark' },
+                { data: 'difficulty_badge', orderable: false, searchable: false },
+                { data: 'usage_count' },
+                { data: 'status_badge', orderable: false, searchable: false },
+                { data: 'action', orderable: false, searchable: false },
+            ]
+        });
+    } else {
+        qBankTable.ajax.reload();
+    }
+}
+$('button[data-bs-target="#navs-QnBank"]').on('shown.bs.tab', function() {
+    loadQBankTable();
+});
+
+// load if already active
+$(document).ready(function() {
+    if ($('#navs-QnBank').hasClass('show') || $('#navs-QnBank').hasClass('active')) {
+        loadQBankTable();
+    }
+});
     document.addEventListener('click', function(e) {
 
         const button = e.target.closest('.delete-module');
@@ -928,6 +1074,50 @@
 
         assignCount = $('#assign-co-forms-container .assign-co-form').length;
     }
+    //Delete QB
+    $(document).on('click', '.btn-delete-question', function () {
+
+    let id = $(this).data('id');
+
+    Swal.fire({
+        title: 'Confirm Deletion',
+        text: 'Are you sure you want to delete this question?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel',
+        buttonsStyling: false,
+        reverseButtons: true, // 👈 IMPORTANT
+        customClass: {
+            confirmButton: 'btn btn-danger',
+            cancelButton: 'btn btn-secondary me-2'
+        }
+    }).then((result) => {
+
+        if (result.isConfirmed) {
+
+            $.ajax({
+                url: "/admin/question-banks/" + id,
+                type: "POST",
+                data: {
+                    _method: 'DELETE',
+                    _token: "{{ csrf_token() }}"
+                },
+
+                success: function(res) {
+                    $('#questionBankTable').DataTable().ajax.reload();
+
+                    Swal.fire('Deleted!', res.message, 'success');
+                },
+
+                error: function() {
+                    Swal.fire('Error!', 'Something went wrong', 'error');
+                }
+            });
+
+        }
+    });
+});
 </script>
 
 @endsection

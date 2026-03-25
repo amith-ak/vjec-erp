@@ -42,7 +42,7 @@ class SubjectModuleController extends Controller
 
                     $html = '<div class="p-3">
                 <table class="table table-sm table-bordered mb-0">
-                    <thead>
+                    <thead class="table-light">
                         <tr>
                             <th width="180">Sub Module</th>
                             <th>Title</th>
