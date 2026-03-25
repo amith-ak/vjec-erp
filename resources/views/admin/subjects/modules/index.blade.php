@@ -17,10 +17,11 @@
     .is-invalid {
         border-color: red;
     }
-.nav-align-top,
-.tab-content {
-    padding-left: 0 !important;
-}
+
+    .nav-align-top,
+    .tab-content {
+        padding-left: 0 !important;
+    }
 </style>
 <div class="container-xxl flex-grow-1 ">
 
@@ -63,7 +64,14 @@
                             Module
                         </button>
                     </li>
-                  
+
+                    <li class="nav-item">
+                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                            data-bs-target="#navs-co"
+                            aria-controls="navs-co" aria-selected="false">
+                            Course Outcome
+                        </button>
+                    </li>
                     <li class="nav-item">
                         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
                             data-bs-target="#navs-QnBank"
@@ -87,131 +95,202 @@
                             </a>
                         </div>
                     </div>
-                    <div class="card-datatable table-responsive ">
-                        <table class="table border-top" id="modulesTable">
-                            <thead>
-                                <tr>
-                                    {{-- <th>#</th> --}}
-                                    <th width="20"></th>
-                                    <th>Module No</th>
-                                    <th>Title</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="tab-pane fade" id="navs-co" role="tabpanel">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addCourseOutcomeCanvas">
-                                Add New
-                            </a>
-                        </div>
-
-                    </div>
-
-                    <div class="offcanvas offcanvas-end {{ $errors->any() ? 'show' : '' }}" id="addCourseOutcomeCanvas" tabindex="-1"
-                        style="{{ $errors->any() ? 'visibility:visible;' : '' }}">
-                        <div class="offcanvas-header border-bottom">
-                            <h5 class="offcanvas-title">Add Course Outcome </h5>
+                    <div class="offcanvas offcanvas-end" tabindex="-1" id="assignCOCanvas" aria-labelledby="assignCOCanvasLabel">
+                        <div class="offcanvas-header">
+                            <h5 class="offcanvas-title" id="assignCOCanvasLabel">Assign CO to Module</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
                         </div>
-
                         <div class="offcanvas-body">
-                            <form id="coForm" method="POST">
+                            <form id="assignCOForm">
                                 @csrf
-                                <input type="hidden" name="subject_id" value="{{ $subject->id }}">
+                                <input type="hidden" name="module_id" id="assign_module_id">
 
-                                <div id="co-forms-container">
-                                    <div class="co-form mb-3">
-                                        <h5>Course Outcome <span class="count">1</span></h5>
-
-                                        <div class="row">
-                                            <div class="col-sm-12 mb-3">
-                                                <label>CO Number</label>
-                                                <input type="text" name="forms[0][co_number]" class="form-control" required placeholder="CO1">
-
-                                            </div>
-
-                                            <div class="col-sm-12 mb-3">
-                                                <label>Title</label>
-                                                <input type="text" name="forms[0][title]" class="form-control" required>
-
-                                            </div>
+                                <div id="assign-co-forms-container">
+                                    <div class="assign-co-form mb-3 position-relative">
+                                        <h6>CO Assignment <span class="count">1</span></h6>
+                                        <div class="mb-3">
+                                            <label>Course Outcome</label>
+                                            <select name="forms[0][course_outcome_id]" class="form-select assign-co-select" required>
+                                                <option value="">-- Select --</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>Weightage</label>
+                                            <input type="number" name="forms[0][weightage]" class="form-control" required>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="d-flex justify-content-end gap-2 mt-3">
-                                    <button type="button" id="add-co-form" class="btn btn-info text-white">
-                                        Add New Form
-                                    </button>
-                                    <button type="submit" class="btn btn-success">Save</button>
+                                    <button type="submit" id="add-assign-co-form" class="btn btn-info text-white">+</button>
+                                    <button type="submit" class="btn btn-primary">Save</button>
                                 </div>
-                            </form>
                         </div>
+                        </form>
                     </div>
-                    <div class="offcanvas offcanvas-end" id="editCourseOutcomeCanvas" tabindex="-1">
-                        <div class="offcanvas-header border-bottom">
-                            <h5>Edit Course Outcome</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-                        </div>
-
-                        <div class="offcanvas-body">
-                            <form id="editCoForm">
-                                @csrf
-                                <input type="hidden" name="id" id="edit_id">
-
-                                <div class="mb-3">
-                                    <label>CO Number</label>
-                                    <input type="text" name="co_number" id="edit_co_number" class="form-control">
-                                    <small class="text-danger error-co_number"></small>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label>Title</label>
-                                    <input type="text" name="title" id="edit_title" class="form-control">
-                                    <small class="text-danger error-title"></small>
-                                </div>
-
-                                <div class="d-flex justify-content-end gap-2 mt-3">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
-                                    <button type="submit" class="btn btn-primary me-2">UPDATE</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    
-                    <div class="card-datatable table-responsive ">
-                    <table class="table border-top " id="coTable">
+                </div>
+                <div class="card-datatable table-responsive ">
+                    <table class="table border-top" id="modulesTable">
                         <thead>
                             <tr>
-                                <th>#</th>
-                                <th>CO Number</th>
+                                {{-- <th>#</th> --}}
+                                <th width="20"></th>
+                                <th>Module No</th>
                                 <th>Title</th>
                                 <th>Status</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                     </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade" id="navs-co" role="tabpanel">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addCourseOutcomeCanvas">
+                            Add New
+                        </a>
                     </div>
+
+                </div>
+
+                <div class="offcanvas offcanvas-end {{ $errors->any() ? 'show' : '' }}" id="addCourseOutcomeCanvas" tabindex="-1"
+                    style="{{ $errors->any() ? 'visibility:visible;' : '' }}">
+                    <div class="offcanvas-header border-bottom">
+                        <h5 class="offcanvas-title">Add Course Outcome </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                    </div>
+
+                    <div class="offcanvas-body">
+                        <form id="coForm" method="POST">
+                            @csrf
+                            <input type="hidden" name="subject_id" value="{{ $subject->id }}">
+
+                            <div id="co-forms-container">
+                                <div class="co-form mb-3">
+                                    <h5>Course Outcome <span class="count">1</span></h5>
+
+                                    <div class="row">
+                                        <div class="col-sm-6 mb-3">
+                                            <label>CO Number</label>
+                                            <input type="text" name="forms[0][co_number]" class="form-control" required placeholder="CO1">
+
+                                        </div>
+                                        <div class="col-sm-6 mb-3">
+                                            <label>Bloom Level</label>
+                                            <select name="forms[0][bloom_level_id]" class="form-select" required>
+                                                <option value="">-- Select --</option>
+
+                                            </select>
+                                        </div>
+
+                                        <div class="col-sm-12 mb-3">
+                                            <label>Title</label>
+                                            <input type="text" name="forms[0][title]" class="form-control" required>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 mt-3">
+                                <button type="button" id="add-co-form" class="btn btn-info text-white">
+                                    +
+                                </button>
+                                <button type="submit" class="btn btn-success">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="offcanvas offcanvas-end" id="editCourseOutcomeCanvas" tabindex="-1">
+                    <div class="offcanvas-header border-bottom">
+                        <h5>Edit Course Outcome</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                    </div>
+
+                    <div class="offcanvas-body">
+                        <form id="editCoForm">
+                            @csrf
+                            <input type="hidden" name="id" id="edit_id">
+
+                            <div class="row">
+                                <div class="col-sm-6 mb-3">
+                                    <label>CO Number</label>
+                                    <input type="text" name="co_number" id="edit_co_number" class="form-control">
+                                    <small class="text-danger error-co_number"></small>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label>Bloom Level</label>
+                                    <select name="bloom_level_id" id="edit_bloom_level" class="form-select"></select>
+                                    <small class="text-danger error-bloom_level_id"></small>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label>Title</label>
+                                <input type="text" name="title" id="edit_title" class="form-control">
+                                <small class="text-danger error-title"></small>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 mt-3">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
+                                <button type="submit" class="btn btn-primary me-2">UPDATE</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card-datatable table-responsive ">
+                    <table class="table border-top " id="coTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>CO Number</th>
+                                <th>Title</th>
+                                <th>Bloom Knowledge Level</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
 </div>
+</div>
 
 @endsection
 
 @section('custom-scripts')
-
 <script>
+    function loadBloomLevels(selectElement, selectedId = null) {
+        $.ajax({
+            url: '/admin/get-bloom-levels',
+            type: 'GET',
+            success: function(data) {
+
+                let options = '<option value="">-- Select --</option>';
+
+                data.forEach(function(item) {
+                    let selected = (item.id == selectedId) ? 'selected' : '';
+                    options += `<option value="${item.id}" ${selected}>${item.code}</option>`;
+                });
+
+                selectElement.html(options);
+            },
+            error: function(err) {
+                console.log(err);
+            }
+        });
+    }
+    $(document).ready(function() {
+        let firstSelect = $('#co-forms-container').find('select').first();
+        loadBloomLevels(firstSelect);
+    });
     $(function() {
 
         let table = $('#modulesTable').DataTable({
@@ -264,6 +343,10 @@
                         {
                             data: 'title',
                             name: 'title'
+                        },
+                        {
+                            data: 'bloom_level',
+                            name: 'bloom_level'
                         },
                         {
                             data: 'status_badge',
@@ -376,58 +459,74 @@
     });
 
     //add Course outcome
-    let formCount = 1;
+    let count = 1;
 
-    document.getElementById('add-co-form').addEventListener('click', () => {
-        formCount++;
+    $('#add-co-form').click(function() {
 
-        const container = document.getElementById('co-forms-container');
-
-        const newForm = `
-        <div class="co-session">
-            <h5>Course Outcome <span class="form-count">${formCount}</span></h5>
+        let formHtml = `
+       <div class="co-form mb-3   position-relative">
+    
+            <!--  REMOVE BUTTON -->
+            <button type="button" class="btn btn-sm btn-danger remove-form"
+                style="position:absolute; top:10px; right:10px;">
+                ✕
+            </button>
+            <h5>Course Outcome <span class="count">${count + 1}</span></h5>
 
             <div class="row">
-                <div class="col-sm-12 mb-3">
+                <div class="col-sm-6 mb-3">
                     <label>CO Number</label>
-                    <input type="text" name="forms[${formCount - 1}][co_number]" class="form-control" required>
-                 
+                    <input type="text" name="forms[${count}][co_number]" class="form-control" required>
+                </div>
+
+                <div class="col-sm-6 mb-3">
+                    <label>Bloom Level</label>
+                    <select name="forms[${count}][bloom_level_id]" class="form-select" required></select>
                 </div>
 
                 <div class="col-sm-12 mb-3">
                     <label>Title</label>
-                    <input type="text" name="forms[${formCount - 1}][title]" class="form-control" required>
-                
+                    <input type="text" name="forms[${count}][title]" class="form-control" required>
                 </div>
             </div>
-
-            <button type="button" class="btn btn-danger remove-form">Remove</button>
         </div>
     `;
 
-        container.insertAdjacentHTML('beforeend', newForm);
+        $('#co-forms-container').append(formHtml);
 
-        attachRemoveEvent();
+        // ALWAYS WORKS
+        let newSelect = $('#co-forms-container').find('select').last();
+        loadBloomLevels(newSelect);
+
+        count++;
     });
 
-    function attachRemoveEvent() {
-        document.querySelectorAll('.remove-form').forEach(button => {
-            button.onclick = function() {
-                this.parentElement.remove();
 
-                // Re-number after delete
-                let forms = document.querySelectorAll('.co-session');
-                forms.forEach((form, index) => {
-                    form.querySelector('.form-count').innerText = index + 1;
-                });
 
-                formCount = forms.length;
-            };
+    $(document).on('click', '.remove-form', function() {
+
+        $(this).closest('.co-form').remove();
+
+        //  Re-number forms
+        $('#co-forms-container .co-form').each(function(index) {
+
+            $(this).find('.count').text(index + 1);
+
+            $(this).find('input, select').each(function() {
+                let name = $(this).attr('name');
+
+                if (name) {
+                    name = name.replace(/forms\[\d+\]/, `forms[${index}]`);
+                    $(this).attr('name', name);
+                }
+            });
         });
-    }
 
-    // attach for first form
-    attachRemoveEvent();
+        //  update count
+        count = $('#co-forms-container .co-form').length;
+    });
+
+
     $('#coForm').submit(function(e) {
         e.preventDefault();
 
@@ -439,32 +538,32 @@
 
                 $('#coTable').DataTable().ajax.reload();
 
+                //  CLOSE OFFCANVAS
+                let offcanvasEl = document.getElementById('addCourseOutcomeCanvas');
+                let offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl) ||
+                    new bootstrap.Offcanvas(offcanvasEl);
+                offcanvas.hide();
+
+                //  RESET FORM (NO REBUILD)
+                $('#coForm')[0].reset();
+
+                // REMOVE EXTRA FORMS (keep only first)
+                $('#co-forms-container .co-form:not(:first)').remove();
+
+                //  RESET FIRST SELECT (reload bloom levels)
+                let firstSelect = $('#co-forms-container').find('select').first();
+                loadBloomLevels(firstSelect);
+
+                //  RESET COUNT
+                count = 1;
+
+                // SUCCESS MESSAGE
                 Swal.fire({
                     icon: 'success',
                     title: 'Success!',
-                    text: 'Course Outcomes added successfully',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-
-                    if (result.isConfirmed) {
-
-                        // clear extra forms (keep first)
-                        $('#co-forms-container .co-session').remove();
-
-                        // clear inputs
-                        $('#co-forms-container').find('input').val('');
-
-                        // reset counter
-                        formCount = 1;
-
-                        // close offcanvas AFTER clicking OK
-                        let offcanvasEl = document.getElementById('addCourseOutcomeCanvas');
-                        let offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
-
-                        if (offcanvas) {
-                            offcanvas.hide();
-                        }
-                    }
+                    text: res.message,
+                    timer: 1500,
+                    showConfirmButton: 'OK'
                 });
             },
             error: function(err) {
@@ -484,25 +583,28 @@
             }
         });
     });
+
+
     //add Course outcome
     //Edit CO
     $(document).on('click', '.btn-edit', function() {
 
-        // ✅ CLEAR OLD ERRORS FIRST
+        // CLEAR OLD ERRORS FIRST
         $('#editCoForm')[0].reset(); // reset form values
         $('.text-danger').text(''); // remove error messages
         $('.form-control').removeClass('is-invalid'); // remove red border
 
-        // ✅ SET NEW VALUES
+        // SET NEW VALUES
         let id = $(this).data('id');
         let co = $(this).data('co');
         let title = $(this).data('title');
-
+        let bloom = $(this).data('bloom');
         $('#edit_id').val(id);
         $('#edit_co_number').val(co);
         $('#edit_title').val(title);
+        loadBloomLevels($('#edit_bloom_level'), bloom);
 
-        // ✅ OPEN OFFCANVAS
+        // OPEN OFFCANVAS
         let offcanvas = new bootstrap.Offcanvas(document.getElementById('editCourseOutcomeCanvas'));
         offcanvas.show();
     });
@@ -601,6 +703,231 @@
             }
         });
     });
+
+    $(document).ready(function() {
+
+        let assignCount = 0; // global counter
+
+        /* ===============================
+           Function: Load COs into a select
+        =============================== */
+        function loadAssignCOs(selectElement, selectedCO = '') {
+            let subjectId = {{ $subject -> id }};
+
+            $.ajax({
+                url: '/admin/get-course-outcomes',
+                type: 'GET',
+                data: {
+                    subject_id: subjectId
+                },
+                success: function(data) {
+                    let options = '<option value="">-- Select --</option>';
+
+                    data.forEach(co => {
+                        options += `<option value="${co.id}">${co.co_number} - ${co.title}</option>`;
+                    });
+
+                    selectElement.html(options);
+
+                    //  SET VALUE AFTER OPTIONS LOADED
+                    if (selectedCO) {
+                        selectElement.val(selectedCO);
+                    }
+                },
+                error: function(err) {
+                    console.log(err);
+                }
+            });
+        }
+
+        /* ===============================
+           Function: Add CO Form Row
+        =============================== */
+        function addAssignCOForm(selectedCO = '', weightage = '', moduleCoId = '') {
+            let formHtml = `
+        <div class="assign-co-form mb-3 position-relative" data-id="${moduleCoId}">
+            <button type="button" class="btn btn-sm btn-danger remove-assign-form" style="position:absolute; top:5px; right:5px;">✕</button>
+            <h6>CO Assignment <span class="count">${assignCount + 1}</span></h6>
+            <div class="mb-3">
+                <label>Course Outcome</label>
+                <select name="forms[${assignCount}][course_outcome_id]" class="form-select assign-co-select" required>
+                    <option value="">-- Select --</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Weightage</label>
+                <input type="number" name="forms[${assignCount}][weightage]" class="form-control" value="${weightage}" required>
+            </div>
+        </div>
+        `;
+
+            $('#assign-co-forms-container').append(formHtml);
+
+            // Populate COs into this select
+            let lastSelect = $('#assign-co-forms-container').find('select').last();
+            loadAssignCOs(lastSelect);
+
+            // Set selected CO if editing
+            if (selectedCO) {
+                let lastSelect = $('#assign-co-forms-container').find('select').last();
+                loadAssignCOs(lastSelect, selectedCO);
+            }
+
+            assignCount++;
+        }
+
+        /* ===============================
+           Add new blank form on button click
+        =============================== */
+        $('#add-assign-co-form').click(function() {
+
+            addAssignCOForm();
+
+        });
+
+        /* ===============================
+           Open Offcanvas & Populate Form (Create/Edit)
+        =============================== */
+        $(document).on('click', '.assign-co-btn', function() {
+            let moduleId = $(this).data('module-id');
+            let moduleTitle = $(this).data('module-title');
+
+            $('#assign_module_id').val(moduleId);
+            $('#assignCOCanvasLabel').text('Assign CO to Module: ' + moduleTitle);
+
+            // Reset form container
+            $('#assign-co-forms-container').html('');
+            assignCount = 0;
+
+            // AJAX: Get existing module COs
+            $.ajax({
+                url: `/admin/module-cos/${moduleId}`,
+                type: 'GET',
+                success: function(data) {
+                    if (data.length === 0) {
+                        // No CO assigned → show a blank form
+                        addAssignCOForm();
+                    } else {
+                        // Populate existing COs for editing
+                        data.forEach(co => {
+                            addAssignCOForm(co.course_outcome_id, co.weightage, co.id);
+                        });
+                    }
+
+                    // Show offcanvas
+                    let offcanvasEl = document.getElementById('assignCOCanvas');
+                    let offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl) || new bootstrap.Offcanvas(offcanvasEl);
+                    offcanvas.show();
+                },
+                error: function(err) {
+                    console.log(err);
+                    addAssignCOForm(); // fallback blank form
+                }
+            });
+        });
+
+        /* ===============================
+           Submit Form via AJAX
+        =============================== */
+        $('#assignCOForm').submit(function(e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: '/admin/module-cos',
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function(res) {
+                    let table = $('#coTable').DataTable();
+
+                    if (table.settings()[0].ajax) {
+                        table.ajax.reload();
+                    } else {
+                        table.draw();
+                    }
+
+                    Swal.fire('Success', 'CO(s) assigned to module!', 'success');
+
+                    let offcanvas = bootstrap.Offcanvas.getInstance(document.getElementById('assignCOCanvas'));
+                    offcanvas.hide();
+                },
+                error: function(err) {
+                    Swal.fire('Error', err.responseJSON?.message || 'Something went wrong', 'error');
+                }
+            });
+        });
+
+        // Load initial COs into any static first select
+        loadAssignCOs($('.assign-co-select'));
+    });
+
+    /* ===============================
+         Remove a MO form row
+      =============================== */
+    $(document).on('click', '.remove-assign-form', function() {
+        let row = $(this).closest('.assign-co-form');
+        let moduleCoId = row.data('id');
+
+        //  If exists in DB → confirm + delete
+        if (moduleCoId) {
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'This CO assignment will be deleted!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'No, cancel',
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6'
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+
+                    $.ajax({
+                        url: `/admin/module-cos/${moduleCoId}`,
+                        type: 'DELETE',
+                        data: {
+                            _token: '{{ csrf_token() }}'
+                        },
+                        success: function(res) {
+                            row.remove();
+                            renumberForms();
+
+                            Swal.fire('Deleted!', res.message, 'success');
+                        },
+                        error: function(err) {
+                            Swal.fire('Error', 'Failed to delete', 'error');
+                            console.log(err);
+                        }
+                    });
+
+                }
+            });
+
+        } else {
+            //  Not saved yet → remove without alert (or add alert if you want)
+            row.remove();
+            renumberForms();
+        }
+    });
+
+    function renumberForms() {
+        $('#assign-co-forms-container .assign-co-form').each(function(index) {
+
+            $(this).find('.count').text(index + 1);
+
+            $(this).find('input, select').each(function() {
+                let name = $(this).attr('name');
+
+                if (name) {
+                    name = name.replace(/forms\[\d+\]/, `forms[${index}]`);
+                    $(this).attr('name', name);
+                }
+            });
+        });
+
+        assignCount = $('#assign-co-forms-container .assign-co-form').length;
+    }
 </script>
 
 @endsection

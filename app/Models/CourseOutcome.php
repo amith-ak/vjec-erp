@@ -16,6 +16,7 @@ class CourseOutcome extends Model
         'co_number',
         'title',
         'status',
+        'bloom_level_id',
     ];
 
     /*
@@ -28,5 +29,9 @@ class CourseOutcome extends Model
     public function subject()
     {
         return $this->belongsTo(Subject::class, 'subject_id');
+    }
+    public function bloomLevel()
+    {
+        return $this->belongsTo(BloomLevel::class, 'bloom_level_id');
     }
 }

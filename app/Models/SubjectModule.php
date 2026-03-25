@@ -16,7 +16,6 @@ class SubjectModule extends Model
         'status',
         'content',
         'resource',
-        'bloom_level_id',
         'hours',
     ];
 
