@@ -484,10 +484,9 @@ Route::middleware(['web'])->group(function () {
             Route::get('/get-course-outcomes', [ModuleCOController::class, 'getCourseOutcomes'])->name('module-cos.getCourseOutcomes');
 
             Route::get('/module-cos/{moduleId}', [ModuleCOController::class, 'getModuleCOs'])->name('module-cos.getModuleCOs');
-            // Store a new Module CO
+            
             Route::post('/module-cos', [ModuleCOController::class, 'storeOrUpdate'])->name('module-cos.store');
 
-            // Delete a module CO
             Route::delete('/module-cos/{id}', [ModuleCOController::class, 'destroy'])->name('module-cos.destroy');
 
 

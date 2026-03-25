@@ -160,7 +160,7 @@
                                             </select>
                                         </div>
                                         <div class="mb-3">
-                                            <label>Weightage (in Percentage)</label>
+                                            <label>Weightage</label>
                                             <input type="number" name="forms[0][weightage]" class="form-control" required>
                                         </div>
                                     </div>
@@ -173,39 +173,9 @@
                         </div>
                         </form>
                     </div>
-                    <div class="offcanvas offcanvas-end" id="editCourseOutcomeCanvas" tabindex="-1">
-                        <div class="offcanvas-header border-bottom">
-                            <h5>Edit Course Outcome</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-                        </div>
-
-                        <div class="offcanvas-body">
-                            <form id="editCoForm">
-                                @csrf
-                                <input type="hidden" name="id" id="edit_id">
-
-                                <div class="mb-3">
-                                    <label>CO Number</label>
-                                    <input type="text" name="co_number" id="edit_co_number" class="form-control">
-                                    <small class="text-danger error-co_number"></small>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label>Title</label>
-                                    <input type="text" name="title" id="edit_title" class="form-control">
-                                    <small class="text-danger error-title"></small>
-                                </div>
-
-                                <div class="d-flex justify-content-end gap-2 mt-3">
-                                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="offcanvas">Cancel</button>
-                                    <button type="submit" class="btn btn-primary me-2">Update</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    
-                    <div class="card-datatable table-responsive ">
-                    <table class="table border-top " id="coTable">
+                </div>
+                <div class="card-datatable table-responsive ">
+                    <table class="table border-top" id="modulesTable">
                         <thead>
                             <tr>
                                 {{-- <th>#</th> --}}
@@ -259,8 +229,8 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-12">
-                        <a class="btn btn-info text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addCourseOutcomeCanvas">
-                            Add New
+                        <a class="btn btn-primary text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addCourseOutcomeCanvas">
+                            <i class="icon-base ti tabler-plus me-1"></i> Add Course Outcome
                         </a>
                     </div>
 
@@ -345,7 +315,7 @@
 
                             <div class="d-flex justify-content-end gap-2 mt-3">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="offcanvas">Back</button>
-                                <button type="submit" class="btn btn-primary me-2">UPDATE</button>
+                                <button type="submit" class="btn btn-primary me-2">Update</button>
                             </div>
                         </form>
                     </div>
@@ -575,7 +545,7 @@ $(document).ready(function() {
 });
     document.addEventListener('click', function(e) {
 
-        const button = e.target.closest('.delete-module');
+        const button = e.target.closest('.btn-delete-module');
         if (!button) return;
 
         e.preventDefault();
@@ -901,7 +871,7 @@ $(document).ready(function() {
                 </select>
             </div>
             <div class="mb-3">
-                <label>Weightage (in Percentage)</label>
+                <label>Weightage</label>
                 <input type="number" name="forms[${assignCount}][weightage]" class="form-control" value="${weightage}" required>
             </div>
         </div>
@@ -1023,8 +993,10 @@ $(document).ready(function() {
                 showCancelButton: true,
                 confirmButtonText: 'Yes, delete it!',
                 cancelButtonText: 'No, cancel',
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6'
+                // confirmButtonColor: '#d33',
+                // cancelButtonColor: '#3085d6',
+        reverseButtons: true, // 👈 IMPORTANT
+
             }).then((result) => {
 
                 if (result.isConfirmed) {
@@ -1074,7 +1046,9 @@ $(document).ready(function() {
 
         assignCount = $('#assign-co-forms-container .assign-co-form').length;
     }
-    //Delete QB
+
+
+//Delete QB
     $(document).on('click', '.btn-delete-question', function () {
 
     let id = $(this).data('id');
