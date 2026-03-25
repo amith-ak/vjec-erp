@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\QuestionBank;
+use App\Models\SubjectSubModule;
+use App\Models\CourseOutcome;
+use App\Models\BloomLevel;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
@@ -58,7 +61,7 @@ class QuestionBankController extends Controller
                         <a href="'.route('question-banks.edit', $row->id).'"
                             class="btn btn-sm btn-primary me-1">Edit</a>
 
-                        <button class="btn btn-sm btn-danger btn-delete"
+                        <button class="btn btn-sm btn-danger btn-delete-question"
                             data-id="'.$row->id.'">Delete</button>
                     ';
                 })
@@ -72,7 +75,25 @@ class QuestionBankController extends Controller
 
     public function create($subject_id)
     {
-        return view('admin.subjects.question-bank.create', compact('subject_id'));
+        $parentQuestions = QuestionBank::where('subject_id', $subject_id)
+            ->whereNull('parent_id')
+            ->get();
+
+        $subModules = SubjectSubModule::whereHas('module', function ($q) use ($subject_id) {
+            $q->where('subject_id', $subject_id);
+        })->get();
+
+        $courseOutcomes = CourseOutcome::where('subject_id', $subject_id)->get();
+
+        $bloomLevels = BloomLevel::all();
+
+        return view('admin.subjects.question-bank.create', compact(
+            'subject_id',
+            'parentQuestions',
+            'subModules',
+            'courseOutcomes',
+            'bloomLevels'
+        ));
     }
 
     /*

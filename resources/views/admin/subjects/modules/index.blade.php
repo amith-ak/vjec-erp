@@ -21,6 +21,9 @@
 .tab-content {
     padding-left: 0 !important;
 }
+.tab-content {
+    padding-right: 0 !important;
+}
 #modulesTable tbody tr {
     cursor: pointer;
 }
@@ -33,6 +36,38 @@
 #modulesTable tbody tr:hover {
     background-color: rgba(0, 123, 255, 0.05);
 }
+
+.tab-btn {
+    min-width: 180px;   /* adjust as needed */
+    text-align: center;
+}
+/* @media (max-width: 576px) {
+    .nav.nav-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-btn {
+        min-width: auto;
+        flex: 1 1 auto;
+        white-space: nowrap;
+    }
+
+    .nav-item {
+        flex: 1;
+    }
+} */
+@media (max-width: 576px) {
+    .nav.nav-pills {
+        flex-direction: column;
+    }
+
+    .tab-btn {
+        width: 100%;
+    }
+}
+
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
 
@@ -69,21 +104,21 @@
             <div class="nav-align-top ">
                 <ul class="nav nav-pills" role="tablist">
                     <li class="nav-item">
-                        <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
+                        <button type="button" class="nav-link active btn tab-btn" role="tab" data-bs-toggle="tab"
                             data-bs-target="#nav-module" aria-controls="nav-module"
                             aria-selected="true">
                             Module
                         </button>
                     </li>
                     <li class="nav-item">
-                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                        <button type="button" class="nav-link btn tab-btn" role="tab" data-bs-toggle="tab"
                             data-bs-target="#navs-co"
                             aria-controls="navs-co" aria-selected="false">
                             Course Outcome
                         </button>
                     </li>
                     <li class="nav-item">
-                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                        <button type="button" class="nav-link btn tab-btn" role="tab" data-bs-toggle="tab"
                             data-bs-target="#navs-QnBank"
                             aria-controls="navs-QnBank" aria-selected="false">
                             Question Bank
@@ -690,6 +725,51 @@ $(document).ready(function() {
             }
         });
     });
+
+    //Delete QB
+    $(document).on('click', '.btn-delete-question', function () {
+
+    let id = $(this).data('id');
+
+    Swal.fire({
+        title: 'Confirm Deletion',
+        text: 'Are you sure you want to delete this question?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel',
+        buttonsStyling: false,
+        reverseButtons: true, // 👈 IMPORTANT
+        customClass: {
+            confirmButton: 'btn btn-danger',
+            cancelButton: 'btn btn-secondary me-2'
+        }
+    }).then((result) => {
+
+        if (result.isConfirmed) {
+
+            $.ajax({
+                url: "/admin/question-banks/" + id,
+                type: "POST",
+                data: {
+                    _method: 'DELETE',
+                    _token: "{{ csrf_token() }}"
+                },
+
+                success: function(res) {
+                    $('#questionBankTable').DataTable().ajax.reload();
+
+                    Swal.fire('Deleted!', res.message, 'success');
+                },
+
+                error: function() {
+                    Swal.fire('Error!', 'Something went wrong', 'error');
+                }
+            });
+
+        }
+    });
+});
 </script>
 
 @endsection

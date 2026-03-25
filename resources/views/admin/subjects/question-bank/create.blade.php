@@ -37,6 +37,19 @@
 
                 <input type="hidden" name="subject_id" value="{{ $subject_id }}">
 
+
+                <div class=" mb-3">
+                <label class="form-label">Sub Module</label>
+                    <select name="subject_sub_modules_id" class="form-select select2Basic">
+                        <option value="">-- Select Sub Module --</option>
+                        @foreach($subModules as $sub)
+                            <option value="{{ $sub->id }}">
+                                {{ $sub->sub_module_no }} - {{ $sub->title }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
                 {{-- Question --}}
                 <div class="mb-3">
                     <label class="form-label">Question</label>
@@ -85,12 +98,40 @@
                 {{-- Parent Question (for variations) --}}
                 <div class="mb-3">
                     <label class="form-label">Parent Question (Optional)</label>
-                    <select name="parent_id" class="form-select">
+                    <select name="parent_id" class="form-select select2Basic">
                         <option value="">-- None (Main Question) --</option>
-                        {{-- Load from controller later --}}
+
+                        @foreach($parentQuestions as $q)
+                            <option value="{{ $q->id }}">
+                                {{ \Illuminate\Support\Str::limit(strip_tags($q->question), 80) }}
+                            </option>
+                        @endforeach
                     </select>
                 </div>
 
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Course Outcome</label>
+                    <select name="co_id" class="form-select select2Basic">
+                        <option value="">-- Select CO --</option>
+                        @foreach($courseOutcomes as $co)
+                            <option value="{{ $co->id }}">
+                                {{ $co->co_number }} - {{ $co->title }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Bloom Level</label>
+                    <select name="bloom_level_id" class="form-select select2Basic">
+                        <option value="">-- Select Level --</option>
+                        @foreach($bloomLevels as $level)
+                            <option value="{{ $level->id }}">
+                                {{ $level->code }} - {{ $level->title }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
                 {{-- Actions --}}
                 <div class="d-flex justify-content-between align-items-center gap-2">
                     <a href="{{ route('subject-modules.index', $subject_id) }}" class="btn btn-outline-secondary">Cancel</a>
@@ -104,4 +145,16 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('custom-scripts')
+<script>
+    $(document).ready(function() {
+        $('.select2Basic').select2({
+            width: '100%',
+            placeholder: '-- Search Question --',
+            allowClear: true
+        });
+    });
+</script>
 @endsection
