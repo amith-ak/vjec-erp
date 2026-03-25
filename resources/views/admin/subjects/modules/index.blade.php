@@ -115,7 +115,7 @@
                                             </select>
                                         </div>
                                         <div class="mb-3">
-                                            <label>Weightage</label>
+                                            <label>Weightage (in Percentage)</label>
                                             <input type="number" name="forms[0][weightage]" class="form-control" required>
                                         </div>
                                     </div>
@@ -429,7 +429,7 @@
 
     document.addEventListener('click', function(e) {
 
-        const button = e.target.closest('.btn-delete');
+        const button = e.target.closest('.delete-module');
         if (!button) return;
 
         e.preventDefault();
@@ -755,7 +755,7 @@
                 </select>
             </div>
             <div class="mb-3">
-                <label>Weightage</label>
+                <label>Weightage (in Percentage)</label>
                 <input type="number" name="forms[${assignCount}][weightage]" class="form-control" value="${weightage}" required>
             </div>
         </div>

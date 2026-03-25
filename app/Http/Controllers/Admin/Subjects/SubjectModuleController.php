@@ -80,7 +80,7 @@ class SubjectModuleController extends Controller
                             ' . csrf_field() . '
                             ' . method_field('DELETE') . '
                             <button type="button"
-                                class="btn btn-sm btn-danger btn-delete"
+                                class="btn btn-sm btn-danger btn-delete delete-module"
                                 data-id="' . $row->id . '">
                                 Delete
                             </button>
@@ -191,7 +191,7 @@ class SubjectModuleController extends Controller
                 'integer',
                 'min:1',
                 Rule::unique('subject_modules')
-                    ->where(fn($q) => $q->where('subject_id', $subject->id))
+                    ->where(fn($q) => $q->where('subject_id', $subject->id))->ignore($module->id)
             ],
             'title'     => 'required|string|max:255',
             'content'         => 'required|string',
