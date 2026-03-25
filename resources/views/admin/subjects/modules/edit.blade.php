@@ -226,7 +226,7 @@
                     </div>
 
                     <div class="d-flex justify-content-end gap-2">
-                        <a href="{{ route('subject-modules.index', $subject->id) }}"
+                        <a href="{{ route('subject.byCode', $subject->code) }}"
                             class="btn btn-outline-secondary action-btn" style="height: 38px;">
                             Cancel
                         </a>

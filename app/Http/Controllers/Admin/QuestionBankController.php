@@ -7,6 +7,7 @@ use App\Models\QuestionBank;
 use App\Models\SubjectSubModule;
 use App\Models\CourseOutcome;
 use App\Models\BloomLevel;
+use App\Models\Subject;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
@@ -32,7 +33,7 @@ class QuestionBankController extends Controller
                 })
 
                 ->addColumn('type_badge', function ($row) {
-                    return match($row->type) {
+                    return match ($row->type) {
                         1 => '<span class="badge bg-primary">Descriptive</span>',
                         2 => '<span class="badge bg-success">MCQ</span>',
                         3 => '<span class="badge bg-warning">Numerical</span>',
@@ -42,7 +43,7 @@ class QuestionBankController extends Controller
                 })
 
                 ->addColumn('difficulty_badge', function ($row) {
-                    return match($row->difficulty_level) {
+                    return match ($row->difficulty_level) {
                         1 => '<span class="badge bg-success">Easy</span>',
                         2 => '<span class="badge bg-warning">Medium</span>',
                         3 => '<span class="badge bg-danger">Hard</span>',
@@ -58,11 +59,11 @@ class QuestionBankController extends Controller
 
                 ->addColumn('action', function ($row) {
                     return '
-                        <a href="'.route('question-banks.edit', $row->id).'"
+                        <a href="' . route('question-banks.edit', $row->id) . '"
                             class="btn btn-sm btn-primary me-1">Edit</a>
 
                         <button class="btn btn-sm btn-danger btn-delete-question"
-                            data-id="'.$row->id.'">Delete</button>
+                            data-id="' . $row->id . '">Delete</button>
                     ';
                 })
 
@@ -118,10 +119,11 @@ class QuestionBankController extends Controller
                 ->route('question-banks.create', $request->subject_id)
                 ->with('success', 'Question added successfully. Add another question.');
         }
-
+        // ✅ GET SUBJECT USING subject_id
+        $subject = Subject::findOrFail($request->subject_id);
         // Default behavior for "Completed" button
         return redirect()
-            ->route('subject-modules.index', $request->subject_id)
+            ->route('subject.byCode', $subject->code)
             ->with('success', 'Question added successfully');
     }
 
@@ -151,8 +153,12 @@ class QuestionBankController extends Controller
         ]);
 
         $question->update($request->all());
+        // ✅ GET SUBJECT FROM QUESTION
+        $subject = Subject::findOrFail($question->subject_id);
 
-        return redirect()->back()->with('success', 'Updated successfully');
+        return redirect()
+            ->route('subject.byCode', $subject->code)
+            ->with('success', 'Updated successfully');
     }
 
     /*

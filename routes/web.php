@@ -60,8 +60,8 @@ use App\Http\Controllers\Admin\BatchBranchController;
 use App\Http\Controllers\Admin\BatchBranchSemesterController;
 use App\Http\Controllers\Admin\BloomLevelController;
 use App\Http\Controllers\Admin\CourseOutcomeController;
-use App\Http\Controllers\Admin\QuestionBankController;
 use App\Http\Controllers\Admin\ModuleCOController;
+use App\Http\Controllers\Admin\QuestionBankController;
 use App\Http\Controllers\Admin\PhDSpecializationController;
 use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
 use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
@@ -476,6 +476,18 @@ Route::middleware(['web'])->group(function () {
                 ->name('course-outcomes.update');
             Route::delete('/course-outcomes/{id}', [CourseOutcomeController::class, 'destroy'])
                 ->name('course-outcomes.destroy');
+            Route::get('/get-bloom-levels', [CourseOutcomeController::class, 'getBloomLevels']);
+
+
+            /***************************** Module Outcome  **************************** */
+            // Get all course outcomes for dropdown
+            Route::get('/get-course-outcomes', [ModuleCOController::class, 'getCourseOutcomes'])->name('module-cos.getCourseOutcomes');
+
+            Route::get('/module-cos/{moduleId}', [ModuleCOController::class, 'getModuleCOs'])->name('module-cos.getModuleCOs');
+            
+            Route::post('/module-cos', [ModuleCOController::class, 'storeOrUpdate'])->name('module-cos.store');
+
+            Route::delete('/module-cos/{id}', [ModuleCOController::class, 'destroy'])->name('module-cos.destroy');
 
 
             /***************************** Question Bank  **************************** */
@@ -498,19 +510,6 @@ Route::middleware(['web'])->group(function () {
                 ->name('question-banks.destroy');
 
                 
-            Route::get('/get-bloom-levels', [CourseOutcomeController::class, 'getBloomLevels']);
-
-
-            /***************************** Module Outcome  **************************** */
-            // Get all course outcomes for dropdown
-            Route::get('/get-course-outcomes', [ModuleCOController::class, 'getCourseOutcomes'])->name('module-cos.getCourseOutcomes');
-
-            Route::get('/module-cos/{moduleId}', [ModuleCOController::class, 'getModuleCOs'])->name('module-cos.getModuleCOs');
-            // Store a new Module CO
-            Route::post('/module-cos', [ModuleCOController::class, 'storeOrUpdate'])->name('module-cos.store');
-
-            // Delete a module CO
-            Route::delete('/module-cos/{id}', [ModuleCOController::class, 'destroy'])->name('module-cos.destroy');
         });
     });
     Route::middleware(['auth', 'employee'])->group(function () {

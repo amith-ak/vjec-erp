@@ -80,7 +80,7 @@ class SubjectModuleController extends Controller
                             ' . csrf_field() . '
                             ' . method_field('DELETE') . '
                             <button type="button"
-                                class="btn btn-sm btn-danger btn-delete"
+                                class="btn btn-sm btn-danger btn-delete delete-module"
                                 data-id="' . $row->id . '">
                                 Delete
                             </button>
