@@ -65,10 +65,14 @@ class SubjectModuleController extends Controller
                 ->addColumn('action', function ($row) use ($subject) {
                     return '
                         <a href="' . route('subject-modules.edit', [$subject->id, $row->id]) . '"
-                            class="btn btn-sm btn-primary me-1">
+                            class="btn btn-sm btn-warning me-1">
                             Edit
                         </a>
-
+                        <button class="btn btn-sm btn-primary assign-co-btn" 
+                                    data-module-id="' . $row->id .'" 
+                                    data-module-title="'. $row->title .'">
+                                Assign CO
+                        </button>
                         <form action="' . route('subject-modules.destroy', [$subject->id, $row->id]) . '"
                             method="POST"
                             class="delete-form"
@@ -114,7 +118,7 @@ class SubjectModuleController extends Controller
                 'integer',
                 'min:1',
                 Rule::unique('subject_modules')
-                    ->where(fn ($q) => $q->where('subject_id', $subject->id))
+                    ->where(fn($q) => $q->where('subject_id', $subject->id))
             ],
             'title'     => 'required|string|max:255',
             'content'         => 'required|string',
@@ -189,7 +193,7 @@ class SubjectModuleController extends Controller
                 Rule::unique('subject_modules')
                     ->where(fn ($q) => $q->where('subject_id', $subject->id))
                     ->ignore($module->id)
-            ],
+            ], 
             'title'     => 'required|string|max:255',
             'content'         => 'required|string',
             'resource'        => 'nullable|string',

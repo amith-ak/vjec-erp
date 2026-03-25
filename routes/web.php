@@ -61,6 +61,7 @@ use App\Http\Controllers\Admin\BatchBranchSemesterController;
 use App\Http\Controllers\Admin\BloomLevelController;
 use App\Http\Controllers\Admin\CourseOutcomeController;
 use App\Http\Controllers\Admin\QuestionBankController;
+use App\Http\Controllers\Admin\ModuleCOController;
 use App\Http\Controllers\Admin\PhDSpecializationController;
 use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
 use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
@@ -68,8 +69,6 @@ use App\Http\Controllers\Admin\Subjects\SubjectController;
 use App\Http\Controllers\Admin\Subjects\SubjectModuleController;
 use App\Http\Controllers\Admin\Subjects\BranchSemesterSubjectController;
 use App\Http\Controllers\Admin\Subjects\SubjectStaffAllocationController;
-use App\Models\BloomLevel;
-use App\Models\CourseOutcome;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -499,6 +498,19 @@ Route::middleware(['web'])->group(function () {
                 ->name('question-banks.destroy');
 
                 
+            Route::get('/get-bloom-levels', [CourseOutcomeController::class, 'getBloomLevels']);
+
+
+            /***************************** Module Outcome  **************************** */
+            // Get all course outcomes for dropdown
+            Route::get('/get-course-outcomes', [ModuleCOController::class, 'getCourseOutcomes'])->name('module-cos.getCourseOutcomes');
+
+            Route::get('/module-cos/{moduleId}', [ModuleCOController::class, 'getModuleCOs'])->name('module-cos.getModuleCOs');
+            // Store a new Module CO
+            Route::post('/module-cos', [ModuleCOController::class, 'storeOrUpdate'])->name('module-cos.store');
+
+            // Delete a module CO
+            Route::delete('/module-cos/{id}', [ModuleCOController::class, 'destroy'])->name('module-cos.destroy');
         });
     });
     Route::middleware(['auth', 'employee'])->group(function () {

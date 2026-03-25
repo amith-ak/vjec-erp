@@ -79,7 +79,7 @@
                         Code <span class="text-danger">*</span>
                     </label>
 
-                    <input type="text" name="code" id="code" class="form-control @error('code') is-invalid @enderror">
+                    <input type="text" name="code" id="code" class="form-control @error('code') is-invalid @enderror" placeholder="KL1">
 
                     @error('code')
                     <div class="invalid-feedback">
@@ -395,22 +395,83 @@
         e.preventDefault();
 
         let form = $(this).closest('form');
+        let url = form.attr('action');
 
+        // ✅ FIRST: Confirmation popup
         Swal.fire({
             title: 'Are you sure?',
-            text: "Do you really want to delete this Bloom Level?",
+            text: "Do you want to delete this Bloom Level?",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: 'Yes, delete',
-            cancelButtonText: 'Cancel'
+            cancelButtonText: 'Cancel',
+            buttonsStyling: false,
+            customClass: {
+                confirmButton: 'btn btn-danger',
+                cancelButton: 'btn btn-secondary me-2'
+            }
         }).then((result) => {
 
             if (result.isConfirmed) {
-                form.submit(); // ✅ submit form
+
+                // ✅ THEN call delete API
+                $.ajax({
+                    url: url,
+                    type: "POST",
+                    data: form.serialize(),
+
+                    success: function(res) {
+
+                        // ⚠️ If used → ask again (force delete)
+                        if (res.used) {
+
+                            Swal.fire({
+                                title: 'Already Used!',
+                                text: res.message,
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonText: 'Delete anyway',
+                                cancelButtonText: 'Cancel'
+                            }).then((result2) => {
+
+                                if (result2.isConfirmed) {
+
+                                    // 🔁 FORCE DELETE
+                                    $.ajax({
+                                        url: url,
+                                        type: "POST",
+                                        data: form.serialize() + '&force=1',
+
+                                        success: function(res2) {
+
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: 'Deleted!',
+                                                text: res2.message,
+                                                confirmButtonText: 'OK'
+                                            }).then(() => {
+                                                location.reload();
+                                            });
+                                        }
+                                    });
+                                }
+                            });
+
+                        } else {
+                            // ✅ Normal delete success
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Deleted!',
+                                text: res.message,
+                                confirmButtonText: 'OK'
+                            }).then(() => {
+                                location.reload();
+                            });
+                        }
+                    }
+                });
             }
-
         });
-
     });
 </script>
 
