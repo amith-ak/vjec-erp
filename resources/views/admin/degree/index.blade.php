@@ -150,7 +150,7 @@
         </div>
     </div>
     <div class="offcanvas offcanvas-end" tabindex="-1" id="assignPOCanvas" style="width: 450px;">
-        <div class="offcanvas-header">
+        <div class="offcanvas-header border-bottom pb-0">
             <h5 id="degreeTitle">Assign Program Outcomes</h5>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
         </div>
@@ -165,7 +165,7 @@
 
                         <div class="mb-2">
                             <label>Code</label>
-                            <input type="text" name="forms[0][code]" class="form-control" required>
+                            <input type="text" name="forms[0][code]" class="form-control" placeholder="PO1" required>
                         </div>
 
                         <div class="mb-2">
@@ -370,7 +370,7 @@
             <div class="col-sm-6 mb-3">
                 <label>Code</label>
                 <input type="text" name="forms[${count}][code]" 
-                    class="form-control" value="${data.code ?? ''}" required>
+                    class="form-control" value="${data.code ?? ''}" placeholder="PO1" required>
             </div>
 
             <div class="col-sm-6 mb-3">
