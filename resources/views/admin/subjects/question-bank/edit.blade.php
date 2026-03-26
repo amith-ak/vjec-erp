@@ -3,6 +3,30 @@
 @section('content')
 <div class="container-xxl container-p-y">
 
+    {{-- Breadcrumb --}}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ route('subjects.index') }}">Subjects</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ url()->previous() }}">
+                        Question Bank
+                    </a>
+                </li>
+                <li class="breadcrumb-item active">Edit Question</li>
+            </ol>
+        </nav>
+
+        <a href="{{ route('subject-modules.index',$subject_id) }}" class="btn btn-sm btn-outline-secondary">
+            <i class="ti tabler-chevron-left me-1"></i> Back
+        </a>
+    </div>
     <h5 class="mb-4">Edit Question</h5>
 
     <div class="card">

@@ -8,7 +8,8 @@
         <nav>
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item">
-                    <a href="{{ url('admin/configurations') }}">Configurations</a>
+                    <a href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
                 </li>
                 <li class="breadcrumb-item">
                     <a href="{{ route('subjects.index') }}">Subjects</a>

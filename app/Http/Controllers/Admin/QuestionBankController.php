@@ -33,7 +33,7 @@ class QuestionBankController extends Controller
                 ->addIndexColumn()
 
                 ->addColumn('question_short', function ($row) {
-                    return Str::limit(strip_tags($row->question), 90);
+                    return Str::limit(strip_tags($row->question), 60);
                 })
 
                 ->addColumn('module_no', function ($row) {

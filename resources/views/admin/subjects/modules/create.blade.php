@@ -56,7 +56,7 @@
                 <li class="breadcrumb-item">
                     <a href="{{ route('subject-modules.index',$subject->id) }}">
                         {{-- <i class="icon-base ti tabler-book me-1"></i> --}}
-                        Modules - {{ $subject->title }}
+                         {{ $subject->title }}
                     </a>
                 </li>
                 <li class="breadcrumb-item active">
