@@ -191,8 +191,9 @@ class SubjectModuleController extends Controller
                 'integer',
                 'min:1',
                 Rule::unique('subject_modules')
-                    ->where(fn($q) => $q->where('subject_id', $subject->id))->ignore($module->id)
-            ],
+                    ->where(fn ($q) => $q->where('subject_id', $subject->id))
+                    ->ignore($module->id)
+            ], 
             'title'     => 'required|string|max:255',
             'content'         => 'required|string',
             'resource'        => 'nullable|string',

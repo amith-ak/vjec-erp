@@ -32,7 +32,7 @@
     <div class="card">
         <div class="card-body">
 
-            <form method="POST" action="{{ route('question-banks.store') }}" id="questionForm">
+            <form method="POST" action="{{ route('question-banks.store') }}" id="questionForm" enctype="multipart/form-data">
                 @csrf
 
                 <input type="hidden" name="subject_id" value="{{ $subject_id }}">
@@ -80,17 +80,38 @@
                         </select>
                     </div>
 
-                    <div class="col-md-2 mb-3">
+                    <div class="col-md-3 mb-3">
                         <label class="form-label">Mark</label>
                         <input type="number" name="mark" class="form-control">
                     </div>
 
-                    <div class="col-md-2 mb-3">
+                    <div class="col-md-3 mb-3">
                         <label class="form-label">Has Diagram?</label>
                         <select name="have_diagram" class="form-select">
                             <option value="0">No</option>
                             <option value="1">Yes</option>
                         </select>
+                    </div>
+
+                    <div class="col-12 mb-3 d-none" id="diagramSection">
+                        <label class="form-label">Upload Diagrams</label>
+
+                        <div id="diagramInputs">
+                            <div class="d-flex gap-2 mb-2 diagram-row">
+                                <input type="file" name="diagrams[]" class="form-control" accept="image/*">
+                                <button type="button" class="btn btn-danger btn-remove d-none">X</button>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-sm btn-primary" id="addMoreDiagram">
+                            + Add More Diagrams
+                        </button>
+
+                        <div id="previewContainer" class="mt-2 d-flex flex-wrap gap-2"></div>
+
+                        <small class="text-muted">You can upload multiple images. max size 1MB per image</small>
+
+                        <div id="previewContainer" class="mt-2 d-flex flex-wrap gap-2"></div>
                     </div>
 
                 </div>
@@ -109,7 +130,33 @@
                     </select>
                 </div>
 
-                <div class="col-md-4 mb-3">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Course Outcome</label>
+                        <select name="co_id" class="form-select select2Basic">
+                            <option value="">-- Select CO --</option>
+                            @foreach($courseOutcomes as $co)
+                                <option value="{{ $co->id }}">
+                                    {{ $co->co_number }} - {{ $co->title }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Bloom Level</label>
+                        <select name="bloom_level_id" class="form-select select2Basic">
+                            <option value="">-- Select Level --</option>
+                            @foreach($bloomLevels as $level)
+                                <option value="{{ $level->id }}">
+                                    {{ $level->code }} - {{ $level->title }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                {{-- <div class="col-md-4 mb-3">
                     <label class="form-label">Course Outcome</label>
                     <select name="co_id" class="form-select select2Basic">
                         <option value="">-- Select CO --</option>
@@ -131,12 +178,12 @@
                             </option>
                         @endforeach
                     </select>
-                </div>
+                </div> --}}
                 {{-- Actions --}}
                 <div class="d-flex justify-content-between align-items-center gap-2">
                     <a href="{{ route('subject-modules.index', $subject_id) }}" class="btn btn-outline-secondary">Cancel</a>
                     <div class="d-flex gap-2">
-                        <button type="submit" name="action" value="add_next" class="btn btn-primary">Add & Next</button>
+                        <button type="submit" name="action" value="add_next" class="btn btn-primary">Add Next</button>
                         <button type="submit" name="action" value="completed" class="btn btn-success">Completed</button>
                     </div>
                 </div>
@@ -156,5 +203,60 @@
             allowClear: true
         });
     });
+
+
+$(document).ready(function () {
+
+    // Toggle diagram upload
+    $('select[name="have_diagram"]').on('change', function () {
+        if ($(this).val() == "1") {
+            $('#diagramSection').removeClass('d-none');
+        } else {
+            $('#diagramSection').addClass('d-none');
+            $('#previewContainer').html('');
+        }
+    });
+
+    // Image preview
+    $(document).on('change', 'input[name="diagrams[]"]', function () {
+
+        let preview = $('#previewContainer');
+        preview.html('');
+
+        $('input[name="diagrams[]"]').each(function () {
+            let file = this.files[0];
+
+            if (file) {
+                let reader = new FileReader();
+
+                reader.onload = function (e) {
+                    preview.append(`
+                        <img src="${e.target.result}" 
+                            style="width:100px;height:100px;object-fit:cover;border-radius:6px;">
+                    `);
+                };
+
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+
+});
+
+//Add more diagram images
+$('#addMoreDiagram').on('click', function () {
+    let newRow = `
+        <div class="d-flex gap-2 mb-2 diagram-row">
+            <input type="file" name="diagrams[]" class="form-control" accept="image/*">
+            <button type="button" class="btn btn-danger btn-remove">X</button>
+        </div>
+    `;
+    $('#diagramInputs').append(newRow);
+});
+
+// Remove input
+$(document).on('click', '.btn-remove', function () {
+    $(this).closest('.diagram-row').remove();
+});
 </script>
 @endsection

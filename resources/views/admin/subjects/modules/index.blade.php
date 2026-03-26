@@ -68,6 +68,63 @@
     }
 }
 
+#questionBankTable tbody tr {
+    cursor: pointer;
+}
+#questionBankTable tbody tr button,
+#questionBankTable tbody tr a {
+    cursor: default;
+}
+#questionBankTable tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+}
+/* .toggle-qsub {
+    transition: transform .2s ease;
+} */
+
+.qbank-expand-wrapper {
+    padding: 16px 24px;
+    background: var(--bs-body-bg);
+}
+
+.qbank-card {
+    background: var(--bs-primary-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    padding: 12px 18px;
+    min-width: 150px;
+}
+
+.qbank-label {
+    font-size: 11px;
+    color: var(--bs-secondary-color);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+}
+
+.qbank-value {
+    font-size: 14px;
+    color: var(--bs-body-color);
+}
+
+.qbank-question-box {
+    background: var(--bs-primary-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    padding: 14px 18px;
+}
+
+.toggle-sub,
+.toggle-qsub {
+    transition: transform .2s ease;
+}
+
+tr.shown .toggle-sub,
+tr.shown .toggle-qsub {
+    transform: rotate(90deg);
+}
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
 
@@ -204,7 +261,7 @@
             </div>
 
             <div class="card-datatable table-responsive">
-                <table class="table border-top" id="questionBankTable">
+                {{-- <table class="table border-top" id="questionBankTable">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -214,6 +271,18 @@
                             <th>Difficulty</th>
                             <th>Usage</th>
                             <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                </table> --}}
+                <table class="table border-top" id="questionBankTable">
+                    <thead>
+                        <tr>
+                            <th width="20"></th>
+                            <th>#</th>
+                            <th>Module</th>
+                            <th>Question</th>
+                            <th>Mark</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -504,6 +573,38 @@
         });
 
     });
+// let qBankTable;
+
+// function loadQBankTable() {
+//     if (!$.fn.DataTable.isDataTable('#questionBankTable')) {
+//         qBankTable = $('#questionBankTable').DataTable({
+//             processing: true,
+//             serverSide: true,
+//             ajax: "{{ route('question-banks.index', $subject->id) }}",
+
+//             columns: [
+//                 { 
+//                     data: 'DT_RowIndex', 
+//                     name: 'DT_RowIndex',
+//                     orderable: false,
+//                     searchable: false
+//                 },
+//                 { data: 'question_short', name: 'question' },
+//                 { data: 'type_badge', orderable: false, searchable: false },
+//                 { data: 'mark' },
+//                 { data: 'difficulty_badge', orderable: false, searchable: false },
+//                 { data: 'usage_count' },
+//                 { data: 'status_badge', orderable: false, searchable: false },
+//                 { data: 'action', orderable: false, searchable: false },
+//             ]
+//         });
+//     } else {
+//         qBankTable.ajax.reload();
+//     }
+// }
+// $('button[data-bs-target="#navs-QnBank"]').on('shown.bs.tab', function() {
+//     loadQBankTable();
+// });
 let qBankTable;
 
 function loadQBankTable() {
@@ -512,29 +613,125 @@ function loadQBankTable() {
             processing: true,
             serverSide: true,
             ajax: "{{ route('question-banks.index', $subject->id) }}",
-
             columns: [
-                { 
-                    data: 'DT_RowIndex', 
-                    name: 'DT_RowIndex',
-                    orderable: false,
-                    searchable: false
-                },
-                { data: 'question_short', name: 'question' },
-                { data: 'type_badge', orderable: false, searchable: false },
-                { data: 'mark' },
-                { data: 'difficulty_badge', orderable: false, searchable: false },
-                { data: 'usage_count' },
-                { data: 'status_badge', orderable: false, searchable: false },
-                { data: 'action', orderable: false, searchable: false },
-            ]
+    {
+        data: null,
+        defaultContent: '<i class="icon-base ti tabler-chevron-right toggle-qsub text-primary"></i>',
+        orderable: false,
+        searchable: false,
+        className: 'text-center',
+        width: '20px'
+    },
+    { data: 'DT_RowIndex', orderable: false, searchable: false },
+
+    { data: 'module_no', name: 'module_no' },   // ✅ NEW COLUMN
+
+    { data: 'question_short', name: 'question' },
+    { data: 'mark' },
+    { data: 'action', orderable: false, searchable: false },
+]
         });
+
+        // ✅ Expandable row click
+        $('#questionBankTable tbody').on('click', 'tr', function (e) {
+
+            if ($(e.target).closest('button, a, form').length) return;
+
+            let tr = $(this);
+            let row = qBankTable.row(tr);
+
+            if (!row.data()) return;
+
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass('shown');
+                tr.find('.toggle-qsub').removeClass('ti-chevron-down').addClass('ti-chevron-right');
+                return;
+            }
+
+            // Collapse all others
+            qBankTable.rows().every(function () {
+                if (this.child.isShown()) {
+                    this.child.hide();
+                    $(this.node()).removeClass('shown');
+                    $(this.node()).find('.toggle-qsub')
+                        .removeClass('ti-chevron-down')
+                        .addClass('ti-chevron-right');
+                }
+            });
+
+            // Build expanded content
+            let d = row.data();
+            let expandHtml = `
+            <div class="qbank-expand-wrapper">
+
+                <div class="d-flex flex-wrap gap-3 mb-3">
+
+                    <div class="qbank-card">
+                        <div class="qbank-label">Type</div>
+                        <div class="qbank-value">${d.type_badge ?? '-'}</div>
+                    </div>
+
+                    <div class="qbank-card">
+                        <div class="qbank-label">Difficulty</div>
+                        <div class="qbank-value">${d.difficulty_badge ?? '-'}</div>
+                    </div>
+
+                    <div class="qbank-card">
+                        <div class="qbank-label">Mark</div>
+                        <div class="qbank-value fw-semibold">${d.mark ?? '-'}</div>
+                    </div>
+
+                    <div class="qbank-card">
+                        <div class="qbank-label">Course Outcome</div>
+                        <div class="qbank-value">${d.co ?? '-'}</div>
+                    </div>
+
+                    <div class="qbank-card">
+                        <div class="qbank-label">Bloom Level</div>
+                        <div class="qbank-value">${d.bloom ?? '-'}</div>
+                    </div>
+
+                    <div class="qbank-card">
+                        <div class="qbank-label">Status</div>
+                        <div class="qbank-value">${d.status_badge ?? '-'}</div>
+                    </div>
+
+                    <div class="qbank-card">
+                        <div class="qbank-label">Sub Module</div>
+                        <div class="qbank-value">${d.sub_module ?? '-'}</div>
+                    </div>
+
+                </div>
+
+                <div class="qbank-question-box">
+                    <div class="qbank-label">Full Question</div>
+                    <div class="qbank-value" style="line-height:1.7;">
+                        ${d.question_full ?? '-'}
+                    </div>
+                </div>
+
+            </div>
+            `;
+
+            row.child(expandHtml).show();
+            tr.addClass('shown');
+            tr.find('.toggle-qsub').removeClass('ti-chevron-right').addClass('ti-chevron-down');
+        });
+
     } else {
         qBankTable.ajax.reload();
     }
 }
-$('button[data-bs-target="#navs-QnBank"]').on('shown.bs.tab', function() {
+
+$('button[data-bs-target="#navs-QnBank"]').on('shown.bs.tab', function () {
     loadQBankTable();
+});
+
+$(document).ready(function () {
+    if ($('#navs-QnBank').hasClass('show') || $('#navs-QnBank').hasClass('active')) {
+        loadQBankTable();
+    }
 });
 
 // load if already active

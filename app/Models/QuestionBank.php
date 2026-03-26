@@ -69,6 +69,11 @@ class QuestionBank extends Model
         return $this->belongsTo(BloomLevel::class);
     }
 
+    public function diagrams()
+    {
+        return $this->hasMany(QuestionBankDiagram::class);
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Scopes (very useful later)
