@@ -14,12 +14,17 @@ return new class extends Migration
         Schema::create('degrees', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('qualification_id')->nullable();
+
             $table->foreign('qualification_id')
-                ->references('id')->on('qualifications')
-                ->onDelete('cascade');
-            $table->string('title'); 
-            $table->string('duration');  
-            $table->tinyInteger('status'); 
+                ->references('id')
+                ->on('qualifications')
+                ->nullOnDelete();
+            $table->string('title', 200);
+            $table->integer('duration');
+            $table->tinyInteger('status');
+            $table->tinyInteger('degree_type_flag')
+                ->nullable()
+                ->comment('0 - specialization, 1 - branches');
             $table->timestamps();
         });
     }

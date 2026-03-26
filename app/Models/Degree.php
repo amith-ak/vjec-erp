@@ -35,5 +35,9 @@ class Degree extends Model
     {
         return $this->hasMany(PhdSpecialization::class);
     }
+        public function programOutcomes()
+    {
+        return $this->hasMany(ProgramOutcome::class);
+    }
     
 }
