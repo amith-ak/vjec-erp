@@ -161,13 +161,18 @@
                                     </td>
                                     <td>
                                         <a href="{{ route('branches.edit', $branch->id) }}"
-                                            class="btn btn-sm btn-primary m-1">Edit</a>
+                                            class="btn btn-sm btn-warning m-1">Edit</a>
+                                        <button class="btn btn-sm btn-primary assign-pso-btn m-1"
+                                            data-branch-id="{{$branch->id}}"
+                                            data-branch-title="{{$branch->title}}">
+                                            Assign PEO/PSO
+                                        </button>
 
                                         <form action="{{ route('branches.destroy', $branch->id) }}" method="POST"
                                             style="display:inline;">
                                             @csrf
                                             @method('DELETE')
-                                            <button class="btn btn-sm btn-danger"
+                                            <button class="btn btn-sm btn-danger m-1"
                                                 onclick="return confirm('Do you really want to delete this branch?')">
                                                 Delete
                                             </button>

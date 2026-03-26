@@ -63,6 +63,7 @@ use App\Http\Controllers\Admin\CourseOutcomeController;
 use App\Http\Controllers\Admin\ModuleCOController;
 use App\Http\Controllers\Admin\QuestionBankController;
 use App\Http\Controllers\Admin\PhDSpecializationController;
+use App\Http\Controllers\Admin\ProgramOutcomeController;
 use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
 use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
 use App\Http\Controllers\Admin\Subjects\SubjectController;
@@ -153,7 +154,9 @@ Route::middleware(['web'])->group(function () {
             /****************************Degree creation**************************** */
             Route::resource('/degree', DegreeController::class);
             Route::post('/degree/toggle-status', [DegreeController::class, 'toggleStatus'])->name('degrees.toggleStatus');
-
+            Route::get('/degree-pos/{degree}', [ProgramOutcomeController::class, 'getPOs']);
+            Route::post('/degree-pos', [ProgramOutcomeController::class, 'store']);
+           Route::delete('/degree-pos/{id}', [ProgramOutcomeController::class, 'destroy']);
             /****************************PhD Specialization creation**************************** */
             Route::resource('/phDSpecialization', PhDSpecializationController::class);
             Route::post('phDSpecialization/toggle-status', [PhDSpecializationController::class, 'toggleStatus'])->name('phDSpecialization.toggle-status');
@@ -484,7 +487,7 @@ Route::middleware(['web'])->group(function () {
             Route::get('/get-course-outcomes', [ModuleCOController::class, 'getCourseOutcomes'])->name('module-cos.getCourseOutcomes');
 
             Route::get('/module-cos/{moduleId}', [ModuleCOController::class, 'getModuleCOs'])->name('module-cos.getModuleCOs');
-            
+
             Route::post('/module-cos', [ModuleCOController::class, 'storeOrUpdate'])->name('module-cos.store');
 
             Route::delete('/module-cos/{id}', [ModuleCOController::class, 'destroy'])->name('module-cos.destroy');
@@ -508,8 +511,6 @@ Route::middleware(['web'])->group(function () {
 
             Route::delete('question-banks/{id}', [QuestionBankController::class, 'destroy'])
                 ->name('question-banks.destroy');
-
-                
         });
     });
     Route::middleware(['auth', 'employee'])->group(function () {
