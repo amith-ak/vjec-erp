@@ -101,7 +101,7 @@ class BranchOutcomeController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Branch Outcomes saved successfully'
+            'message' => 'PEO / PSO saved successfully'
         ]);
     }
 
