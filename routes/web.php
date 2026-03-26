@@ -59,6 +59,7 @@ use App\Http\Controllers\Admin\DegreeSemesterController;
 use App\Http\Controllers\Admin\BatchBranchController;
 use App\Http\Controllers\Admin\BatchBranchSemesterController;
 use App\Http\Controllers\Admin\BloomLevelController;
+use App\Http\Controllers\Admin\BranchOutcomeController;
 use App\Http\Controllers\Admin\CourseOutcomeController;
 use App\Http\Controllers\Admin\ModuleCOController;
 use App\Http\Controllers\Admin\QuestionBankController;
@@ -191,6 +192,9 @@ Route::middleware(['web'])->group(function () {
             Route::resource('branches', BranchController::class);
             Route::resource('/allied-branches', AlliedBranchController::class);
             Route::post('/branches/toggle-status', [BranchController::class, 'toggleStatus'])->name('branches.toggleStatus');
+            Route::get('branch-outcomes/{branch}', [BranchOutcomeController::class, 'getOutcomes']);
+            Route::post('branch-outcomes', [BranchOutcomeController::class, 'store']);
+            Route::delete('branch-outcomes/{id}', [BranchOutcomeController::class, 'destroy']);
 
             /****************************Batch Branches **************************** */
 

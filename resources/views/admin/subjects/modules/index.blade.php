@@ -198,7 +198,7 @@ tr.shown .toggle-qsub {
                         </div>
                     </div>
                     <div class="offcanvas offcanvas-end" tabindex="-1" id="assignCOCanvas" aria-labelledby="assignCOCanvasLabel">
-                        <div class="offcanvas-header">
+                        <div class="offcanvas-header border-bottom pb-1">
                             <h5 class="offcanvas-title" id="assignCOCanvasLabel">Assign CO to Module</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
                         </div>

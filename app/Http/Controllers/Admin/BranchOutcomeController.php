@@ -11,95 +11,110 @@ use Illuminate\Validation\Rule;
 class BranchOutcomeController extends Controller
 {
     /**
-     * List all branch outcomes for a branch
+     * Get all outcomes for a branch
      */
-    public function index($branchId)
+    public function getOutcomes($branchId)
     {
-        $branch = Branch::findOrFail($branchId);
         $outcomes = BranchOutcome::where('branch_id', $branchId)->get();
 
         return response()->json([
-            'branch' => $branch,
-            'outcomes' => $outcomes,
+            'outcomes' => $outcomes
         ]);
     }
 
     /**
-     * Store or update branch outcomes
+     * Store or update multiple outcomes
      */
     public function store(Request $request)
     {
+        // Basic validation
         $request->validate([
             'branch_id' => 'required|exists:branches,id',
             'forms' => 'required|array',
-            'forms.*.code' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('branch_outcomes', 'code')
-                    ->where(function ($query) use ($request) {
-                        return $query->where('branch_id', $request->branch_id);
-                    }),
-            ],
+            'forms.*.code' => 'required|string|max:50',
             'forms.*.title' => 'required|string|max:255',
-            'forms.*.type' => 'required|in:PSO,PEO',
+            'forms.*.type' => ['required', Rule::in(['PSO', 'PEO'])],
         ], [
             'forms.*.code.required' => 'Code is required',
-            'forms.*.code.unique' => 'Code is already taken for this branch',
             'forms.*.title.required' => 'Title is required',
             'forms.*.type.required' => 'Type is required',
         ]);
 
-        $existingIds = [];
+        // Check duplicates inside request
+        $codes = array_column($request->forms, 'code');
+        if (count($codes) !== count(array_unique($codes))) {
+            return response()->json([
+                'errors' => [
+                    'code' => ['Code is already taken']
+                ]
+            ], 422);
+        }
 
+        // Check duplicates in DB
+        foreach ($request->forms as $form) {
+            $query = BranchOutcome::where('branch_id', $request->branch_id)
+                ->where('code', $form['code']);
+            if (!empty($form['id'])) {
+                $query->where('id', '!=', $form['id']);
+            }
+            if ($query->exists()) {
+                return response()->json([
+                    'errors' => [
+                        'code' => ['Code is already taken']
+                    ]
+                ], 422);
+            }
+        }
+
+        // Save data
+        $existingIds = [];
         foreach ($request->forms as $form) {
             if (!empty($form['id'])) {
-                // UPDATE
+                // Update
                 $outcome = BranchOutcome::find($form['id']);
                 if ($outcome) {
                     $outcome->update([
                         'code' => $form['code'],
                         'title' => $form['title'],
-                        'description' => $form['description'] ?? null,
                         'type' => $form['type'],
+                        'description' => $form['description'] ?? null,
                     ]);
                     $existingIds[] = $outcome->id;
                 }
             } else {
-                // CREATE
+                // Create
                 $outcome = BranchOutcome::create([
                     'branch_id' => $request->branch_id,
                     'code' => $form['code'],
                     'title' => $form['title'],
-                    'description' => $form['description'] ?? null,
                     'type' => $form['type'],
+                    'description' => $form['description'] ?? null,
                 ]);
                 $existingIds[] = $outcome->id;
             }
         }
 
-        // DELETE removed outcomes
+        // Delete removed outcomes
         BranchOutcome::where('branch_id', $request->branch_id)
             ->whereNotIn('id', $existingIds)
             ->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Branch outcomes saved successfully',
+            'message' => 'Branch Outcomes saved successfully'
         ]);
     }
 
     /**
-     * Delete a branch outcome
+     * Delete a single outcome
      */
     public function destroy($id)
     {
-        $outcome = BranchOutcome::findOrFail($id);
-        $outcome->delete();
+        BranchOutcome::findOrFail($id)->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Branch outcome deleted successfully',
+            'message' => 'Deleted successfully'
         ]);
     }
 }
