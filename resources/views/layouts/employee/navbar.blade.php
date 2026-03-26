@@ -486,7 +486,8 @@
                     @foreach(Illuminate\Support\Facades\Auth::user()->viewEmployee->viewRoles as $role)
                     <li>
                       <a class="dropdown-item" href="{{route('employee.viewRoles',$role->viewRole->id)}}">
-                        <i class="ti ti-settings me-2 ti-sm"></i>
+                        <i class="icon-base ti tabler-settings me-2 ti-sm"></i>
+                        {{-- <i class="ti ti-settings me-2 ti-sm"></i> --}}
                         <span class="align-middle">{{$role->viewRole->title}}</span>
                       </a>
                     </li>

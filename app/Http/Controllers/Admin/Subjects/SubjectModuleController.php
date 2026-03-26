@@ -65,7 +65,8 @@ class SubjectModuleController extends Controller
                 ->addColumn('action', function ($row) use ($subject) {
                     return '
                         <a href="' . route('subject-modules.edit', [$subject->id, $row->id]) . '"
-                            class="btn btn-sm btn-warning me-1">
+                            class="btn btn-sm btn-warning me-1"
+                            style="min-width: 69px; text-align:center;">
                             Edit
                         </a>
                         <button class="btn btn-sm btn-primary assign-co-btn" 
