@@ -48,4 +48,37 @@ class Student extends Model
     {
         return $this->belongsTo('App\Models\Batch', 'batch_id', 'id');
     }
+
+
+
+    public function viewFamily()
+{
+    return $this->hasMany(StudentFamilyDetail::class, 'student_id');
+}
+
+public function viewEducation()
+{
+    return $this->hasMany(StudentEducation::class, 'student_id');
+}
+
+public function viewAddress()
+{
+    return $this->hasMany(StudentAddress::class, 'student_id');
+}
+
+public function viewDocuments()
+{
+    return $this->hasMany(StudentDocument::class, 'student_id');
+}
+
+public function viewStudentDepartment()
+{
+    return $this->hasOne(DepartmentStudent::class, 'student_id');
+}
+
+public function viewSemester()
+{
+    return $this->hasOne(SemesterStudent::class, 'student_id');
+}
+
 }

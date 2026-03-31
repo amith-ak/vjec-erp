@@ -184,7 +184,17 @@ class StudentController extends Controller
      */
     public function show(string $id)
     {
-        //
+      $student = Student::with([
+        'viewFamily',
+        'viewEducation',
+        'viewAddress',
+        'viewDocuments',
+        'viewStudentDepartment',
+        'viewSemester'
+    ])->findOrFail($id);
+
+
+        return view('employee.student.view', compact('student'));
     }
 
     /**
