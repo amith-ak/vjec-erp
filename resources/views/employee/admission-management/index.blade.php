@@ -262,7 +262,7 @@
 </script>
 @endif
 <!-- Modal Markup -->
-<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+<div class="modal fade" style="display: none;" id="cancelModal" tabindex="-1" aria-hidden="true"  data-bs-backdrop="static">
   <div class="modal-dialog">
     <form id="cancelForm" method="POST" action="">
       @csrf
@@ -325,4 +325,5 @@
         modal.show();
     }
 </script>
+
 

@@ -22,7 +22,7 @@ use App\Models\SemesterStudent;
 use App\Models\StudentAddress;
 use App\Models\StudentDocument;
 use App\Models\Department;
-
+use App\Models\ApplicantParentDetail;
 
 
 
@@ -255,154 +255,184 @@ class AdmissionManagementController extends Controller
     }
 
 
-   public function storeAdmission(Request $request, $id)
-{
-    $request->validate([
-        'admission_category' => 'required|string',
-        'branch'             => 'required|string',
-        'admission_number'   => 'required|string|unique:admissions,admission_number',
-    ]);
-
-    $enquiry = AdmissionEnquiry::findOrFail($id);
-
-    DB::transaction(function () use ($request, $enquiry) {
-
-        // ================= ADMISSION =================
-        Admission::create([
-            'admission_enquiry_id' => $enquiry->id,
-            'admission_number'     => $request->admission_number,
-            'admission_category'   => $request->admission_category,
-            'branch'               => $request->branch,
-            'admitted_by'          => auth()->id(),
+    public function storeAdmission(Request $request, $id)
+    {
+        $request->validate([
+            'admission_category' => 'required|string',
+            'branch'             => 'required|string',
+            'admission_number'   => 'required|string|unique:admissions,admission_number',
         ]);
 
-        // Update status
-        $enquiry->admissionStatus = 'admitted';
-        $enquiry->save();
+        $enquiry = AdmissionEnquiry::findOrFail($id);
 
-        // Get batch
-        $batchId = Batch::where('batchName', $enquiry->academicYear)->value('id');
+        DB::transaction(function () use ($request, $enquiry) {
 
-        // Split name
-        $nameParts = explode(' ', trim($enquiry->name), 2);
-        $firstName = $nameParts[0] ?? '';
-        $lastName  = $nameParts[1] ?? '';
-
-        // Get education
-        $educations = ApplicantEducation::where('admission_enquiry_id', $enquiry->id)->get();
-
-        // ================= STUDENT  =================
-        $student = Student::create([
-            'applicant_id'               => $enquiry->applicantId,
-            'admission_no'               => $request->admission_number,
-            'university_registration_no' => optional($educations->first())->registrationNo,
-            'admission_date'             => now()->toDateString(),
-            'roll_number'                => '',
-            'first_name'                 => $firstName,
-            'last_name'                  => $lastName,
-            'gender'                     => $enquiry->gender,
-            'date_of_birth'              => $enquiry->dob,
-            'email'                      => $enquiry->email,
-            'phone'                      => $enquiry->mobile,
-            'image'                      => '',
-            'aadhar_no'                  => $enquiry->aadharNo,
-            'passport_no'                => '',
-            'religion'                   => $enquiry->religion,
-            'caste'                      => $enquiry->caste,
-            'caste_category'             => $enquiry->casteCategory,
-            'economic_backward'          => 0,
-            'annual_income'              => 0,
-            'admission_type'             => optional($educations->first())->admission_type,
-            'admission_category'         => $enquiry->admission_category_id,
-            'status'                     => 'active',
-        ]);
-
-        // ================= STUDENT EDUCATIONS =================
-        foreach ($educations as $edu) {
-            StudentEducation::create([
-                'student_id'     => $student->id,
-                'degree'         => $edu->qualification,
-                'institution'    => $edu->institution,
-                'board'          => $edu->university,
-                'registrationNo' => $edu->registrationNo,
-                'passYear'       => date('Y', strtotime($edu->passYear)),
-                'startDate'      => $edu->startDate ?? null,
-                'endDate'        => $edu->endDate ?? null,
-                'status'         => 'completed',
+            // ================= ADMISSION =================
+            Admission::create([
+                'admission_enquiry_id' => $enquiry->id,
+                'admission_number'     => $request->admission_number,
+                'admission_category'   => $request->admission_category,
+                'branch'               => $request->branch,
+                'admitted_by'          => auth()->id(),
             ]);
-        }
 
-        // ================= STUDENT FAMILY =================
-        StudentFamilyDetail::create([
-            'student_id' => $student->id,
-            'full_name'  => $enquiry->parentName ?? 'Parent',
-            'email'      => $enquiry->parentEmail ?? null,
-            'phone'      => $enquiry->parentMobile ?? null,
-            'occupation' => $enquiry->parentOccupation ?? null,
-            'relation'   => 'parent',
-        ]);
+            // Update status
+            $enquiry->admissionStatus = 'admitted';
+            $enquiry->save();
 
-        // ================= DEPARTMENT STUDENT =================
-        $departmentId = Department::where('branch_id', $request->branch)->value('id');
+            // Get batch
+            $batchId = Batch::where('batchName', $enquiry->academicYear)->value('id');
 
-        DepartmentStudent::create([
-            'student_id'                        => $student->id,
-            'department_id'                     => $departmentId,
-            'academic_batch_branch_semester_id' => $batchId,
-            'course_id'                         => $request->course_id ?? null,
-        ]);
+            // Split name
+            $nameParts = explode(' ', trim($enquiry->name), 2);
+            $firstName = $nameParts[0] ?? '';
+            $lastName  = $nameParts[1] ?? '';
 
-        // ================= SEMESTER STUDENT =================
-        SemesterStudent::create([
-            'student_id'       => $student->id,
-            'department_id'    => $departmentId,
-            'course_id'        => $request->course_id ?? null,
-            'semester_id'      => $request->semester_id ?? 1,
-            'academic_year_id' => $batchId,
-            'from_date'        => now()->toDateString(),
-            'to_date'          => null,
-            'status'           => 'active',
-        ]);
+            // Get education
+            $educations = ApplicantEducation::where('admission_enquiry_id', $enquiry->id)->get();
 
-        // ================= STUDENT ADDRESSES =================
-        StudentAddress::create([
-            'student_id'    => $student->id,
-            'type'          => 'permanent',
-            'address_line1' => $enquiry->address_line1 ?? '',
-            'address_line2' => $enquiry->address_line2 ?? '',
-            'city'          => $enquiry->city ?? '',
-            'district'      => $enquiry->district ?? '',
-            'state'         => $enquiry->state ?? '',
-            'pincode'       => $enquiry->pincode ?? '',
-        ]);
+            // ================= STUDENT  =================
+            $student = Student::create([
+                'applicant_id'               => $enquiry->applicantId,
+                'admission_no'               => $request->admission_number,
+                'university_registration_no' => optional($educations->first())->registrationNo,
+                'admission_date'             => now()->toDateString(),
+                'roll_number'                => '',
+                'first_name'                 => $firstName,
+                'last_name'                  => $lastName,
+                'gender'                     => $enquiry->gender,
+                'date_of_birth'              => $enquiry->dob,
+                'email'                      => $enquiry->email,
+                'phone'                      => $enquiry->mobile,
+                'image'                      => '',
+                'aadhar_no'                  => $enquiry->aadharNo,
+                'passport_no'                => '',
+                'religion'                   => $enquiry->religion,
+                'caste'                      => $enquiry->caste,
+                'caste_category'             => $enquiry->casteCategory,
+                'economic_backward'          => 0,
+                'annual_income'              => 0,
+                'admission_type'             => optional($educations->first())->admission_type,
+                'admission_category'         => $enquiry->admission_category_id,
+                'status'                     => 'active',
+            ]);
 
-        StudentAddress::create([
-            'student_id'    => $student->id,
-            'type'          => 'present',
-            'address_line1' => $enquiry->address_line1 ?? '',
-            'address_line2' => $enquiry->address_line2 ?? '',
-            'city'          => $enquiry->city ?? '',
-            'district'      => $enquiry->district ?? '',
-            'state'         => $enquiry->state ?? '',
-            'pincode'       => $enquiry->pincode ?? '',
-        ]);
+            // ================= STUDENT EDUCATIONS =================
+            foreach ($educations as $edu) {
+                StudentEducation::create([
+                    'student_id'     => $student->id,
+                    'degree'         => $edu->qualification,
+                    'institution'    => $edu->institution,
+                    'board'          => $edu->university,
+                    'registrationNo' => $edu->registrationNo,
+                    'passYear'       => date('Y', strtotime($edu->passYear)),
+                    'startDate'      => $edu->startDate ?? null,
+                    'endDate'        => $edu->endDate ?? null,
+                    'status'         => 'completed',
+                ]);
+            }
 
-        // ================= STUDENT DOCUMENTS =================
-        $certificates = ApplicantCertificate::where('admission_enquiry_id', $enquiry->id)->get();
+            // ================= STUDENT FAMILY =================
+            // Fetch applicant parent details using admission_enquiry_id
+            $parentDetails = ApplicantParentDetail::where('admission_enquiry_id', $enquiry->id)->first();
 
-        foreach ($certificates as $cert) {
-            StudentDocument::create([
+            // Save Father details
+            if (!empty($parentDetails?->fatherName)) {
+                StudentFamilyDetail::create([
+                    'student_id' => $student->id,
+                    'full_name'  => $parentDetails->fatherName,
+                    'email'      => $parentDetails->fatherEmail ?? null,
+                    'phone'      => $parentDetails->fatherMobile ?? null,
+                    'occupation' => $parentDetails->fatherOccup ?? null,
+                    'relation'   => 'father',
+                ]);
+            }
+
+            // Save Mother details
+            if (!empty($parentDetails?->motherName)) {
+                StudentFamilyDetail::create([
+                    'student_id' => $student->id,
+                    'full_name'  => $parentDetails->motherName,
+                    'email'      => $parentDetails->motherEmail ?? null,
+                    'phone'      => $parentDetails->motherMobile ?? null,
+                    'occupation' => $parentDetails->motherOccup ?? null,
+                    'relation'   => 'mother',
+                ]);
+            }
+
+            // Save Guardian details (if different)
+            if (!empty($parentDetails?->guardName)) {
+                StudentFamilyDetail::create([
+                    'student_id' => $student->id,
+                    'full_name'  => $parentDetails->guardName,
+                    'email'      => null,
+                    'phone'      => $parentDetails->guardMobile ?? null,
+                    'occupation' => null,
+                    'relation'   => 'guardian',
+                ]);
+            }
+
+            // ================= DEPARTMENT STUDENT =================
+            $departmentId = Department::where('branch_id', $request->branch)->value('id');
+
+            DepartmentStudent::create([
+                'student_id'                        => $student->id,
+                'department_id'                     => $departmentId,
+                'academic_batch_branch_semester_id' => $batchId,
+                'course_id'                         => $request->course_id ?? null,
+            ]);
+
+            // ================= SEMESTER STUDENT =================
+            SemesterStudent::create([
+                'student_id'       => $student->id,
+                'department_id'    => $departmentId,
+                'course_id'        => $request->course_id ?? null,
+                'semester_id'      => $request->semester_id ?? 1,
+                'academic_year_id' => $batchId,
+                'from_date'        => now()->toDateString(),
+                'to_date'          => null,
+                'status'           => 'active',
+            ]);
+
+            // ================= STUDENT ADDRESSES =================
+            StudentAddress::create([
                 'student_id'    => $student->id,
-                'document_type' => $cert->title,
-                'file_path'     => $cert->certificate,
+                'type'          => 'permanent',
+                'address_line1' => $enquiry->address_line1 ?? '',
+                'address_line2' => $enquiry->address_line2 ?? '',
+                'city'          => $enquiry->city ?? '',
+                'district'      => $enquiry->district ?? '',
+                'state'         => $enquiry->state ?? '',
+                'pincode'       => $enquiry->pincode ?? '',
             ]);
-        }
-    });
 
-    return redirect()
-        ->route('admission-management.admit', $id)
-        ->with('success', 'Student successfully admitted.');
-}
+            StudentAddress::create([
+                'student_id'    => $student->id,
+                'type'          => 'present',
+                'address_line1' => $enquiry->address_line1 ?? '',
+                'address_line2' => $enquiry->address_line2 ?? '',
+                'city'          => $enquiry->city ?? '',
+                'district'      => $enquiry->district ?? '',
+                'state'         => $enquiry->state ?? '',
+                'pincode'       => $enquiry->pincode ?? '',
+            ]);
+
+            // ================= STUDENT DOCUMENTS =================
+            $certificates = ApplicantCertificate::where('admission_enquiry_id', $enquiry->id)->get();
+
+            foreach ($certificates as $cert) {
+                StudentDocument::create([
+                    'student_id'    => $student->id,
+                    'document_type' => $cert->title,
+                    'file_path'     => $cert->certificate,
+                ]);
+            }
+        });
+
+        return redirect()
+            ->route('admission-management.admit', $id)
+            ->with('success', 'Student successfully admitted.');
+    }
 
 
     public function showChangeQuotaForm($id)

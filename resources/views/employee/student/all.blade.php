@@ -45,7 +45,7 @@ $(document).ready(function () {
 
         columns: [
             { data: 'DT_RowIndex', orderable: false, searchable: false },
-            { data: 'register_no', name: 'unRegistration_No' },
+            { data: 'register_no', name: 'register_no' },
             { data: 'name', name: 'name' },
             { data: 'photo', orderable: false, searchable: false },
             { data: 'gender', name: 'gender' },
@@ -53,7 +53,7 @@ $(document).ready(function () {
             { data: 'phone', name: 'phone' },
             { data: 'date_of_birth', name: 'date_of_birth' },
             { data: 'admission_no', name: 'admission_no' },
-            { data: 'address', name: 'address_res' },
+            { data: 'address', name: 'address' },
             { data: 'status', orderable: false, searchable: false },
             { data: 'action', orderable: false, searchable: false }
         ]
