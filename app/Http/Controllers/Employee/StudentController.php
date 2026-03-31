@@ -23,6 +23,8 @@ class StudentController extends Controller
      */
     public function index(Request $request)
     {
+
+
         $employee = Employee::where('user_id', Auth::id())->first();
 
         $tutorship = Tutor::where('employee_id', $employee->id)
@@ -31,30 +33,41 @@ class StudentController extends Controller
 
         if ($request->ajax()) {
 
-            $students = Student::with([
-                'viewDepartment:id,name',
-                'viewBranch:id,name',
-                'viewBatch:id,batchName'
-            ])
+            $students = Student::query()
+                ->leftJoin('department_students as ds', 'ds.student_id', '=', 'students.id')
+                ->leftJoin('semester_students as ss', 'ss.student_id', '=', 'students.id')
+                ->leftJoin('student_addresses as sa', function ($join) {
+                    $join->on('sa.student_id', '=', 'students.id')
+                        ->where('sa.type', 'permanent');
+                })
                 ->select(
-                    'id',
-                    'batchId',
-                    'unRegistration_No',
-                    'prefix',
-                    'name',
-                    'photo',
-                    'gender',
-                    'email',
-                    'phone',
-                    'dob',
-                    'address_res',
-                    'admissionNo',
-                    'status'
+                    'students.id',
+                    'students.university_registration_no',
+                    'students.first_name',
+                    'students.last_name',
+                    'students.admission_no',
+                    'students.gender',
+                    'students.email',
+                    'students.phone',
+                    'students.date_of_birth',
+                    'students.image',
+                    'students.status',
+                    'sa.address_line1',
+                    'sa.city',
+                    'sa.state'
                 );
 
+            // ================= FILTER BY TUTOR =================
+            if ($tutorship) {
 
-            if ($tutorship && $tutorship->batchId) {
-                $students->where('batchId', $tutorship->batchId);
+                if ($tutorship->department_id) {
+                    $students->where('ds.department_id', $tutorship->department_id);
+                }
+
+                if ($tutorship->batchId) {
+                 //   $students->where('ss.academic_year_id', $tutorship->batchId);
+                }
+               // print_r($tutorship);die;
             } else {
                 $students->whereRaw('1=0'); // no tutor → no students
             }
@@ -62,15 +75,21 @@ class StudentController extends Controller
             return DataTables::of($students)
                 ->addIndexColumn()
 
-                ->addColumn('register_no', fn($s) => $s->unRegistration_No ?? '-')
+                ->addColumn('register_no', fn($s) => $s->university_registration_no ?? '-')
 
-                ->addColumn('name', fn($s) => $s->prefix . ' ' . $s->name)
-
-                ->addColumn('photo', function ($s) {
-                    return '<img src="' . asset($s->photo ?: 'assets/img/avatar.jpg') . '" width="40" height="40">';
+                ->addColumn('name', function ($s) {
+                    return $s->first_name . ' ' . $s->last_name;
                 })
 
-                ->addColumn('address', fn($s) => $s->address_res ?? '-')
+                ->addColumn('photo', function ($s) {
+                    return '<img src="' . asset($s->image ?: 'assets/img/avatar.jpg') . '" width="40" height="40">';
+                })
+
+                ->addColumn('address', function ($s) {
+                    return $s->address_line1
+                        ? $s->address_line1 . ', ' . $s->city . ', ' . $s->state
+                        : '-';
+                })
 
                 ->addColumn('status', function ($s) {
                     return $s->status == 'active'
@@ -86,9 +105,9 @@ class StudentController extends Controller
                 ->make(true);
         }
 
-       
         return view('employee.student.all');
     }
+
 
 
     /**

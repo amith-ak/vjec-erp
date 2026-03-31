@@ -51,8 +51,8 @@ $(document).ready(function () {
             { data: 'gender', name: 'gender' },
             { data: 'email', name: 'email' },
             { data: 'phone', name: 'phone' },
-            { data: 'dob', name: 'dob' },
-            { data: 'admissionNo', name: 'admissionNo' },
+            { data: 'date_of_birth', name: 'date_of_birth' },
+            { data: 'admission_no', name: 'admission_no' },
             { data: 'address', name: 'address_res' },
             { data: 'status', orderable: false, searchable: false },
             { data: 'action', orderable: false, searchable: false }
