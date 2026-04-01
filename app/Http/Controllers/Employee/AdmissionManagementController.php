@@ -23,7 +23,10 @@ use App\Models\StudentAddress;
 use App\Models\StudentDocument;
 use App\Models\Department;
 use App\Models\ApplicantParentDetail;
-
+use App\Models\BatchBranchSemester;
+use App\Models\AcademicBatch;
+use App\Models\BatchBranch;
+use Exception;
 
 
 class AdmissionManagementController extends Controller
@@ -267,6 +270,7 @@ class AdmissionManagementController extends Controller
 
         DB::transaction(function () use ($request, $enquiry) {
 
+         
             // ================= ADMISSION =================
             Admission::create([
                 'admission_enquiry_id' => $enquiry->id,
@@ -372,13 +376,48 @@ class AdmissionManagementController extends Controller
                 ]);
             }
 
+            $academicBatch = AcademicBatch::whereYear('startDate', $enquiry['academicYear'])->first();
+
+            if (!$academicBatch) {
+                throw new Exception('Academic Batch not found');
+            }
+
+            $batchBranch = BatchBranch::where('academic_batch_id', $academicBatch->id)
+                ->where('branch_id', $enquiry['branchId'])
+                ->where('startYear', $enquiry['academicYear'])
+                ->first();
+
+            if (!$batchBranch) {
+                throw new Exception('Batch Branch not found');
+            }
+
+            $semester = BatchBranchSemester::where('batch_branch_id', $batchBranch->id)
+                ->where('status', 1)
+                ->first();
+
+            
+            if (!$semester) {
+                throw new Exception('Semester not found');
+            }
+
+
+
+            // $semester = BatchBranchSemester::whereHas('batchBranch', function ($q) use ($enquiry) {
+            //     $q->where('branch_id', $enquiry['branchId'])
+            //         ->where('startYear', $enquiry['academicYear'])
+            //         ->whereHas('academicBatch', function ($q2) use ($enquiry) {
+            //             $q2->whereYear('startDate', $enquiry['academicYear']);
+            //         });
+            // })->where('status', 1)->first();
+            //echo "semester";     echo    $semester;die;
+
             // ================= DEPARTMENT STUDENT =================
             $departmentId = Department::where('branch_id', $request->branch)->value('id');
 
             DepartmentStudent::create([
                 'student_id'                        => $student->id,
                 'department_id'                     => $departmentId,
-                'academic_batch_branch_semester_id' => $batchId,
+                'academic_batch_branch_semester_id' =>  $semester->id,
                 'course_id'                         => $request->course_id ?? null,
             ]);
 
@@ -390,7 +429,9 @@ class AdmissionManagementController extends Controller
                 'semester_id'      => $request->semester_id ?? 1,
                 'academic_year_id' => $batchId,
                 'from_date'        => now()->toDateString(),
-                'to_date'          => null,
+                'to_date'
+
+                => null,
                 'status'           => 'active',
             ]);
 
@@ -406,18 +447,33 @@ class AdmissionManagementController extends Controller
                 'pincode'       => $enquiry->pincode ?? '',
             ]);
 
-            StudentAddress::create([
-                'student_id'    => $student->id,
-                'type'          => 'present',
-                'address_line1' => $enquiry->address_line1 ?? '',
-                'address_line2' => $enquiry->address_line2 ?? '',
-                'city'          => $enquiry->city ?? '',
-                'district'      => $enquiry->district ?? '',
-                'state'         => $enquiry->state ?? '',
-                'pincode'       => $enquiry->pincode ?? '',
-            ]);
 
-            // ================= STUDENT DOCUMENTS =================
+          
+
+
+
+             // Save certificate updates
+            if ($request->has('certificate_original')) {
+                foreach ($request->certificate_original as $certTitle=> $value) {
+                    $existing = ApplicantCertificate::firstOrNew([
+                        'admission_enquiry_id' => $enquiry->id,
+                        'title' => $certTitle
+                    ]);
+
+                    $existing->is_original = $value ? 1 : 0;
+                    $existing->is_copy = isset($request->certificate_copy[$certTitle]) ? 1 : 0;
+
+                    if ($request->hasFile("certificate_file.$certTitle")) {
+                        $file = $request->file("certificate_file.$certTitle");
+                        $path = $file->store('certificates', 'public');
+                        $existing->certificate = $path;
+                    }
+
+                    $existing->save();
+                }
+            }
+
+              // ================= STUDENT DOCUMENTS =================
             $certificates = ApplicantCertificate::where('admission_enquiry_id', $enquiry->id)->get();
 
             foreach ($certificates as $cert) {
@@ -427,6 +483,9 @@ class AdmissionManagementController extends Controller
                     'file_path'     => $cert->certificate,
                 ]);
             }
+
+
+
         });
 
         return redirect()
