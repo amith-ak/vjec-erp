@@ -37,7 +37,7 @@ class CourseOutcomeController extends Controller
 
                 ->addColumn('action', function ($row) {
                     return '
-                        <button class="btn btn-sm btn-warning btn-edit"
+                        <button class="btn btn-sm btn-warning btn-edit m-1"
                             data-id="' . $row->id . '"
                             data-co="' . $row->co_number . '"
                             data-title="' . $row->title . '"
@@ -45,7 +45,7 @@ class CourseOutcomeController extends Controller
                             Edit
                         </button>
 
-                        <button class="btn btn-sm btn-danger btn-delete"
+                        <button class="btn btn-sm btn-danger btn-delete m-1"
                             data-id="' . $row->id . '">
                             Delete
                         </button>
@@ -58,6 +58,7 @@ class CourseOutcomeController extends Controller
 
         abort(404);
     }
+    
     public function getBloomLevels()
     {
         return BloomLevel::select('id', 'code')->get();

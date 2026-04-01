@@ -33,7 +33,7 @@ class BranchOutcomeController extends Controller
             'forms' => 'required|array',
             'forms.*.code' => 'required|string|max:50',
             'forms.*.title' => 'required|string|max:255',
-            'forms.*.type' => ['required', Rule::in(['PSO', 'PEO'])],
+            'forms.*.type' => ['nullable', Rule::in(['PSO', 'PEO'])],
         ], [
             'forms.*.code.required' => 'Code is required',
             'forms.*.title.required' => 'Title is required',
@@ -76,7 +76,7 @@ class BranchOutcomeController extends Controller
                     $outcome->update([
                         'code' => $form['code'],
                         'title' => $form['title'],
-                        'type' => $form['type'],
+                        'type' => 'PSO',
                         'description' => $form['description'] ?? null,
                     ]);
                     $existingIds[] = $outcome->id;
@@ -87,7 +87,7 @@ class BranchOutcomeController extends Controller
                     'branch_id' => $request->branch_id,
                     'code' => $form['code'],
                     'title' => $form['title'],
-                    'type' => $form['type'],
+                    'type' => 'PSO',
                     'description' => $form['description'] ?? null,
                 ]);
                 $existingIds[] = $outcome->id;
@@ -101,7 +101,7 @@ class BranchOutcomeController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'PEO / PSO saved successfully'
+            'message' => 'Program Specific Outcomes saved successfully'
         ]);
     }
 

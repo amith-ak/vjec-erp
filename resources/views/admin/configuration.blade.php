@@ -78,6 +78,7 @@
         flex-wrap: wrap;
         gap: 1rem;
     }
+
     /* SECTION */
     .config-section {
         margin-bottom: 2rem;
@@ -120,23 +121,28 @@
         transition: all 0.25s ease;
     } */
     .icon-card {
-            width: 155px;
-            height: 155px;          /* fixed height */
-            border-radius: 8px;
-            transition: transform 0.4s ease, box-shadow 0.4s ease;  /* slower hover animation */
-            cursor: pointer;        /* indicates it's clickable */
-            background: var(--bs-card-bg);
-            border: 1px solid var(--bs-border-color);
-        }
+        width: 155px;
+        height: 155px;
+        /* fixed height */
+        border-radius: 8px;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        /* slower hover animation */
+        cursor: pointer;
+        /* indicates it's clickable */
+        background: var(--bs-card-bg);
+        border: 1px solid var(--bs-border-color);
+    }
+
     /* HOVER (Vuexy-style subtle lift) */
     /* .icon-card:hover {
         transform: translateY(-4px);
         box-shadow: var(--bs-box-shadow);
     } */
     .icon-card:hover {
-            transform: scale(1.05);
-            box-shadow: 0 8px 18px rgba(0,0,0,0.12);
-        }
+        transform: scale(1.05);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+    }
+
     /* CLICK */
     .icon-card:active {
         transform: scale(0.97);
@@ -166,26 +172,23 @@
         /* color: var(--bs-body-color); */
     }
 
-        .icon-card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
+    .icon-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
 
-            background: radial-gradient(
-                circle at var(--x, 50%) var(--y, 40%),
+        background: radial-gradient(circle at var(--x, 50%) var(--y, 40%),
                 rgba(var(--bs-primary-rgb), 0.10),
-                transparent 60%
-            );
+                transparent 60%);
 
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
 
-        .icon-card:hover::before {
-            opacity: 1;
-        }
-    
+    .icon-card:hover::before {
+        opacity: 1;
+    }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -208,27 +211,27 @@
 
 
 
-{{-- Organised cards  --}}
-<div class="mb-4 position-relative">
-    <input type="text" id="configSearch" class="form-control pe-5" placeholder="Search">
+    {{-- Organised cards  --}}
+    <div class="mb-4 position-relative">
+        <input type="text" id="configSearch" class="form-control pe-5" placeholder="Search">
 
-    <span class="position-absolute" 
-          style="right: 12px; top: 50%; transform: translateY(-50%); opacity: 0.6; cursor:pointer;">
-        
-        <!-- Tabler Search Icon -->
-        <svg xmlns="http://www.w3.org/2000/svg" 
-             width="18" height="18" viewBox="0 0 24 24" 
-             fill="none" stroke="currentColor" stroke-width="2" 
-             stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
+        <span class="position-absolute"
+            style="right: 12px; top: 50%; transform: translateY(-50%); opacity: 0.6; cursor:pointer;">
 
-    </span>
-</div>
-<div id="noResults" class="text-center text-muted mt-4" style="display:none;">
-    No settings found
-</div>
+            <!-- Tabler Search Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg"
+                width="18" height="18" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+
+        </span>
+    </div>
+    <div id="noResults" class="text-center text-muted mt-4" style="display:none;">
+        No settings found
+    </div>
     <div class="config-section">
         <div class="section-title">HR & Employee Setup</div>
 
@@ -303,6 +306,15 @@
             <div class="icon-grid">
 
                 <div class="card icon-card">
+                    <a href="{{ url('admin/correlations') }}">
+                        <div class="card-body">
+                            <img src="{{asset('images/correlation-circle.png')}}" style="height:60px;width:60px;"><br>
+                            <p class="icon-name"> Correlation Values</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="card icon-card">
                     <a href="{{ url('admin/subject-types') }}">
                         <div class="card-body">
                             <img src="{{asset('images/subject.png')}}" style="height:60px;width:60px;"><br>
@@ -344,7 +356,7 @@
         </div>
     </div>
 
-{{-- /Organised cards  --}}
+    {{-- /Organised cards  --}}
 
 
     <!-- Icon container -->
@@ -375,7 +387,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/branches')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/branches.avif')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/branch.png')}}" style="height:52px;width:52px;"><br>
 
                     <!-- <i class="fa-solid fa-graduation-cap" style="color: #0e2e4b;"></i>
                        -->
@@ -386,7 +398,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/scheme')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/schemes.png')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Schemes</p>
                 </div>
             </a>
@@ -394,7 +406,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/batches')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/documents.png')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/batch.png')}}" style="height:52px;width:52px;"><br>
 
 
                     <p class="icon-name text-capitalize text-truncate mb-0">Academic Batches</p>
@@ -425,7 +437,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/department')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/department.avif')}}" style="height:52px;width:52px;"><br>
+                    <img src="{{asset('images/department.png')}}" style="height:52px;width:52px;"><br>
 
                     <!-- <i class="fa fa-university" aria-hidden="true" style="color: #0e2e4b;"></i> -->
 
@@ -549,7 +561,7 @@
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-book-open" style="color: #0e2e4b;"></i>
                            -->
-                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/qualification.png')}}" style="height:60px;width:60px;"><br>
 
                     <p class="icon-name text-capitalize text-truncate mb-0">Qualifications</p>
                 </div>
@@ -561,7 +573,7 @@
                 <div class="card-body">
                     <!-- <i class="fa-solid fa-book-open" style="color: #0e2e4b;"></i>
                            -->
-                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/degree.png')}}" style="height:60px;width:60px;"><br>
 
                     <p class="icon-name text-capitalize text-truncate mb-0">Degrees</p>
                 </div>
@@ -631,7 +643,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/semesters')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/semester.png')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Semesters</p>
                 </div>
             </a>
@@ -639,12 +651,12 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/degree-semesters')}}">
                 <div class="card-body">
-                    <img src="{{asset('images/graduationCap.jpg')}}" style="height:60px;width:60px;"><br>
+                    <img src="{{asset('images/degree-sem.png')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Degree Semester <br> Mapping</p>
                 </div>
             </a>
         </div>
-        
+
         <!-- <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{url('admin/phDSpecialization')}}">
                 <div class="card-body">
@@ -672,7 +684,7 @@
         <div class="card icon-card cursor-pointer text-center mb-4 mx-2">
             <a href="{{ url('admin/subject-types') }}">
                 <div class="card-body">
-                 {{-- <i class="fa-solid fa-calendar-days" style="color: #009688; font-size: 60px;"></i><br> --}}
+                    {{-- <i class="fa-solid fa-calendar-days" style="color: #009688; font-size: 60px;"></i><br> --}}
                     <img src="{{asset('images/subject.png')}}" style="height:60px;width:60px;"><br>
                     <p class="icon-name text-capitalize text-truncate mb-0">Subject types</p>
                 </div>
@@ -725,19 +737,19 @@
 @section('custom-scripts')
 
 <script>
-$('#configSearch').on('keyup', function() {
-    let value = $(this).val().toLowerCase();
-    let visible = 0;
+    $('#configSearch').on('keyup', function() {
+        let value = $(this).val().toLowerCase();
+        let visible = 0;
 
-    $('.icon-card').each(function() {
-        let text = $(this).text().toLowerCase();
-        let match = text.includes(value);
-        $(this).toggle(match);
-        if (match) visible++;
+        $('.icon-card').each(function() {
+            let text = $(this).text().toLowerCase();
+            let match = text.includes(value);
+            $(this).toggle(match);
+            if (match) visible++;
+        });
+
+        $('#noResults').toggle(visible === 0);
     });
-
-    $('#noResults').toggle(visible === 0);
-});
 </script>
 
 @endsection

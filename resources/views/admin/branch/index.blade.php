@@ -115,7 +115,7 @@
     </div>
     <div class="offcanvas offcanvas-end" tabindex="-1" id="assignOutcomeCanvas" style="width: 450px;">
         <div class="offcanvas-header border-bottom pb-0">
-            <h5 id="branchTitle">Assign PEO / PSO</h5>
+            <h5 id="branchTitle">Assign Program Specific Outcome</h5>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
         </div>
         <div class="offcanvas-body">
@@ -182,7 +182,7 @@
                                         <button class="btn btn-sm btn-primary assign-outcome-btn m-1"
                                             data-branch-id="{{$branch->id}}"
                                             data-branch-code="{{$branch->code}}">
-                                            Assign PEO/PSO
+                                            Assign PSO
                                         </button>
 
                                         <form action="{{ route('branches.destroy', $branch->id) }}" method="POST"
@@ -305,8 +305,8 @@
     });
 
     /*===============================
-ADD BRANCH OUTCOME (PSO/PEO)
-===============================*/
+    ADD BRANCH OUTCOME (PSO/PEO)
+    ===============================*/
     let count = 0;
 
     /* ===============================
@@ -319,22 +319,13 @@ ADD BRANCH OUTCOME (PSO/PEO)
         <button type="button" class="btn btn-sm btn-danger remove-form"
             style="position:absolute; top:10px; right:10px;">✕</button>
 
-        <h5>PEO / PSO <span class="count">${count + 1}</span></h5>
+        <h5>Program Specific Outcome <span class="count">${count + 1}</span></h5>
 
         <div class="row">
-            <div class="col-sm-6 mb-3">
+            <div class="col-sm-12 mb-3">
                 <label>Code</label>
                 <input type="text" name="forms[${count}][code]" 
-                    class="form-control" placeholder="PSO1/PEO1" value="${data.code ?? ''}" required>
-            </div>
-
-            <div class="col-sm-6 mb-3">
-                <label>Type</label>
-                <select name="forms[${count}][type]" class="form-select" required>
-                    <option value=""  ${!data.type ? 'selected' : ''}>-- Select Type --</option>
-                    <option value="PSO" ${data.type === 'PSO' ? 'selected' : ''}>PSO</option>
-                    <option value="PEO" ${data.type === 'PEO' ? 'selected' : ''}>PEO</option>
-                </select>
+                    class="form-control" placeholder="PSO1" value="${data.code ?? ''}" required>
             </div>
 
             <div class="col-sm-12 mb-3">
@@ -428,7 +419,7 @@ ADD BRANCH OUTCOME (PSO/PEO)
         let branchCode = $(this).data('branch-code');
 
         $('#branch_id').val(branchId);
-        $('#branchTitle').text('Assign PEO / PSO - ' + branchCode);
+        $('#branchTitle').text('Assign Program Specific Outcome - ' + branchCode);
         $('#outcome-forms-container').html('');
         count = 0;
 

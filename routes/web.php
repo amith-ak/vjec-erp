@@ -60,6 +60,7 @@ use App\Http\Controllers\Admin\BatchBranchController;
 use App\Http\Controllers\Admin\BatchBranchSemesterController;
 use App\Http\Controllers\Admin\BloomLevelController;
 use App\Http\Controllers\Admin\BranchOutcomeController;
+use App\Http\Controllers\Admin\CorrelationController;
 use App\Http\Controllers\Admin\CourseOutcomeController;
 use App\Http\Controllers\Admin\ModuleCOController;
 use App\Http\Controllers\Admin\QuestionBankController;
@@ -71,6 +72,7 @@ use App\Http\Controllers\Admin\Subjects\SubjectController;
 use App\Http\Controllers\Admin\Subjects\SubjectModuleController;
 use App\Http\Controllers\Admin\Subjects\BranchSemesterSubjectController;
 use App\Http\Controllers\Admin\Subjects\SubjectStaffAllocationController;
+use App\Http\Controllers\Admin\COPOController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -515,6 +517,18 @@ Route::middleware(['web'])->group(function () {
 
             Route::delete('question-banks/{id}', [QuestionBankController::class, 'destroy'])
                 ->name('question-banks.destroy');
+
+            /***************************** Correlation values **************************** */
+            
+            Route::resource('/correlations',CorrelationController::class);
+
+            /***************************** Correlation values **************************** */
+            Route::get('/subjects/{subject}', [COPOController::class, 'index']);
+            Route::post('/co-po-mapping/store', [COPOController::class, 'store'])->name('copo.store');
+            Route::get('/co-po-mapping/data/{subject}', [COPOController::class, 'getData'])->name('copo.data');
+            Route::get('/co-po-mapping/justification/{subject}', [COPOController::class, 'justification']);
+            Route::get('/copo/get-outcome', [COPOController::class, 'getOutcome']);
+                
         });
     });
     Route::middleware(['auth', 'employee'])->group(function () {
