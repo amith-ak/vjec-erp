@@ -14,7 +14,7 @@
                 </li>
 
                 <li class="breadcrumb-item">
-                    <a href="{{ route('branch-semester-subjects.index') }}">Subject Allocation</a>
+                    <a href="{{ route('branch-semester-subjects.index') }}">Subject & Staff Allocation</a>
                 </li>
 
                 <li class="breadcrumb-item active" aria-current="page">

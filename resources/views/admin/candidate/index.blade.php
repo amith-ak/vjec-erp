@@ -13,7 +13,7 @@
     <!-- Candidates List Table -->
     <div class="card">
         <div class="card-datatable table-responsive">
-            <table id="candidateTable" class="table table-striped table-bordered">
+            <table id="candidateTable" class="table table-bordered">
                 <thead>
                     <tr>
                         <th>#</th>
