@@ -40,6 +40,11 @@ class StudentController extends Controller
                     $join->on('sa.student_id', '=', 'students.id')
                         ->where('sa.type', 'permanent');
                 })
+                ->leftJoin('student_documents as sd', function ($join) {
+                    $join->on('sd.student_id', '=', 'students.id')
+                        ->where('sd.document_type', 'photo'); // OR 'profile_photo'
+                })
+
                 ->select(
                     'students.id',
                     'students.university_registration_no',
@@ -54,7 +59,9 @@ class StudentController extends Controller
                     'students.status',
                     'sa.address_line1',
                     'sa.city',
-                    'sa.state'
+                    'sa.state',
+                    'sd.file_path as photo_path',
+
                 );
 
             // ================= FILTER BY TUTOR =================
@@ -65,9 +72,9 @@ class StudentController extends Controller
                 }
 
                 if ($tutorship->batchId) {
-                 //   $students->where('ss.academic_year_id', $tutorship->batchId);
+                    //   $students->where('ss.academic_year_id', $tutorship->batchId);
                 }
-               // print_r($tutorship);die;
+                // print_r($tutorship);die;
             } else {
                 $students->whereRaw('1=0'); // no tutor → no students
             }
@@ -82,7 +89,16 @@ class StudentController extends Controller
                 })
 
                 ->addColumn('photo', function ($s) {
-                    return '<img src="' . asset($s->image ?: 'assets/img/avatar.jpg') . '" width="40" height="40">';
+
+                    if (!empty($s->photo_path)) {
+                        $url = asset('storage/' . $s->photo_path);
+                    } elseif (!empty($s->image)) {
+                        $url = asset('storage/' . $s->image); // fallback
+                    } else {
+                        $url = asset('assets/img/avatar.jpg');
+                    }
+
+                    return '<img src="' . $url . '" width="40" height="40" class="rounded-circle">';
                 })
 
                 ->addColumn('address', function ($s) {
@@ -184,14 +200,14 @@ class StudentController extends Controller
      */
     public function show(string $id)
     {
-      $student = Student::with([
-        'viewFamily',
-        'viewEducation',
-        'viewAddress',
-        'viewDocuments',
-        'viewStudentDepartment',
-        'viewSemester'
-    ])->findOrFail($id);
+        $student = Student::with([
+            'viewFamily',
+            'viewEducation',
+            'viewAddress',
+            'viewDocuments',
+            'viewStudentDepartment',
+            'viewSemester'
+        ])->findOrFail($id);
 
 
         return view('employee.student.view', compact('student'));
