@@ -214,7 +214,9 @@
                                 <th>CO Number</th>
                                 <th>Title</th>
                                 <th>Status</th>
+                                 <th>Bloom level</th>
                                 <th>Action</th>
+                             
                             </tr>
                         </thead>
                     </table>
@@ -223,38 +225,38 @@
             </div>
         </div>
         <div class="tab-pane fade" id="navs-QnBank" role="tabpanel">
-    <div class="card">
-        <div class="card-body">
+            <div class="card">
+                <div class="card-body">
 
-            <div class="row mb-3">
-                <div class="col-md-12">
-                    <a href="{{ route('question-banks.create', $subject->id) }}"
-                        class="btn btn-primary float-end">
-                        <i class="icon-base ti tabler-plus me-1"></i> Add Question
-                    </a>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <a href="{{ route('question-banks.create', $subject->id) }}"
+                                class="btn btn-primary float-end">
+                                <i class="icon-base ti tabler-plus me-1"></i> Add Question
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="card-datatable table-responsive">
+                        <table class="table border-top" id="questionBankTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Question</th>
+                                    <th>Type</th>
+                                    <th>Mark</th>
+                                    <th>Difficulty</th>
+                                    <th>Usage</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+
                 </div>
             </div>
-
-            <div class="card-datatable table-responsive">
-                <table class="table border-top" id="questionBankTable">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Question</th>
-                            <th>Type</th>
-                            <th>Mark</th>
-                            <th>Difficulty</th>
-                            <th>Usage</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                </table>
-            </div>
-
         </div>
-    </div>
-</div>
     </div>
 </div>
 
