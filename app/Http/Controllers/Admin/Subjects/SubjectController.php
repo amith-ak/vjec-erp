@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin\Subjects;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
+use App\Models\BranchOutcome;
 use App\Models\CourseOutcome;
+use App\Models\ProgramOutcome;
 use App\Models\Subject;
 use App\Models\Scheme;
 use App\Models\SubjectType;
@@ -98,8 +101,35 @@ class SubjectController extends Controller
     }
     public function showByCode($code)
     {
-        $subject = Subject::where('code', $code)->first();
-        return view('admin.subjects.modules.index', compact('code', 'subject'));
+        $subject = Subject::with('scheme.degree')->where('code', $code)->firstOrFail();
+
+        // COs
+        $cos = $subject->courseOutcomes;
+
+        // Degree
+        $degree = optional($subject->scheme)->degree;
+
+        // Branch IDs
+        $branchIds = $degree
+            ? Branch::where('degree_id', $degree->id)->pluck('id')
+            : collect();
+
+        // POs
+        $pos = $degree
+            ? ProgramOutcome::where('degree_id', $degree->id)->get()
+            : collect();
+
+        // PSOs
+        $psos = $branchIds->count()
+            ? BranchOutcome::whereIn('branch_id', $branchIds)->get()
+            : collect();
+
+        return view('admin.subjects.modules.index', compact(
+            'subject',
+            'cos',
+            'pos',
+            'psos'
+        ));
     }
     /*
     |--------------------------------------------------------------------------

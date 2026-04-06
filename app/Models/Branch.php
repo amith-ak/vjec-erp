@@ -15,4 +15,8 @@ class Branch extends Model
     {
         return $this->belongsTo(Degree::class, 'degree_id');
     }
+        public function branchOutcomes()
+    {
+        return $this->hasMany(BranchOutcome::class);
+    }
 }

@@ -19,9 +19,11 @@ return new class extends Migration
                 ->onDelete('cascade');
             $table->string('co_number'); // CO1, CO2
             $table->longText('title');
+            $table->foreignId('bloom_level_id')
+                ->constrained()
+                ->onDelete('restrict');
             $table->boolean('status');
             $table->timestamps();
-            
         });
     }
 

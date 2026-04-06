@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BloomLevel;
+use App\Models\CourseOutcome;
 use App\Models\SubjectModule;
 use App\Models\SubjectSubModule;
 use Illuminate\Http\Request;
@@ -84,23 +85,28 @@ class BloomLevelController extends Controller
 
         return redirect()->back()->with('success', 'Updated successfully');
     }
-    public function destroy(BloomLevel $bloom)
+    public function destroy(Request $request, $id)
     {
-        $isUsed = SubjectSubModule::where('bloom_level_id', $bloom->id)
-            ->where('status', 1) // optional if you track active usage
-            ->exists();
+        $force = $request->input('force', 0);
 
-        if ($isUsed) {
-            Alert::warning(
-                'Action Blocked',
-                'Cannot delete this Bloom Level. It is already used in modules.'
-            );
-            return back();
+        $bloom = BloomLevel::findOrFail($id);
+
+        $isUsed = CourseOutcome::where('bloom_level_id', $id)->exists();
+
+        // 🚫 If used and NOT forced
+        if ($isUsed && !$force) {
+            return response()->json([
+                'used' => true,
+                'message' => 'This Bloom Level is already used. Do you want to delete anyway?'
+            ]);
         }
 
+        // ✅ Force delete (or normal delete)
         $bloom->delete();
 
-        Alert::success('Success', 'Bloom Level deleted successfully');
-        return back();
+        return response()->json([
+            'success' => true,
+            'message' => 'Deleted successfully'
+        ]);
     }
 }

@@ -33,6 +33,10 @@ class Subject extends Model
     {
         return $this->belongsTo(Scheme::class);
     }
+    public function branch()
+    {   
+        return $this->belongsTo(Branch::class);
+    }
 
     public function subjectType()
     {
@@ -53,16 +57,7 @@ class Subject extends Model
     {
         return $this->hasMany(CourseOutcome::class);
     }
-    // public function getRouteKeyName()
-    // {
-    //     return 'code';
-    // }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Scopes
-    |--------------------------------------------------------------------------
-    */
 
     public function scopeActive($query)
     {

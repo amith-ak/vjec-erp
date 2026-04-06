@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BloomLevel;
 use App\Models\CourseOutcome;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,15 +16,18 @@ class CourseOutcomeController extends Controller
     {
         if ($request->ajax()) {
 
-            $course_outcomes = CourseOutcome::select('id', 'co_number', 'title', 'status')
+            $course_outcomes = CourseOutcome::with('bloomLevel')
+                ->select('id', 'co_number', 'title', 'status', 'bloom_level_id')
                 ->where('subject_id', $subject_id)
-                ->get(); // ✅ fix
-
+                ->get();
             return DataTables::of($course_outcomes)
                 ->addIndexColumn()
 
                 ->addColumn('co_number', fn($row) => $row->co_number)
                 ->addColumn('title', fn($row) => $row->title)
+                ->addColumn('bloom_level', function ($row) {
+                    return optional($row->bloomLevel)->code;
+                })
 
                 ->addColumn('status_badge', function ($row) {
                     return $row->status
@@ -33,14 +37,15 @@ class CourseOutcomeController extends Controller
 
                 ->addColumn('action', function ($row) {
                     return '
-                        <button class="btn btn-sm btn-primary btn-edit"
+                        <button class="btn btn-sm btn-warning btn-edit m-1"
                             data-id="' . $row->id . '"
                             data-co="' . $row->co_number . '"
-                            data-title="' . $row->title . '">
+                            data-title="' . $row->title . '"
+                            data-bloom="' . $row->bloom_level_id  . '">
                             Edit
                         </button>
 
-                        <button class="btn btn-sm btn-danger btn-delete"
+                        <button class="btn btn-sm btn-danger btn-delete m-1"
                             data-id="' . $row->id . '">
                             Delete
                         </button>
@@ -53,11 +58,17 @@ class CourseOutcomeController extends Controller
 
         abort(404);
     }
+    
+    public function getBloomLevels()
+    {
+        return BloomLevel::select('id', 'code')->get();
+    }
     public function store(Request $request)
     {
         $request->validate([
             'subject_id' => 'required|exists:subjects,id',
             'forms' => 'required|array',
+
             'forms.*.co_number' => [
                 'required',
                 'string',
@@ -67,7 +78,9 @@ class CourseOutcomeController extends Controller
                         return $query->where('subject_id', $request->subject_id);
                     }),
             ],
+
             'forms.*.title' => 'required|string|max:255',
+            'forms.*.bloom_level_id' => 'required|exists:bloom_levels,id',
         ], [
             'forms.*.co_number.unique' => 'CO number already exists for this subject',
         ]);
@@ -77,6 +90,7 @@ class CourseOutcomeController extends Controller
                 'subject_id' => $request->subject_id,
                 'co_number' => $form['co_number'],
                 'title' => $form['title'],
+                'bloom_level_id' => $form['bloom_level_id'],
                 'status' => 1
             ]);
         }
@@ -102,6 +116,7 @@ class CourseOutcomeController extends Controller
                     ->ignore($co->id),
             ],
             'title' => 'required|string|max:255',
+            'bloom_level_id' => 'required|exists:bloom_levels,id',
         ], [
             'co_number.unique' => 'CO number already exists for this subject',
         ]);
@@ -109,6 +124,7 @@ class CourseOutcomeController extends Controller
         $co->update([
             'co_number' => $request->co_number,
             'title' => $request->title,
+            'bloom_level_id' => $request->bloom_level_id,
         ]);
 
         return response()->json([

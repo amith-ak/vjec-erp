@@ -113,7 +113,24 @@
             </form>
         </div>
     </div>
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="assignOutcomeCanvas" style="width: 450px;">
+        <div class="offcanvas-header border-bottom pb-0">
+            <h5 id="branchTitle">Assign Program Specific Outcome</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <form id="outcomeForm">
+                <input type="hidden" id="branch_id">
+                <div id="outcome-forms-container">
 
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button type="button" class="btn btn-success " id="add-outcome-form">+</button>
+                    <button type="submit" class="btn btn-primary ">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
     <!-- customers List Table -->
     <div class="row">
         <div class="col-xl-12 ">
@@ -161,13 +178,18 @@
                                     </td>
                                     <td>
                                         <a href="{{ route('branches.edit', $branch->id) }}"
-                                            class="btn btn-sm btn-primary m-1">Edit</a>
+                                            class="btn btn-sm btn-warning m-1">Edit</a>
+                                        <button class="btn btn-sm btn-primary assign-outcome-btn m-1"
+                                            data-branch-id="{{$branch->id}}"
+                                            data-branch-code="{{$branch->code}}">
+                                            Assign PSO
+                                        </button>
 
                                         <form action="{{ route('branches.destroy', $branch->id) }}" method="POST"
                                             style="display:inline;">
                                             @csrf
                                             @method('DELETE')
-                                            <button class="btn btn-sm btn-danger"
+                                            <button class="btn btn-sm btn-danger m-1"
                                                 onclick="return confirm('Do you really want to delete this branch?')">
                                                 Delete
                                             </button>
@@ -280,6 +302,200 @@
             })
             .finally(() => toggle.disabled = false);
 
+    });
+
+    /*===============================
+    ADD BRANCH OUTCOME (PSO/PEO)
+    ===============================*/
+    let count = 0;
+
+    /* ===============================
+    ADD OUTCOME FORM
+    ===============================*/
+    function addOutcomeForm(data = {}) {
+
+        let formHtml = `
+    <div class="outcome-form mb-3 position-relative" data-id="${data.id ?? ''}">
+        <button type="button" class="btn btn-sm btn-danger remove-form"
+            style="position:absolute; top:10px; right:10px;">✕</button>
+
+        <h5>Program Specific Outcome <span class="count">${count + 1}</span></h5>
+
+        <div class="row">
+            <div class="col-sm-12 mb-3">
+                <label>Code</label>
+                <input type="text" name="forms[${count}][code]" 
+                    class="form-control" placeholder="PSO1" value="${data.code ?? ''}" required>
+            </div>
+
+            <div class="col-sm-12 mb-3">
+                <label>Title</label>
+                <input type="text" name="forms[${count}][title]" class="form-control" value="${data.title ?? ''}" required>
+            </div>
+
+            <div class="col-sm-12 mb-3">
+                <label>Description</label>
+                <textarea name="forms[${count}][description]" class="form-control">${data.description ?? ''}</textarea>
+            </div>
+        </div>
+    </div>`;
+
+        $('#outcome-forms-container').append(formHtml);
+        count++;
+    }
+
+    /* ===============================
+    ADD BUTTON (ONLY ONE HANDLER)
+    ===============================*/
+    $(document).on('click', '#add-outcome-form', function() {
+        addOutcomeForm();
+    });
+
+    /* ===============================
+    REMOVE OUTCOME FORM (WITH CONFIRM)
+    ===============================*/
+    $(document).on('click', '.remove-form', function() {
+
+        let row = $(this).closest('.outcome-form');
+        let outcomeId = row.data('id'); // existing outcome ID
+
+        if (outcomeId) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'This outcome will be deleted!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'No, cancel',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/admin/branch-outcomes/${outcomeId}`,
+                        type: 'DELETE',
+                        data: {
+                            _token: $('meta[name="csrf-token"]').attr('content')
+                        },
+                        success: function(res) {
+                            row.remove();
+                            reIndexOutcomeForms();
+                            Swal.fire('Deleted!', res.message, 'success');
+                        },
+                        error: function(err) {
+                            Swal.fire('Error', 'Failed to delete', 'error');
+                            console.log(err);
+                        }
+                    });
+                }
+            });
+        } else {
+            row.remove();
+            reIndexOutcomeForms();
+        }
+    });
+
+    /* ===============================
+    REINDEX FORMS
+    ===============================*/
+    function reIndexOutcomeForms() {
+        $('#outcome-forms-container .outcome-form').each(function(index) {
+            $(this).find('.count').text(index + 1);
+            $(this).find('input, select, textarea').each(function() {
+                let name = $(this).attr('name');
+                if (name) {
+                    name = name.replace(/forms\[\d+\]/, `forms[${index}]`);
+                    $(this).attr('name', name);
+                }
+            });
+        });
+        count = $('#outcome-forms-container .outcome-form').length;
+    }
+
+    /* ===============================
+    OPEN OFFCANVAS + LOAD DATA
+    ===============================*/
+    $(document).on('click', '.assign-outcome-btn', function() {
+        let branchId = $(this).data('branch-id');
+        let branchCode = $(this).data('branch-code');
+
+        $('#branch_id').val(branchId);
+        $('#branchTitle').text('Assign Program Specific Outcome - ' + branchCode);
+        $('#outcome-forms-container').html('');
+        count = 0;
+
+        $.ajax({
+            url: `/admin/branch-outcomes/${branchId}`,
+            type: 'GET',
+            success: function(data) {
+                if (data.outcomes.length === 0) {
+                    addOutcomeForm(); // no data → empty form
+                } else {
+                    data.outcomes.forEach(o => addOutcomeForm(o)); // data exists → show update
+                }
+
+                let offcanvasEl = document.getElementById('assignOutcomeCanvas');
+                let offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl) || new bootstrap.Offcanvas(offcanvasEl);
+                offcanvas.show();
+            },
+            error: function() {
+                addOutcomeForm();
+                let offcanvas = new bootstrap.Offcanvas(document.getElementById('assignOutcomeCanvas'));
+                offcanvas.show();
+            }
+        });
+    });
+
+    /* ===============================
+    SUBMIT FORM (CREATE + UPDATE)
+    ===============================*/
+    $('#outcomeForm').submit(function(e) {
+        e.preventDefault();
+
+        let forms = [];
+        $('#outcome-forms-container .outcome-form').each(function() {
+            forms.push({
+                id: $(this).data('id') || null,
+                code: $(this).find('input[name*="[code]"]').val(),
+                title: $(this).find('input[name*="[title]"]').val(),
+                type: $(this).find('select[name*="[type]"]').val(),
+                description: $(this).find('textarea').val(),
+            });
+        });
+
+        $.ajax({
+            url: '/admin/branch-outcomes',
+            type: 'POST',
+            data: {
+                _token: $('meta[name="csrf-token"]').attr('content'),
+                branch_id: $('#branch_id').val(),
+                forms: forms
+            },
+            success: function(res) {
+                let offcanvas = bootstrap.Offcanvas.getInstance(document.getElementById('assignOutcomeCanvas'));
+                offcanvas.hide();
+                Swal.fire('Success', res.message, 'success');
+            },
+            error: function(err) {
+                let message = 'Something went wrong';
+
+                // If there are validation errors, just pick the first message
+                let errors = err.responseJSON?.errors;
+                if (errors) {
+                    for (let key in errors) {
+                        if (errors[key].length) {
+                            message = errors[key][0]; // first error only
+                            break;
+                        }
+                    }
+                }
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: message // show simple alert message
+                });
+            }
+        });
     });
 </script>
 

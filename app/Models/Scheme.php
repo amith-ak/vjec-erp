@@ -28,4 +28,8 @@ class Scheme extends Model
     {
         return $this->hasMany(AcademicBatch::class, 'scheme_id');
     }
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class);
+    }
 }

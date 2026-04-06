@@ -59,17 +59,20 @@ use App\Http\Controllers\Admin\DegreeSemesterController;
 use App\Http\Controllers\Admin\BatchBranchController;
 use App\Http\Controllers\Admin\BatchBranchSemesterController;
 use App\Http\Controllers\Admin\BloomLevelController;
+use App\Http\Controllers\Admin\BranchOutcomeController;
+use App\Http\Controllers\Admin\CorrelationController;
 use App\Http\Controllers\Admin\CourseOutcomeController;
+use App\Http\Controllers\Admin\ModuleCOController;
 use App\Http\Controllers\Admin\QuestionBankController;
 use App\Http\Controllers\Admin\PhDSpecializationController;
+use App\Http\Controllers\Admin\ProgramOutcomeController;
 use App\Http\Controllers\Admin\Subjects\SubjectTypeController;
 use App\Http\Controllers\Admin\Subjects\SubjectCategoryController;
 use App\Http\Controllers\Admin\Subjects\SubjectController;
 use App\Http\Controllers\Admin\Subjects\SubjectModuleController;
 use App\Http\Controllers\Admin\Subjects\BranchSemesterSubjectController;
 use App\Http\Controllers\Admin\Subjects\SubjectStaffAllocationController;
-use App\Models\BloomLevel;
-use App\Models\CourseOutcome;
+use App\Http\Controllers\Admin\COPOController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -154,7 +157,9 @@ Route::middleware(['web'])->group(function () {
             /****************************Degree creation**************************** */
             Route::resource('/degree', DegreeController::class);
             Route::post('/degree/toggle-status', [DegreeController::class, 'toggleStatus'])->name('degrees.toggleStatus');
-
+            Route::get('/degree-pos/{degree}', [ProgramOutcomeController::class, 'getPOs']);
+            Route::post('/degree-pos', [ProgramOutcomeController::class, 'store']);
+           Route::delete('/degree-pos/{id}', [ProgramOutcomeController::class, 'destroy']);
             /****************************PhD Specialization creation**************************** */
             Route::resource('/phDSpecialization', PhDSpecializationController::class);
             Route::post('phDSpecialization/toggle-status', [PhDSpecializationController::class, 'toggleStatus'])->name('phDSpecialization.toggle-status');
@@ -189,6 +194,9 @@ Route::middleware(['web'])->group(function () {
             Route::resource('branches', BranchController::class);
             Route::resource('/allied-branches', AlliedBranchController::class);
             Route::post('/branches/toggle-status', [BranchController::class, 'toggleStatus'])->name('branches.toggleStatus');
+            Route::get('branch-outcomes/{branch}', [BranchOutcomeController::class, 'getOutcomes']);
+            Route::post('branch-outcomes', [BranchOutcomeController::class, 'store']);
+            Route::delete('branch-outcomes/{id}', [BranchOutcomeController::class, 'destroy']);
 
             /****************************Batch Branches **************************** */
 
@@ -477,6 +485,18 @@ Route::middleware(['web'])->group(function () {
                 ->name('course-outcomes.update');
             Route::delete('/course-outcomes/{id}', [CourseOutcomeController::class, 'destroy'])
                 ->name('course-outcomes.destroy');
+            Route::get('/get-bloom-levels', [CourseOutcomeController::class, 'getBloomLevels']);
+
+
+            /***************************** Module Outcome  **************************** */
+            // Get all course outcomes for dropdown
+            Route::get('/get-course-outcomes', [ModuleCOController::class, 'getCourseOutcomes'])->name('module-cos.getCourseOutcomes');
+
+            Route::get('/module-cos/{moduleId}', [ModuleCOController::class, 'getModuleCOs'])->name('module-cos.getModuleCOs');
+
+            Route::post('/module-cos', [ModuleCOController::class, 'storeOrUpdate'])->name('module-cos.store');
+
+            Route::delete('/module-cos/{id}', [ModuleCOController::class, 'destroy'])->name('module-cos.destroy');
 
 
             /***************************** Question Bank  **************************** */
@@ -498,6 +518,16 @@ Route::middleware(['web'])->group(function () {
             Route::delete('question-banks/{id}', [QuestionBankController::class, 'destroy'])
                 ->name('question-banks.destroy');
 
+            /***************************** Correlation values **************************** */
+            
+            Route::resource('/correlations',CorrelationController::class);
+
+            /***************************** Correlation values **************************** */
+            Route::get('/subjects/{subject}', [COPOController::class, 'index']);
+            Route::post('/co-po-mapping/store', [COPOController::class, 'store'])->name('copo.store');
+            Route::get('/co-po-mapping/data/{subject}', [COPOController::class, 'getData'])->name('copo.data');
+            Route::get('/co-po-mapping/justification/{subject}', [COPOController::class, 'justification']);
+            Route::get('/copo/get-outcome', [COPOController::class, 'getOutcome']);
                 
         });
     });
