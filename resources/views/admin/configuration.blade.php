@@ -96,9 +96,9 @@
     .glass-box {
         backdrop-filter: blur(12px);
         border-radius: 14px;
-        padding: 18px;
+        /* padding: 10px; */
 
-        background: rgba(var(--bs-body-bg-rgb), 0.6);
+        /* background: rgba(var(--bs-body-bg-rgb), 0.6); */
         border: 1px solid rgba(var(--bs-border-color-rgb), 0.4);
     }
 
@@ -731,25 +731,48 @@
 
     <!-- Buttons -->
 
-</div>
+</div>  
 @endsection
 
 @section('custom-scripts')
 
 <script>
-    $('#configSearch').on('keyup', function() {
-        let value = $(this).val().toLowerCase();
-        let visible = 0;
+// $('#configSearch').on('keyup', function() {
+//     let value = $(this).val().toLowerCase();
+//     let visible = 0;
 
-        $('.icon-card').each(function() {
+//     $('.icon-card').each(function() {
+//         let text = $(this).text().toLowerCase();
+//         let match = text.includes(value);
+//         $(this).toggle(match);
+//         if (match) visible++;
+//     });
+
+//     $('#noResults').toggle(visible === 0);
+// });
+$('#configSearch').on('keyup', function() {
+    let value = $(this).val().toLowerCase();
+    let totalVisible = 0;
+
+    $('.config-section').each(function() {
+        let sectionVisible = 0;
+
+        $(this).find('.icon-card').each(function() {
             let text = $(this).text().toLowerCase();
             let match = text.includes(value);
             $(this).toggle(match);
-            if (match) visible++;
+
+            if (match) sectionVisible++;
         });
 
-        $('#noResults').toggle(visible === 0);
+        // 🔥 hide whole section if no cards visible
+        $(this).toggle(sectionVisible > 0);
+
+        totalVisible += sectionVisible;
     });
+
+    $('#noResults').toggle(totalVisible === 0);
+});
 </script>
 
 @endsection

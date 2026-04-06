@@ -33,7 +33,7 @@ class QuestionBankController extends Controller
                 ->addIndexColumn()
 
                 ->addColumn('question_short', function ($row) {
-                    return Str::limit(strip_tags($row->question), 90);
+                    return Str::limit(strip_tags($row->question), 60);
                 })
 
                 ->addColumn('module_no', function ($row) {
@@ -92,7 +92,8 @@ class QuestionBankController extends Controller
                 ->addColumn('action', function ($row) {
                     return '
                         <a href="' . route('question-banks.edit', $row->id) . '"
-                            class="btn btn-sm btn-primary me-1">Edit</a>
+                            class="btn btn-sm btn-primary me-1"
+                            style="min-width: 69px; text-align:center;">Edit</a>
 
                         <button class="btn btn-sm btn-danger btn-delete-question"
                             data-id="' . $row->id . '">Delete</button>

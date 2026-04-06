@@ -73,6 +73,7 @@ use App\Http\Controllers\Admin\Subjects\SubjectModuleController;
 use App\Http\Controllers\Admin\Subjects\BranchSemesterSubjectController;
 use App\Http\Controllers\Admin\Subjects\SubjectStaffAllocationController;
 use App\Http\Controllers\Admin\COPOController;
+use App\Http\Controllers\Employee\EmployeeSubjectController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -671,6 +672,15 @@ Route::middleware(['web'])->group(function () {
             Route::get('/api/stock-count/{itemId}', [App\Http\Controllers\Employee\ApiController::class, 'getStockCount']);
 
             Route::resource('/brands', App\Http\Controllers\Employee\BrandController::class);
+
+            //Subjects
+            Route::get('/subjects', [EmployeeSubjectController::class, 'index'])->name('subjects.index');
+            Route::get('/subjects/{id}', [EmployeeSubjectController::class, 'show'])->name('subjects.show');
+            Route::post('/subjects/{id}/modules', [EmployeeSubjectController::class, 'storeModule'])->name('modules.store');
+            Route::post('/modules/{id}/sub-modules', [EmployeeSubjectController::class, 'storeSubModule'])->name('submodules.store');
+
+            
+
         });
     });
 });

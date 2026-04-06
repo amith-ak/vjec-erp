@@ -396,7 +396,8 @@
                         <div class="col-md-12">
                             <a href="{{ route('subject-modules.create',$subject->id) }}"
                                 class="btn btn-primary float-end">
-                                <i class="icon-base ti tabler-plus me-1"></i> Add Module
+                                {{-- <i class="icon-base ti tabler-plus me-1"></i>  --}}
+                                Add Module
                             </a>
                         </div>
                     </div>
@@ -456,14 +457,15 @@
             <div class="card">
                 <div class="card-body">
 
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <a href="{{ route('question-banks.create', $subject->id) }}"
-                                class="btn btn-primary float-end">
-                                <i class="icon-base ti tabler-plus me-1"></i> Add Question
-                            </a>
-                        </div>
-                    </div>
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <a href="{{ route('question-banks.create', $subject->id) }}"
+                        class="btn btn-primary float-end">
+                        {{-- <i class="icon-base ti tabler-plus me-1"></i>  --}}
+                        Add Question
+                    </a>
+                </div>
+            </div>
 
                     <div class="card-datatable table-responsive">
                         {{-- <table class="table border-top" id="questionBankTable">
@@ -504,7 +506,8 @@
                 <div class="row">
                     <div class="col-md-12">
                         <a class="btn btn-primary text-white float-end" data-bs-toggle="offcanvas" data-bs-target="#addCourseOutcomeCanvas">
-                            <i class="icon-base ti tabler-plus me-1"></i> Add Course Outcome
+                            {{-- <i class="icon-base ti tabler-plus me-1"></i>  --}}
+                            Add Course Outcome
                         </a>
                     </div>
 

@@ -41,7 +41,8 @@ class CourseOutcomeController extends Controller
                             data-id="' . $row->id . '"
                             data-co="' . $row->co_number . '"
                             data-title="' . $row->title . '"
-                            data-bloom="' . $row->bloom_level_id  . '">
+                            data-bloom="' . $row->bloom_level_id  . '"
+                            style="min-width: 69px; text-align:center;">
                             Edit
                         </button>
 

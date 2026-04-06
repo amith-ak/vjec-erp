@@ -20,7 +20,7 @@
                     </a>
                 </li>
                 <li class="breadcrumb-item active">
-                    Subject Allocation
+                    Subject & Staff Allocation
                 </li>
             </ol>
         </nav>

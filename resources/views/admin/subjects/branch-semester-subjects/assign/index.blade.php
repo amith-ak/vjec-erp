@@ -30,7 +30,7 @@
                 </li>
 
                 <li class="breadcrumb-item active">
-                    <small class="text-muted">
+                    {{-- <small class="text-muted"> --}}
                         {{ $branchSemester->semester->code }}
 
                         {{ $branchSemester->batchBranch->branch->code }}
@@ -100,7 +100,7 @@
                             <th>#</th>
                             <th>Subject Code</th>
                             <th>Subject Title</th>
-                            <th>Consecutive Hours</th>
+                            <th>Continuous Periods</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -139,7 +139,7 @@
             </div>
 
             <div class="col-12">
-                <label class="form-label">Consecutive Hours</label>
+                <label class="form-label">Continuous Periods</label>
                 <input type="number"
                     name="consecutive_hours"
                     id="consecutive_hours"

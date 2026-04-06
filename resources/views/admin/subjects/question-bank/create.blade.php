@@ -1,6 +1,20 @@
 @extends('layouts.admin.app')
 
 @section('content')
+<style>
+    .act-btn {
+        min-width: 120px;
+        text-align: center;
+    }
+
+    /* Mobile fix */
+    @media (max-width: 576px) {
+        .act-btn {
+            min-width: auto;
+            /* width: 100%; */
+        }
+    }
+</style>
 <div class="container-xxl flex-grow-1 container-p-y">
 
     {{-- Breadcrumb --}}
@@ -8,7 +22,8 @@
         <nav>
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item">
-                    <a href="{{ url('admin/configurations') }}">Configurations</a>
+                    <a href="{{ url('admin/configurations') }}">
+                        <i class="icon-base ti tabler-settings-cog me-1"></i>Configurations</a>
                 </li>
                 <li class="breadcrumb-item">
                     <a href="{{ route('subjects.index') }}">Subjects</a>
@@ -181,10 +196,10 @@
                 </div> --}}
                 {{-- Actions --}}
                 <div class="d-flex justify-content-between align-items-center gap-2">
-                    <a href="{{ route('subject-modules.index', $subject_id) }}" class="btn btn-outline-secondary">Cancel</a>
+                    <a href="{{ route('subject-modules.index', $subject_id) }}" class="btn btn-outline-secondary act-btn">Cancel</a>
                     <div class="d-flex gap-2">
-                        <button type="submit" name="action" value="add_next" class="btn btn-primary">Add Next</button>
-                        <button type="submit" name="action" value="completed" class="btn btn-success">Completed</button>
+                        <button type="submit" name="action" value="add_next" class="btn btn-primary act-btn">Add Next</button>
+                        <button type="submit" name="action" value="completed" class="btn btn-success act-btn">Completed</button>
                     </div>
                 </div>
             </form>
