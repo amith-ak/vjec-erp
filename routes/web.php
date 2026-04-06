@@ -674,10 +674,7 @@ Route::middleware(['web'])->group(function () {
             Route::resource('/brands', App\Http\Controllers\Employee\BrandController::class);
 
             //Subjects
-            Route::get('/subjects', [EmployeeSubjectController::class, 'index'])->name('subjects.index');
-            Route::get('/subjects/{id}', [EmployeeSubjectController::class, 'show'])->name('subjects.show');
-            Route::post('/subjects/{id}/modules', [EmployeeSubjectController::class, 'storeModule'])->name('modules.store');
-            Route::post('/modules/{id}/sub-modules', [EmployeeSubjectController::class, 'storeSubModule'])->name('submodules.store');
+          
 
             
 
