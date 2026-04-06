@@ -11,50 +11,68 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('students', function (Blueprint $table) {
+       Schema::create('students', function (Blueprint $table)
+        {
             $table->id();
-            $table->string('prefix');  
+
+            // 👤 Basic Info
+            $table->string('prefix')->nullable();  
             $table->string('name');
-            $table->string('gender');
+            $table->enum('gender', ['Male', 'Female', 'Other']);
             $table->string('photo')->nullable();
             $table->date('dob');
-            $table->string('email');
-            $table->string('phone');
-            $table->string('admissionNo');
+
+            // 📞 Contact
+            $table->string('email')->unique();
+            $table->string('phone', 15);
+
+            // 🎓 Admission Info
+            $table->string('admissionNo')->unique();
             $table->string('unRegistration_No')->nullable();
             $table->date('admissionDate');
-            $table->unsignedBigInteger('department_id')->nullable();
-            $table->foreign('department_id')
-                ->references('id')->on('departments')
-                ->onDelete('cascade');
-            $table->unsignedBigInteger('course_id')->nullable();
-            $table->foreign('course_id')
-                ->references('id')->on('courses')
-                ->onDelete('cascade');     
-           $table->string('academic_batch');
-           $table->string('semester');
-           $table->string('aadharNo');
-           $table->string('passportNo');
-           $table->string('religion');
-           $table->string('caste')->nullable();
-           $table->string('caste_category')->nullable();
-           $table->string('economicBackWard')->default('no');
-           $table->string('anualIncome')->nullable();
-           $table->string('admissionType')->nullable();
-           $table->string('admissionCategory')->nullable();
-           $table->string('qualification')->nullable();
-           $table->string('board')->nullable();
-           $table->string('grade')->nullable();
-           $table->string('physicsMark')->nullable();
-           $table->string('chemistryMark')->nullable();
-           $table->string('mathsMark')->nullable();
-           $table->string('entranceMark')->nullable();
-           $table->string('entranceRank')->nullable();
-           $table->string('entranceType')->nullable();
-           $table->string('totalMarks')->nullable();
-           $table->string('status')->default('active');
-           $table->timestamps();
-        });
+
+            // 🔗 Relations
+            $table->foreignId('department_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->foreignId('course_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->foreignId('academic_batch_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->foreignId('degree_semester_id')->nullable()->constrained()->cascadeOnDelete();
+
+            // 🆔 Identity
+            $table->string('aadharNo', 20)->nullable();
+            $table->string('passportNo')->nullable();
+
+            // 🏛️ Social Info
+            $table->string('religion')->nullable();
+            $table->string('caste')->nullable();
+            $table->string('caste_category')->nullable();
+            $table->boolean('economicBackWard')->default(false);
+            $table->decimal('annualIncome', 10, 2)->nullable();
+
+            // 📘 Admission Details
+            $table->string('admissionType')->nullable();
+            $table->string('admissionCategory')->nullable();
+
+            // 📚 Qualification
+            $table->string('qualification')->nullable();
+            $table->string('board')->nullable();
+            $table->string('grade')->nullable();
+
+            // 🧪 Marks (store numeric values)
+            $table->decimal('physicsMark', 5, 2)->nullable();
+            $table->decimal('chemistryMark', 5, 2)->nullable();
+            $table->decimal('mathsMark', 5, 2)->nullable();
+            $table->decimal('totalMarks', 6, 2)->nullable();
+
+            // 🎯 Entrance
+            $table->decimal('entranceMark', 6, 2)->nullable();
+            $table->integer('entranceRank')->nullable();
+            $table->string('entranceType')->nullable();
+
+            // 📌 Status
+            $table->enum('status', ['active', 'inactive'])->default('active');
+
+            $table->timestamps();
+    });
     }
 
     /**

@@ -12,9 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('course_outcomes', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('subject_id')
-                ->constrained()
+            $table->id();            
+            $table->unsignedBigInteger('subject_id')->nullable();
+            $table->foreign('subject_id')
+                ->references('id')->on('subjects')
                 ->onDelete('cascade');
             $table->string('co_number'); // CO1, CO2
             $table->longText('title');
