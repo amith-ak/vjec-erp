@@ -107,7 +107,7 @@ $(document).ready(function() {
             { data: 'title' },
             { data: 'scheme' },
             { data: 'type' },
-           { data: 'category' },
+        //    { data: 'category' },
             { data: 'credit' },
             { data: 'status_toggle', orderable:false, searchable:false },
             { data: 'action', orderable:false, searchable:false },
